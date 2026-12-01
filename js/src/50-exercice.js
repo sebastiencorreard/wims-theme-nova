@@ -1307,6 +1307,48 @@
     window.addEventListener('load', function () { setTimeout(tout, 0); setTimeout(tout, 600); });
   }
   // Case visée pendant le glissement ou quand une étiquette est choisie (dominos et tuiles).
+  /* Exercices à cases (Dynapi) : cases et réserve sont placées au chargement d'après les repères a#fill<nom> et
+   * a#fillobj<n> de la page, mais une tuile déposée l'est d'après la position ACTUELLE du repère. Si la page bouge
+   * ensuite (police chargée tard, bandeau, image...), la réserve recouvre la consigne et les tuiles déposées tombent à
+   * côté des cases ; seul un redimensionnement (zoom) faisait recalculer Dynapi (dyndocument.js _handleResize). Signalé
+   * par un collègue de l'utilisateur, 2026-12-02 (décalage de 16 px, réaligné par Ctrl+molette). Nova relève la place
+   * des repères et, quand elle change, relance le recalage de Dynapi (_updateAnchors), jamais pendant qu'une tuile est
+   * tenue. Correction, sans réglage (l'aspect ne change pas). */
+  function recalerDynapi() {
+    if (!document.querySelector('a[id^="fill"]') || !window.ResizeObserver) return;
+    var base = null, tenu = false, attente = false, rafId = 0;
+    var places = function () {
+      return Array.prototype.map.call(document.querySelectorAll('a[id^="fill"]'), function (a) {
+        var r = a.getBoundingClientRect();
+        return Math.round(r.left + window.scrollX) + ',' + Math.round(r.top + window.scrollY);
+      }).join(' ');
+    };
+    var verifier = function () {
+      var d = window.dynapi && window.dynapi.document;
+      if (!d || typeof d._updateAnchors !== 'function') return;
+      if (tenu) { attente = true; return; }
+      attente = false;
+      var p = places();
+      // Première fois (300 ms après « load ») : recalage d'office, la page a pu bouger depuis le placement de Dynapi.
+      if (p === base) return;
+      base = p;
+      try { d._updateAnchors(); } catch (e) { /* Dynapi garde ses places */ }
+    };
+    var plus = function () { if (!rafId) rafId = requestAnimationFrame(function () { rafId = 0; verifier(); }); };
+    document.addEventListener('pointerdown', function (e) { if (e.target.closest && e.target.closest('.wims_grabbable')) { verifier(); tenu = true; } }, true);
+    var lacher = function () { if (!tenu) return; tenu = false; setTimeout(function () { if (attente) verifier(); else base = places(); }, 50); };
+    document.addEventListener('pointerup', lacher, true);
+    document.addEventListener('pointercancel', lacher, true);
+    window.addEventListener('load', function () {
+      // Après le premier placement de Dynapi (au « load ») : place de référence, puis surveillance.
+      setTimeout(function () {
+        verifier();
+        new ResizeObserver(plus).observe(document.body);
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(plus);
+      }, 300);
+    });
+  }
+
   function caseVisee() {
     var glisse = null, rafId = 0, derniere = null, remplacee = null;
     // Tuile déjà posée sur la case visée (glisser-déposer : elle la recouvre) : allumée aussi, WIMS la renverra dans la

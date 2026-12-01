@@ -763,7 +763,7 @@ reconnaître l'état d'une case par sa couleur posée par Dynapi, sans l'effacer
   [le tableau du verdict mêlé (« n réponses justes sur N »)], [`retourReponse` : nom de ligne en formule déplacé tel quel (`nomVers`) ; deux colonnes, nom et pastille, quand WIMS ne montre aucune réponse (conditions seules, option `noanalyzeprint` de l'auteur)],
   [les étoiles d'une bonne réponse], [`etoiles`, `nueeEtoiles`, `poserEtoiles` ; animations (@choix)],
   [le clavier du téléphone, le clavier mathématique], [`claviersReponse`, `clavierMaths`],
-  [les étiquettes à déplacer au doigt], [`glisserTactile`, `tuiles`, `tuilesCorrigees`, `caseVisee`],
+  [les étiquettes à déplacer au doigt], [`glisserTactile`, `tuiles`, `tuilesCorrigees`, `caseVisee`, `recalerDynapi` (page qui bouge après le chargement : `dynapi.document._updateAnchors()`, comme un zoom)],
   [les dominos], [`dominos` ; règles en fin de `composants-dominos.css` ; réglage `dominos`],
   [les éléments à associer], [`associations`],
   [une image où l'on clique (réduite, loupe au doigt, « Valider ce point »)], [`imagesCliquables` ; réglage `reponse`],
@@ -2021,11 +2021,14 @@ découlent de l'ordre dans lequel WIMS assemble une page : relire le @assemblage
   Dynapi crée ses calques *après* le chargement, en position absolue, d'après des repères (`a` d'identifiant
   `fill` suivi d'un numéro) ; une marge ajoutée trop tôt n'est pas encore mesurée. Ses étiquettes sont placées
   directement dans `<body>`, hors de `.wimsbody`. L'état d'une case est une couleur de fond posée *en ligne*.
+  Il ne replace ses calques que si la fenêtre change de taille, alors qu'une tuile déposée suit la position
+  *actuelle* du repère : une page qui bouge après le chargement décale les tuiles déposées de leurs cases.
 ][
   Insérer du contenu au-dessus avant le chargement ; ajuster tailles et positions dans l'enveloppe de `setAnchor`
   (`40-exercices.js`) ; ne pas préfixer par `.wimsbody` les règles des étiquettes ; lire l'état par la couleur
   (`[style*="rgb(96, 96, 255)"]`) sans l'effacer. Ne jamais changer le nombre de cases par ligne (`f_cut`) : des
-  exercices en dépendent.
+  exercices en dépendent. Une page qui bouge après le chargement : `recalerDynapi` (`50-exercice.js`) relance le
+  placement (`_updateAnchors`) ; essai : `banc-nova/tuiles-remplacer-test.mjs <dossier> avec 1600 1 decaler`.
 ]
 
 #piege[Une formule qui refuse de grandir][

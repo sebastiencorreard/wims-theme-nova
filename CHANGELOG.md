@@ -65,6 +65,7 @@ l'enseignant ou le site ne l'active pas (page « Réglages de Nova » de la conf
 - « Désactiver malgré le partage » : un Oui enregistré avec une version précédente compte comme expiré ; le réactiver au besoin (valable 24 h).
 
 ### Corrections
+- Exercices à étiquettes à déplacer : quand la page bouge après son affichage, les étiquettes se réalignent d'elles-mêmes sur les cases (avant : une étiquette déposée tombait à côté de sa case jusqu'à un zoom).
 - Page Notes : une feuille placée dans deux séquences n'apparaît plus qu'une fois dans la liste des feuilles (« 4, 8/18 : … »).
 - Mes notes (et détail d'un élève vu par l'enseignant) : une feuille placée dans deux séquences n'a plus qu'une carte (« Chapitre 4, 8 »).
 - Accueil de l'enseignant : la colonne « No » des documents, feuilles et examens se trie dans l'ordre des nombres (2 avant 11).

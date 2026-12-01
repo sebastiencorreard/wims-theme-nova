@@ -4,10 +4,19 @@ Thème WIMS moderne et adapté au téléphone. Les versions les plus récentes s
 Ce qui est réservé aux élèves (badges, avatar, couleur personnelle) reste **désactivé** tant que
 l'enseignant ou le site ne l'active pas (page « Réglages de Nova » de la configuration).
 
-## 1.5 — en préparation
+## 1.6 — en préparation
 
 ### Élèves
 - Mes notes : chaque feuille porte le titre de sa séquence au lieu de « Séq. 7 » (séquences ouvertes ; aussi dans le détail d'un élève vu par l'enseignant).
+
+### Corrections
+- Exercices à étiquettes à déplacer : quand la page bouge après son affichage, les étiquettes se réalignent d'elles-mêmes sur les cases (avant : une étiquette déposée tombait à côté de sa case jusqu'à un zoom).
+- Page Notes : une feuille placée dans deux séquences n'apparaît plus qu'une fois dans la liste des feuilles (« 4, 8/18 : … »).
+- Mes notes (et détail d'un élève vu par l'enseignant) : une feuille placée dans deux séquences n'a plus qu'une carte (« Chapitre 4, 8 »).
+
+## 1.5 — 28 novembre 2026
+
+### Élèves
 - Mes notes : plus de ligne de la classe ni d'identifiant, haut de page resserré (plus de notes à l'écran).
 - Mes notes : « Revoir mes réponses » dans chaque examen passé et bouton « Détail des examens » en tête de la section (quand la classe le permet).
 - Choix de la langue : seulement les langues que Nova traduit en entier (français, anglais, espagnol, italien).
@@ -65,9 +74,6 @@ l'enseignant ou le site ne l'active pas (page « Réglages de Nova » de la conf
 - « Désactiver malgré le partage » : un Oui enregistré avec une version précédente compte comme expiré ; le réactiver au besoin (valable 24 h).
 
 ### Corrections
-- Exercices à étiquettes à déplacer : quand la page bouge après son affichage, les étiquettes se réalignent d'elles-mêmes sur les cases (avant : une étiquette déposée tombait à côté de sa case jusqu'à un zoom).
-- Page Notes : une feuille placée dans deux séquences n'apparaît plus qu'une fois dans la liste des feuilles (« 4, 8/18 : … »).
-- Mes notes (et détail d'un élève vu par l'enseignant) : une feuille placée dans deux séquences n'a plus qu'une carte (« Chapitre 4, 8 »).
 - Accueil de l'enseignant : la colonne « No » des documents, feuilles et examens se trie dans l'ordre des nombres (2 avant 11).
 - Réponse d'un exercice : les questions écrites en formule (fractions) gardent leur forme dans le tableau « n réponses justes sur N », et un exercice qui ne montre pas les réponses n'affiche plus de cases vides.
 - Exercice chronométré à plusieurs questions : le bandeau « Temps écoulé » reste affiché aux questions suivantes, jusqu'à la fin de l'exercice.

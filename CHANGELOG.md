@@ -65,6 +65,7 @@ l'enseignant ou le site ne l'active pas (page « Réglages de Nova » de la conf
 
 ### Corrections
 - Page Notes : une feuille placée dans deux séquences n'apparaît plus qu'une fois dans la liste des feuilles (« 4, 8/18 : … »).
+- Mes notes (et détail d'un élève vu par l'enseignant) : une feuille placée dans deux séquences n'a plus qu'une carte (« Chapitre 4, 8 »).
 - Accueil de l'enseignant : la colonne « No » des documents, feuilles et examens se trie dans l'ordre des nombres (2 avant 11).
 - Réponse d'un exercice : les questions écrites en formule (fractions) gardent leur forme dans le tableau « n réponses justes sur N », et un exercice qui ne montre pas les réponses n'affiche plus de cases vides.
 - Exercice chronométré à plusieurs questions : le bandeau « Temps écoulé » reste affiché aux questions suivantes, jusqu'à la fin de l'exercice.

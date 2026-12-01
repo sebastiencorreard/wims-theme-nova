@@ -293,6 +293,42 @@
     });
   }
 
+  /* Mes notes / détail d'un élève (getuser.phtml), même cause (2026-12-01, utilisateur : « le problème persiste côté
+   * élève ») : un tableau par séquence qui contient la feuille, tous avec thead#sheetN. On garde le premier, dont le titre
+   * de WIMS « Chapitre 4 : Titre » devient « Chapitre 4, 8 : Titre » ; les suivants sont retirés. Correction, sans
+   * réglage ; avant notesDetail. */
+  function notesDetailDoublons() {
+    var mm = document.querySelector('meta[name="nova-module"]');
+    if (!mm || mm.content !== 'adm/class/userscore') return;
+    var vus = {};
+    Array.prototype.forEach.call(document.querySelectorAll('.wimsbody table[id^="TABLE_sheet"]:not([data-nova-detail])'), function (t) {
+      var th = t.querySelector('thead[id^="sheet"]');
+      if (!th) return;
+      var p = vus[th.id];
+      if (!p) { vus[th.id] = t; return; }
+      var numero = function (tb) {
+        var g = tb.querySelector('thead th .float_left') || tb.querySelector('thead th');
+        var w = g && document.createTreeWalker(g, NodeFilter.SHOW_TEXT);
+        for (var n = w && w.nextNode(); n; n = w.nextNode()) {
+          if (n.parentNode.closest('ul')) continue;
+          var m = /^(\s*\S[^:]*?\s)([\d, ]*\d)(\s*:)/.exec(n.textContent);
+          if (m) return { n: n, m: m };
+          if (n.textContent.trim()) return null;
+        }
+        return null;
+      };
+      var a = numero(p), b = numero(t);
+      if (a && b && a.m[2].split(/\s*,\s*/).indexOf(b.m[2]) < 0) {
+        a.n.textContent = a.m[1] + a.m[2] + ', ' + b.m[2] + a.n.textContent.slice(a.m[1].length + a.m[2].length);
+      }
+      // Tableau dans div.table-scroll (tabletheme de WIMS), précédé de br.spacer.
+      var bloc = t.parentElement && t.parentElement.matches('.table-scroll') && t.parentElement.children.length === 1 ? t.parentElement : t;
+      var avant = bloc.previousElementSibling;
+      if (avant && avant.matches('br.spacer')) avant.remove();
+      bloc.remove();
+    });
+  }
+
   function notesColonnes() {
     var mm = document.querySelector('meta[name="nova-module"]');
     var table = document.getElementById('TABLE_userlist');

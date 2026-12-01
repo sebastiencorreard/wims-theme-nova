@@ -273,6 +273,26 @@
     });
   }
 
+  /* Page Notes, liste des feuilles (2026-12-01, utilisateur) : WIMS (adm/class/userscore, var.proc) ajoute une feuille
+   * une fois par séquence qui la contient (« 4/18: Titre », « 8/18: Titre », même valeur 18). Correction de WIMS, sans
+   * réglage : une seule entrée, « 4, 8/18: Titre », cochée si l'une l'était. Avant choixMultiples et notesPanneau. */
+  function notesDoublons() {
+    var mm = document.querySelector('meta[name="nova-module"]');
+    var sel = document.querySelector('select[name="showsheet"]');
+    if (!mm || mm.content !== 'adm/class/userscore' || !sel) return;
+    var vus = {};
+    Array.prototype.slice.call(sel.options).forEach(function (o) {
+      var p = vus[o.value];
+      if (!p) { vus[o.value] = o; return; }
+      var a = /^\s*([\d, ]+)\/(\d+):/.exec(p.textContent), b = /^\s*(\d+)\/\d+:/.exec(o.textContent);
+      if (a && b && a[1].split(/\s*,\s*/).indexOf(b[1]) < 0) {
+        p.textContent = p.textContent.replace(/^\s*[\d, ]+\//, a[1].trim() + ', ' + b[1] + '/');
+      }
+      if (o.selected) p.selected = true;
+      o.remove();
+    });
+  }
+
   function notesColonnes() {
     var mm = document.querySelector('meta[name="nova-module"]');
     var table = document.getElementById('TABLE_userlist');

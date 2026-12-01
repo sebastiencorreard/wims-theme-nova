@@ -7,6 +7,7 @@ l'enseignant ou le site ne l'active pas (page « Réglages de Nova » de la conf
 ## 1.5 — en préparation
 
 ### Élèves
+- Mes notes : chaque feuille porte le titre de sa séquence au lieu de « Séq. 7 » (séquences ouvertes ; aussi dans le détail d'un élève vu par l'enseignant).
 - Mes notes : plus de ligne de la classe ni d'identifiant, haut de page resserré (plus de notes à l'écran).
 - Mes notes : « Revoir mes réponses » dans chaque examen passé et bouton « Détail des examens » en tête de la section (quand la classe le permet).
 - Choix de la langue : seulement les langues que Nova traduit en entier (français, anglais, espagnol, italien).

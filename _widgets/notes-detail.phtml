@@ -38,5 +38,21 @@
   !set nova_nid=!char 1 of $nova_nid
   !default nova_nid=1
   !set nova_ni=!sh f="$wims_home/log/classes/$wims_class/sheets/.severity"; [ -f "$$f" ] && awk -v d=$nova_nid 'NR>1 { s=$$3; if (s !~ /^[012]$$/) s=d; printf "%d:%s ", NR-1, s }' "$$f" 2>/dev/null
+!! Titres des sequences (2026-12-01, utilisateur : << plutot que Seq. 7, ecris le titre de la sequence >>) : nova.js
+!! notesDetail remplace l'etiquette << Seq. 7 >> de WIMS (getuser.phtml, $wims_name_sequence + numero) par le titre.
+!! seq/.sequenceN : ligne 1 << :titre >>, ligne 4 statut (1 = montree aux eleves) ; l'eleve ne recoit que les sequences
+!! montrees. Titre echappe (& < > "). Variables : nova_nst 1 si toutes les sequences (enseignant), 0 sinon ;
+!!   nova_so sequence_open de seq/.def (sinon l'etiquette est << Feuille N >> : pas de titre) ;
+!!   nova_sq elements << li data-seq=N >> titre.
+  !set nova_nst=0
+  !if $wims_user=supervisor
+    !set nova_nst=1
+  !endif
+  !reset nova_sq
+  !set nova_so=!defof sequence_open in wimshome/log/classes/$wims_class/seq/.def
+  !if $nova_so=yes
+  !set nova_sq=!sh for f in "$wims_home/log/classes/$wims_class/seq/".sequence[0-9]*; do [ -f "$$f" ] && awk -v t=$nova_nst -v n="$${f##*.sequence}" 'NR==1 {ti=substr($$0,2)} NR==4 {st=$$1} END { if (n !~ /^[0-9]+$$/ || ti=="" || (t!=1 && st!=1)) exit; gsub(/&/,"\\&amp;",ti); gsub(/</,"\\&lt;",ti); gsub(/>/,"\\&gt;",ti); gsub(/"/,"\\&quot;",ti); printf "<li data-seq=\"%s\">%s</li>", n, ti }' "$$f"; done 2>/dev/null
+  !endif
+<ul id="nova-notes-sequences" hidden>$nova_sq</ul>
 <div id="nova-notes-sessions" hidden data-sessions="$nova_ns" data-indicateurs="$nova_ni" data-indicateur-defaut="$nova_nid"></div>
 !endif

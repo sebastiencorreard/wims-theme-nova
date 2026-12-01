@@ -1027,7 +1027,19 @@
       var resume = el('summary', 'nova-nd-entete');
       var bloc1 = el('div', 'nova-nd-entete-haut');
       var noms1 = el('div', 'nova-nd-noms');
-      noms1.appendChild(el('div', 'nova-nd-etiquette', coupe ? coupe[1] : ''));
+      // Etiquette de WIMS « Séq. 7 » (séquences ouvertes) : titre de la séquence (2026-12-01, utilisateur), lu dans
+      // #nova-notes-sequences (_widgets/notes-detail.phtml) ; « Séq. 4, 8 » (notesDetailDoublons) : les deux titres.
+      // Numéro sans titre connu (séquence cachée à l'élève) : étiquette de WIMS. Ancienne étiquette en info-bulle.
+      var etiq = el('div', 'nova-nd-etiquette', coupe ? coupe[1] : '');
+      var nums = coupe && /^\D*?\s(\d+(?:\s*,\s*\d+)*)$/.exec(coupe[1]);
+      if (nums && !standard(prof ? 'notes-enseignant' : 'notes-eleve')) {
+        var titresSeq = nums[1].split(/\s*,\s*/).map(function (k) {
+          var li = document.querySelector('#nova-notes-sequences > li[data-seq="' + k + '"]');
+          return li ? propre(li.textContent) : '';
+        });
+        if (titresSeq.every(Boolean)) { etiq.textContent = titresSeq.join(POINT); etiq.title = coupe[1]; }
+      }
+      noms1.appendChild(etiq);
       noms1.appendChild(el('div', 'nova-nd-nom-feuille', coupe ? coupe[2] : chapeau));
       bloc1.appendChild(noms1);
       var aide = null, indicateurs = [];

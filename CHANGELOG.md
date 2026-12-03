@@ -6,6 +6,9 @@ l'enseignant ou le site ne l'active pas (page « Réglages de Nova » de la conf
 
 ## 1.6 — en préparation
 
+### Enseignants
+- Réglages de Nova et pages Apparence (classe, site) : le bouton « Enregistrer » reste en bas de l'écran tant qu'on n'est pas arrivé en bas du formulaire, avec « Modifié : pensez à enregistrer » dès qu'un réglage a changé.
+
 ### Élèves
 - Mes notes : chaque feuille porte le titre de sa séquence au lieu de « Séq. 7 » (séquences ouvertes ; aussi dans le détail d'un élève vu par l'enseignant).
 

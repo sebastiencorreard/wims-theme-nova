@@ -381,8 +381,9 @@
    * bouton et ce qui l'entoure) est fixé en bas de l'écran, à la largeur de <ref>, tant que sa place est plus bas ; arrivé à sa
    * place, il la reprend. Sans cadre (« bouton seul ») : le bouton avec une ombre et, quand c'est modifié, <avis> en pastille.
    * Même principe que boutonsCollants (repère après le bloc, cale à sa place), pas de position sticky (.wimsbody défile en x).
-   * <ref> masqué (onglet fermé) : rien de fixé. Renvoie regler(modifie). */
-  function barreEnregistrer(bloc, ref, avis) {
+   * <ref> masqué (onglet fermé) : rien de fixé. <seulVu> : fixé seulement quand <ref> est à l'écran (deux formulaires l'un sous
+   * l'autre, page Apparence du site : un seul bouton flotte). Renvoie regler(modifie). */
+  function barreEnregistrer(bloc, ref, avis, seulVu) {
     bloc.classList.add('nova-seq-enreg');
     var texte = document.createElement('span');
     texte.className = 'nova-seq-enreg-avis';
@@ -402,15 +403,17 @@
     var cale = document.createElement('div');
     cale.className = 'nova-collant-cale';
     cale.setAttribute('aria-hidden', 'true');
-    var dessous = false;
+    var dessous = false, vu = !seulVu;
     var placer = function () {
       if (!bloc.classList.contains('nova-seq-enreg-fixe')) return;
-      var r = (cale.parentNode ? cale : ref).getBoundingClientRect();
+      // Cale sans largeur (formulaire de WIMS en flex, page Apparence : vu le 2026-12-03) : largeur de <ref>.
+      var r = cale.parentNode ? cale.getBoundingClientRect() : null;
+      if (!r || !r.width) r = ref.getBoundingClientRect();
       bloc.style.left = Math.max(8, r.left) + 'px';
       bloc.style.width = Math.min(r.width, document.documentElement.clientWidth - 16) + 'px';
     };
     var appliquer = function () {
-      var fixer = dessous && ref.getClientRects().length > 0;
+      var fixer = dessous && vu && ref.getClientRects().length > 0;
       if (fixer === bloc.classList.contains('nova-seq-enreg-fixe')) return;
       if (fixer) {
         // Cale = place exacte du bloc, marges comprises (fixe, il perd marges et espacements) : sinon le repere bouge, le
@@ -435,6 +438,10 @@
       dessous = !e.isIntersecting && e.boundingClientRect.top > 0;
       appliquer();
     }).observe(repere);
+    if (seulVu) new IntersectionObserver(function (entrees) {
+      vu = entrees[entrees.length - 1].isIntersecting;
+      appliquer();
+    }).observe(ref);
     // <ref> qui apparaît (onglet ouvert après le chargement) : l'observateur du repère ne se redéclenche pas tant que le repère
     // reste hors de l'écran (vu le 2026-11-19, contenu d'un examen au téléphone) ; la taille de <ref> change, elle.
     if (window.ResizeObserver) new ResizeObserver(function () { appliquer(); placer(); }).observe(ref);

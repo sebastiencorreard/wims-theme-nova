@@ -16,6 +16,25 @@
     pageApparence(formWims, modele);
     var sans = (modele.getAttribute('data-sans-effet') || '').split(',').filter(Boolean);
     replierSansEffet(sans.map(function (n) { var c = formWims.querySelector('[name="' + n + '"]'); return c && c.closest('li'); }), modele);
+    enregistrerFlottant(form.querySelector('.nova-app-actions input[type="submit"]'), form, form, modele);
+    if (!standard('listes')) enregistrerFlottant(formWims.querySelector('input[name="save"]'), formWims, formWims, modele);
+  }
+
+  /* « Enregistrer » flottant des pages de réglages (2026-12-03, demandé par l'utilisateur le 2026-11-19 : « comme pour les
+   * séquences et les examens ») : barreEnregistrer, fixé en bas de l'écran tant que sa place est plus bas et que le formulaire
+   * <ref> est à l'écran (page Apparence du site : deux formulaires, un seul bouton flotte) ; pastille « Modifié : pensez à
+   * enregistrer » au premier changement d'un champ de <zone> (input ou change), sauf la liste des onglets (téléphone).
+   * Formulaires de WIMS (pages Apparence) : réglage std-listes, comme les autres boutons collants. */
+  function enregistrerFlottant(bouton, ref, zone, modele) {
+    var bloc = bouton && bouton.parentNode;
+    if (!bloc || bloc === ref || !zone) return;
+    var regler = barreEnregistrer(bloc, ref, modele.getAttribute('data-a-enregistrer') || 'Changed: remember to save.', true);
+    var marquer = function (e) {
+      if (e.target.closest && e.target.closest('.nova-onglets-liste, .nova-onglets')) return;
+      regler(true);
+    };
+    zone.addEventListener('input', marquer);
+    zone.addEventListener('change', marquer);
   }
 
   // Page Apparence (site ou classe) : largeur limitée et aide près de son libellé (CSS, .nova-page-apparence) ;
@@ -174,6 +193,7 @@
       var lignesSeules = (modele.getAttribute('data-sans-effet-ligne') || '').split(',').filter(Boolean);
       replierSansEffet(sans.map(function (n) { var c = formWims.querySelector('[name="' + n + '"]'); return c && c.closest('.field, li'); })
         .concat(lignesSeules.map(function (n) { var c = formWims.querySelector('[name="' + n + '"]'); return c && c.closest('p'); })), modele);
+      if (!standard('listes')) enregistrerFlottant(formWims.querySelector('input[name="save"]'), formWims, formWims, modele);
       return;
     }
     formWims.parentNode.insertBefore(modele.content.cloneNode(true), formWims);
@@ -227,6 +247,7 @@
       try { sessionStorage.setItem('nova-reglages-enregistre', JSON.stringify({ quand: Date.now() })); } catch (e) { /* page Apparence au retour */ }
       envoi.click();
     });
+    enregistrerFlottant(enregistrer, carte, carte, modele);
     racine.classList.add('nova-reglages-prete');
   }
 

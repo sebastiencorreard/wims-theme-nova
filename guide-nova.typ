@@ -1011,8 +1011,10 @@ export…), `71-sequences.js` (séquences pédagogiques : liste, page Modifier),
 (`desactiver.phtml` + `_procs/desactiver.sh`, `propager.phtml` + `_procs/propager.sh`, `ecarts-zones.phtml`,
 `sequences.phtml` + `_procs/sequences.sh`, `examen-contenu.phtml` + `_procs/examen.sh`, `participants-zones.phtml`,
 `serie-exos.phtml` + `_procs/serie-exos.sh` : titres des exercices du module et ligne des paramètres pour l'éditeur d'une série).
-Bouton « Enregistrer » collant d'une page : `barreEnregistrer(bloc, ref, avis)` (`20-composants.js`), qui renvoie
-`regler(modifie)` pour montrer ou cacher la pastille « Modifié ».]
+Bouton « Enregistrer » collant d'une page : `barreEnregistrer(bloc, ref, avis, seulVu)` (`20-composants.js`), qui renvoie
+`regler(modifie)` pour montrer ou cacher la pastille « Modifié » ; `seulVu` : fixé seulement quand `ref` est à l'écran (deux
+formulaires sur une page). Pages de réglages : `enregistrerFlottant` (`80-reglages.js`) le branche et pose « Modifié » au
+premier changement d'un champ.]
 
 === Ajouter un bouton, une aide ou une carte
 
@@ -1860,6 +1862,15 @@ découlent de l'ordre dans lequel WIMS assemble une page : relire le @assemblage
 ][
   Mesurer le repère avant et après la fixation, et corriger la hauteur de la cale de l'écart, sans seuil
   (`boutonsCollants`, `barreEnregistrer`). Tout nouveau bloc collant reprend ce code.
+]
+
+#piege[Un bouton collant fixé avec une largeur nulle][
+  Fixé en bas de l'écran, le bloc des boutons n'a plus de largeur : boutons coupés au bord droit (formulaires de WIMS des pages
+  Apparence).
+][
+  La cale qui garde sa place est un élément vide dans un conteneur flexible : sa largeur vaut 0.
+][
+  `barreEnregistrer` prend alors la largeur du formulaire (`ref`).
 ]
 
 #piege[Un masquage qui ne masque pas][

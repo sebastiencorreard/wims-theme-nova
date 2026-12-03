@@ -865,9 +865,12 @@ html.nova-sans-animation .nova-seq-plage-partage .nova-seq-inter input::after { 
  * propre, lisible sur la liste) flottent ; les clics passent entre eux. */
 .wimsbody .nova-seq-enreg.nova-seq-enreg-fixe { position: fixed; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 40; box-sizing: border-box; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; pointer-events: none; }
 .wimsbody .nova-seq-enreg.nova-seq-enreg-fixe > * { pointer-events: auto; }
-.wimsbody .nova-seq-enreg.nova-seq-enreg-fixe input[type='submit'] { box-shadow: 0 2px 6px rgb(0 0 0 / 14%), 0 8px 20px rgb(0 0 0 / 18%); }
+.wimsbody .nova-seq-enreg.nova-seq-enreg-fixe :is(input[type='submit'], button, a.wims_button) { box-shadow: 0 2px 6px rgb(0 0 0 / 14%), 0 8px 20px rgb(0 0 0 / 18%); }
 .wimsbody .nova-seq-enreg.nova-seq-enreg-fixe .nova-seq-enreg-avis { padding: 4px 12px; border-radius: 999px; background: var(--nova-attention-fond); box-shadow: 0 1px 4px rgb(0 0 0 / 14%), 0 6px 16px rgb(0 0 0 / 12%); }
 html.nova-clavier-ouvert .nova-seq-enreg-fixe { display: none !important; }
+/* Pages de réglages (enregistrerFlottant, 2026-12-03) : à sa place, le bouton de la carte Nova reste à droite. */
+.wimsbody .nova-app-actions.nova-seq-enreg:not(.nova-seq-enreg-fixe) { justify-content: flex-end; }
+.nova-reglages .nova-app-actions.nova-seq-enreg:not(.nova-seq-enreg-fixe) { justify-content: center; }
 /* Contenu d'un examen en deux listes (2026-11-19, utilisateur, maquette examen-contenu ; nova.js examenContenu). Grille, cartes
  * de liste, recherche et boutons : ceux du contenu d'une séquence (.nova-seq-contenu…). */
 .wimsbody .nova-ex-resultat { margin: 0; padding: 6px 10px; border-radius: var(--nova-rayon-petit); background: var(--nova-succes-fond, #E3F4EA); color: var(--nova-succes, #1E7A45); font-size: var(--nova-petit); font-weight: 700; }

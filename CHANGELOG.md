@@ -7,6 +7,7 @@ l'enseignant ou le site ne l'active pas (page « Réglages de Nova » de la conf
 ## 1.6 — en préparation
 
 ### Enseignants
+- Avatar : l'onglet « Marques » n'est proposé aux élèves que si la classe l'active (réglage caché de la carte « Avatar des élèves », désactivé par défaut) ; un logo déjà acheté est gardé.
 - Réglages de Nova et pages Apparence (classe, site) : le bouton « Enregistrer » reste en bas de l'écran tant qu'on n'est pas arrivé en bas du formulaire, avec « Modifié : pensez à enregistrer » dès qu'un réglage a changé.
 
 ### Élèves

@@ -941,19 +941,25 @@ Le catalogue est `_procs/avatar-catalogue.txt` : une ligne par élément, dans l
 top froBand 2                 coiffure rare : 2 pièces
 noel bonnetNoel 1 mois=12     proposé et dessiné en décembre seulement
 ```
-Prix : `libre` (ouvert d'office), `1` ou `2` (pièces), ou `<badge>:<niveau>` (récompense d'un badge : `fidelite`,
+Prix : `libre` (ouvert d'office), un nombre de pièces de `1` à `99` (`2` = rare ; au-delà de 2 depuis le 7 décembre
+2026, légende « %n pièces pour le débloquer »), ou `<badge>:<niveau>` (récompense d'un badge : `fidelite`,
 `perseverance`, `echauffement`, `top`).
 - *Un élément que DiceBear dessine déjà* (style Avataaars) : ajouter sa ligne, avec la valeur exacte de DiceBear.
 - *Un élément dessiné pour Nova* :
   + le dessiner dans Inkscape sur la tête de référence (page de 280 × 280), en partant d'un fichier de
     `_avatar/noel/` ; l'enregistrer en `_avatar/<catégorie>/<valeur>.svg` ;
+  + *une image bitmap* (photo détourée, catégorie `epingle`, « Pin's ») : la réduire (96 px suffisent), puis la
+    mettre DANS le SVG, `<image x y width height href="data:image/webp;base64,…">` sous `<g transform="translate(8)">`
+    (modèle : `_avatar/epingle/bulleCP.svg`) ; WebP ou PNG seulement, jamais un fichier à part ;
   + `./construire-avatar.py` (il produit `js/avatar-extras.js` et pose son empreinte dans `62-avatar.js`) ;
   + `./construire-js.sh` ;
   + ajouter la ligne au catalogue.
 - *Changer un prix, retirer un élément* : modifier ou retirer sa ligne, puis regarder l'avatar d'un élève qui
   portait l'élément retiré.
 - Une *catégorie nouvelle* s'ajoute en plus à `AVATAR_CATEGORIES` de `62-avatar.js` (ordre des onglets), à
-  `AVATAR_EXTRAS` si elle est dessinée pour Nova, et demande son texte.
+  `AVATAR_EXTRAS` si elle est dessinée pour Nova, et demande son texte (`data-t-categories` de
+  `lang/eleve-textes.phtml.<l>`, même position, quatre langues). Un petit objet se voit mal dans une vignette
+  entière : celles des pin's sont zoomées sur la poitrine (`.nova-avatar-tuile-pins`, `avatar.css`).
 
 === Ajouter un badge
 

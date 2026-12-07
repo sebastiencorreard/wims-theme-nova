@@ -45,6 +45,9 @@
 .nova-avatar-tuile img { display: block; width: 100%; height: 100%; border-radius: var(--nova-rayon-petit); }
 .nova-avatar-tuile.nova-avatar-porte { border-color: var(--nova-accent); box-shadow: 0 0 0 2px var(--nova-accent-doux); }
 .nova-avatar-tuile.nova-avatar-ferme img { opacity: .62; }   /* fermé : en couleur, un peu effacé (maquette A, 2026-11-07) */
+/* Pin's (2026-12-07) : vignette zoomée sur la poitrine, pin's un peu à droite du milieu (posé vers 71 %, 82 % du dessin). */
+.nova-avatar-tuile.nova-avatar-tuile-pins { overflow: hidden; }
+.nova-avatar-tuile.nova-avatar-tuile-pins img { transform: translate(-25%, -40%) scale(1.8); }
 .nova-avatar-cadenas { position: absolute; left: 4px; top: 4px; display: grid; place-items: center; width: 20px; height: 20px;
   border-radius: 50%; background: rgba(35, 29, 38, .72); color: #fff; }
 .nova-avatar-cadenas svg { width: 12px; height: 12px; }

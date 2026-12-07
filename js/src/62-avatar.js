@@ -9,7 +9,7 @@
   // Dossiers d'images des badges (img/badges/<dossier>_0<niveau>.webp, niveaux 1 à 8) : Mon avatar et trombinoscope.
   var IMAGES_BADGES = { fidelite: 'regularite/coeur', perseverance: 'perseverance/flamme', echauffement: 'entrainement/halteres', top: 'etoile/etoile' };
   var AVATAR_CATEGORIES = ['top', 'hatColor', 'noel', 'hairColor', 'skinColor', 'eyes', 'eyebrows', 'mouth', 'accessories', 'accessoriesColor', 'facialHair',
-    'clothing', 'clothingGraphic', 'clothesColor', 'backgroundColor'];
+    'clothing', 'clothingGraphic', 'epingle', 'clothesColor', 'backgroundColor'];
   function cleAvatar() {
     var cle = cleCouleur();
     return cle ? cle.replace(/^nova-couleur\|/, 'nova-avatar|') : '';
@@ -26,8 +26,9 @@
   // Éléments dessinés pour Nova, hors DiceBear (2026-11-11, utilisateur : catégorie « Noël ») : js/avatar-extras.js,
   // construit par construire-avatar.py depuis _avatar/<catégorie>/<valeur>.svg, posé PAR-DESSUS le dessin d'Avataaars.
   // Un élément de Noël porté remplace le chapeau d'Avataaars (pas deux couvre-chefs) ; les cheveux restent.
-  var AVATAR_EXTRAS = ['noel'];
-  var AVATAR_EXTRAS_V = '0aa6062923';
+  // Pin's (2026-12-07, utilisateur : bulle C.P. Company, image bitmap) : sur le vêtement, à droite de la poitrine.
+  var AVATAR_EXTRAS = ['noel', 'epingle'];
+  var AVATAR_EXTRAS_V = 'c76d8c1c2a';
   function porteNoel(c) { return !!c.noel && c.noel !== 'aucun'; }
   function porteChapeau(c) { return AVATAR_CHAPEAUX.indexOf(c.top) >= 0 && !porteNoel(c); }
   function porteLunettes(c) { return !!c.accessories && c.accessories !== 'aucun' && c.accessories !== 'eyepatch'; }
@@ -248,7 +249,7 @@
     (d.getAttribute('data-utilisateur') || '').split('').forEach(function (ch) { graine = (graine * 31 + ch.charCodeAt(0)) % 100003; });
     AVATAR_CATEGORIES.forEach(function (k, i) {
       var libres = (etat.ordre[k] || []).filter(function (v) { return etat.elements[k + '.' + v] === 'libre'; });
-      if (k === 'accessories' || k === 'facialHair' || k === 'noel') libres = ['aucun'];
+      if (k === 'accessories' || k === 'facialHair' || k === 'noel' || k === 'epingle') libres = ['aucun'];
       if (k === 'hatColor') return;   // sans choix : couleur du vêtement
       // Peau : tirage parmi les teintes naturelles (le jaune et l'orange restent au choix de l'élève).
       if (k === 'skinColor') libres = libres.filter(function (v) { return v !== 'f8d25c' && v !== 'fd9841'; });
@@ -432,7 +433,7 @@
         if (k === 'accessoriesColor' && (!choix.accessories || choix.accessories === 'aucun' || choix.accessories === 'eyepatch')) essai.accessories = 'prescription02';
         var porte = choix[k] === v && (k !== 'clothingGraphic' || choix.clothing === 'graphicShirt');
         var essaye = enAttente && enAttente.k === k && enAttente.v === v;
-        var b = el('button', 'nova-avatar-tuile' + (ouvert(e) ? '' : ' nova-avatar-ferme') + (porte ? ' nova-avatar-porte' : '') + (essaye ? ' nova-avatar-essaye' : '') + (v === 'transparent' ? ' nova-avatar-transparent' : ''));
+        var b = el('button', 'nova-avatar-tuile' + (ouvert(e) ? '' : ' nova-avatar-ferme') + (porte ? ' nova-avatar-porte' : '') + (essaye ? ' nova-avatar-essaye' : '') + (v === 'transparent' ? ' nova-avatar-transparent' : '') + (k === 'epingle' ? ' nova-avatar-tuile-pins' : ''));
         b.type = 'button';
         b.setAttribute('aria-pressed', porte ? 'true' : 'false');
         var nomV = v === 'aucun' ? t('aucun') : v;
@@ -446,7 +447,8 @@
           cad.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
           b.appendChild(cad);
         }
-        if (s === '1' || s === '2') { b.appendChild(el('span', 'nova-avatar-prix', s)); nomV += ' (' + (s === '1' ? t('leg1') : t('leg2')) + ')'; }
+        // Prix en pièces : 1, 2 (rare) ou plus (2026-12-07 : bulle C.P. Company à 4).
+        if (/^[0-9]+$/.test(s)) { b.appendChild(el('span', 'nova-avatar-prix', s)); nomV += ' (' + (s === '1' ? t('leg1') : s === '2' ? t('leg2') : (t('legn') || '%n').replace('%n', s)) + ')'; }
         else if (badgeObtenu(s) && imageBadge(s)) {
           var mini = el('img', 'nova-avatar-badge');
           mini.src = imageBadge(s);

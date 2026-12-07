@@ -9,13 +9,13 @@
   data-script="themes/$wims_theme/js/avatar.js" data-utilisateur="$wims_user"
   data-t-jeton="%n coin" data-t-jetons="%n coins" data-t-prochain="%n more exercises passed for your next coin." data-t-prochain1="1 more exercise passed for your next coin."
   data-t-jour="Today: %n exercises counted, %m at most." data-t-enregistrer="Save" data-t-hasard="Random" data-t-enregistre="Avatar saved: it appears at the top of your pages." data-t-apercu="Preview" data-t-enr-bloque="Unlock the previewed item first, or click Cancel."
-  data-t-tire="Picked from your unlocked items. Save it if you like it." data-t-premier="Choose your avatar, then save it: it will appear at the top of your pages." data-t-categories="Hair,Hat colour,Christmas,Hair colour,Skin,Eyes,Eyebrows,Mouth,Glasses,Glasses colour,Beard,Clothes,T-shirt print,Clothes colour,Background" data-t-ouverts="%n of %m unlocked."
+  data-t-tire="Picked from your unlocked items. Save it if you like it." data-t-premier="Choose your avatar, then save it: it will appear at the top of your pages." data-t-categories="Hair,Hat colour,Christmas,Hair colour,Skin,Eyes,Eyebrows,Mouth,Glasses,Glasses colour,Beard,Clothes,T-shirt print,Pin,Clothes colour,Background" data-t-ouverts="%n of %m unlocked."
   data-t-motif="Choosing a print switches to the printed T-shirt." data-t-lunettes="Also choose glasses (Glasses tab) to see this colour on your avatar." data-t-aucun="None" data-t-ouvrir="Unlock" data-t-annuler="Cancel"
   data-t-question="Unlock it for %n coin? It stays unlocked for ever." data-t-question2="Unlock it for %n coins? It stays unlocked for ever." data-t-manque="You need %n coins. Pass a few more exercises!" data-t-manque1="You need 1 coin. Pass a few more exercises!"
   data-t-badge="Reserved for the %b badge, level %n. You are at level %m." data-t-badge-off="Reserved for the %b badge, which your class does not offer." data-t-badge-ok="Unlocked by your %b badge, level %n." data-t-ouvert="Unlocked!" data-t-refus="Not possible right now: reload the page."
   data-t-erreur="The drawings could not load: reload the page." data-t-regles="How to earn coins" data-t-regle1="An exercise counts when you pass it (at least %n out of 10)." data-t-regle2="The same exercise counts once a day: you can do it again another day."
   data-t-regle3="An answer sent in less than %n seconds does not count." data-t-regle4="At most %n exercises count per day: a little every day is better." data-t-regle5="An unlocked item stays unlocked. Rare items cost 2 coins; items with a star are badge rewards."
-  data-t-leg1="1 coin to unlock" data-t-leg2="rare: 2 coins" data-t-leg3="badge reward"
+  data-t-leg1="1 coin to unlock" data-t-legn="%n coins to unlock" data-t-leg2="rare: 2 coins" data-t-leg3="badge reward"
   data-t-fidelite="$nova_fid_nom" data-t-perseverance="$nova_per_nom" data-t-echauffement="$nova_ech_nom" data-t-top="$nova_top_nom"
   data-t-niveaux="$nova_fid_niveaux"></div>
 !exit

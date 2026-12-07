@@ -22,7 +22,7 @@
 #   jetons <gagnes> <depenses> <disponibles> <exercices comptes> <comptes aujourd'hui> <max par jour> <reste> <pourcent>
 #   message - | ouvert | choix | refus
 #   choix - | cat.val,cat.val,...      (choix enregistre, verifie, sans les elements hors saison)
-#   elements cat:val:etat ...  (hors saison : absents)        (etat : libre, achete, 1, 2, badge-<cle>-<niveau>-<0 ou 1 = atteint>)
+#   elements cat:val:etat ...  (hors saison : absents)        (etat : libre, achete, <prix>, badge-<cle>-<niveau>-<0 ou 1 = atteint>)
 #   ecrire 0|1, puis le nouveau contenu du fichier de l'eleve (2 lignes : choix, ouverts) ;
 #   enfin <note de reussite> <secondes> <max par jour> (pour les regles affichees a l'eleve) ;
 #   niveaux <cle>:<niveau atteint>:<badge propose 1|0> ... (fidelite, perseverance, echauffement, top) ;
@@ -54,12 +54,14 @@ function ligneNiveaux() {
   return "niveaux fidelite:" (niv["fidelite"] + 0) ":" actif("fidelite") " perseverance:" (niv["perseverance"] + 0) ":" actif("perseverance") \
     " echauffement:" (niv["echauffement"] + 0) ":" actif("echauffement") " top:" (niv["top"] + 0) ":" actif("top")
 }
-# Etat d'un element pour cet eleve : libre, achete, 1, 2 (a acheter), badge-<cle>-<niveau>-<0|1>.
+# Etat d'un element pour cet eleve : libre, achete, <n> (a acheter, n pieces), badge-<cle>-<niveau>-<0|1>.
+# Prix en pieces : un entier de 1 a 99 (1 et 2 seulement avant le 2026-12-07 ; bulle C.P. Company a 4, utilisateur).
+function aPrix(p) { return p ~ /^[1-9][0-9]?$/ }
 function etat(e,    p, b) {
   p = prix[e]
   if (p == "libre") return "libre"
   if (e in achete) return "achete"
-  if (p == "1" || p == "2") return p
+  if (aPrix(p)) return p
   split(p, b, ":")
   return "badge-" b[1] "-" b[2] "-" ((actif(b[1]) && niv[b[1]] >= b[2] + 0) ? 1 : 0)
 }
@@ -165,10 +167,10 @@ END {
 
   # Ouverture demandee (ouvrir=cat.val) : element a jetons, pas encore ouvert, assez de jetons.
   message = "-"
-  depenses = 0; for (e in achete) if (prix[e] == "1" || prix[e] == "2") depenses += prix[e]
+  depenses = 0; for (e in achete) if (aPrix(prix[e])) depenses += prix[e]
   if (ouvrir != "") {
     s = ((ouvrir in prix) && !horsSaison(ouvrir)) ? etat(ouvrir) : ""
-    if ((s == "1" || s == "2") && gagnes - depenses >= s + 0) { achete[ouvrir] = 1; depenses += s; message = "ouvert" }
+    if (aPrix(s) && gagnes - depenses >= s + 0) { achete[ouvrir] = 1; depenses += s; message = "ouvert" }
     else message = "refus"
   }
   # Choix demande : chaque categorie au plus une fois, element ouvert ; sinon on garde l'ancien choix.

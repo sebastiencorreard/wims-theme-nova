@@ -17,7 +17,11 @@ SVG = '{http://www.w3.org/2000/svg}'
 GARDES = {'d', 'transform', 'style', 'fill', 'stroke', 'stroke-width', 'stroke-linecap', 'stroke-linejoin', 'opacity',
           'fill-opacity', 'stroke-opacity', 'fill-rule', 'cx', 'cy', 'r', 'rx', 'ry', 'x', 'y', 'width', 'height',
           'points', 'x1', 'y1', 'x2', 'y2'}
-BALISES = {'g', 'path', 'circle', 'ellipse', 'rect', 'polygon', 'polyline', 'line'}
+BALISES = {'g', 'path', 'circle', 'ellipse', 'rect', 'polygon', 'polyline', 'line', 'image'}
+# Image bitmap (2026-12-07, utilisateur : bulle C.P. Company) : <image href="data:image/webp|png;base64,..."> seulement,
+# jamais un fichier a part (l'avatar est un seul SVG, exporte tel quel). La reduire avant (96 px suffisent pour 30 unites).
+XLINK = '{http://www.w3.org/1999/xlink}href'
+IMAGE = re.compile(r'data:image/(webp|png);base64,[A-Za-z0-9+/]+=*')
 # Proprietes de style utiles (Inkscape en ajoute beaucoup d'autres).
 STYLES = {'fill', 'fill-opacity', 'fill-rule', 'stroke', 'stroke-width', 'stroke-opacity', 'stroke-linecap',
           'stroke-linejoin', 'opacity', 'display'}
@@ -44,6 +48,11 @@ def ecrire(el):
         return ''
     attrs = []
     for k, v in el.attrib.items():
+        if nom == 'image' and k in ('href', XLINK):
+            if not IMAGE.fullmatch(v):
+                sys.exit('image : seulement data:image/webp ou png en base64, dans le fichier')
+            attrs.append('href="%s"' % v)
+            continue
         if k.startswith('{') or k not in GARDES:
             continue
         if k == 'style':

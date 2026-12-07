@@ -10,6 +10,7 @@ l'enseignant ou le site ne l'active pas (page « Réglages de Nova » de la conf
 - Réglages de Nova et pages Apparence (classe, site) : le bouton « Enregistrer » reste en bas de l'écran tant qu'on n'est pas arrivé en bas du formulaire, avec « Modifié : pensez à enregistrer » dès qu'un réglage a changé.
 
 ### Élèves
+- Avatar : nouvel onglet **Pin's** avec un premier objet, la **bulle C.P. Company**, posée sur le vêtement à droite de la poitrine (4 pièces).
 - Mes notes : chaque feuille porte le titre de sa séquence au lieu de « Séq. 7 » (séquences ouvertes ; aussi dans le détail d'un élève vu par l'enseignant).
 
 ### Corrections

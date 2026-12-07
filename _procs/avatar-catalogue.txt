@@ -2,7 +2,7 @@
 # Une ligne par element, dans l'ordre d'affichage : <categorie> <valeur DiceBear> <prix> [mois=<m>,<m>...].
 # mois= (2026-11-11) : element de saison, propose et dessine ces mois-la seulement (1 = janvier). Hors saison : ni montre,
 # ni achetable, ni dessine ; achat et choix gardes pour la saison suivante.
-# prix : libre (ouvert d'office) | 1 | 2 (jetons ; 2 = rare) | <badge>:<niveau> (fidelite = Regularite, perseverance,
+# prix : libre (ouvert d'office) | 1 | 2 (jetons ; 2 = rare) | 3 a 99 (jetons, depuis le 2026-12-07) | <badge>:<niveau> (fidelite = Regularite, perseverance,
 # echauffement, top). Valeur aucun = sans accessoire / sans barbe. Retires a la demande de l'utilisateur : hijab, turban,
 # bouche vomit, motifs skull, skullOutline, resist. Lu par _procs/avatar.awk, qui transmet a nova.js l'etat de chaque element.
 # Niveaux des elements de badge fixes dans le theme (decision de l'utilisateur, 2026-11-07).
@@ -166,6 +166,10 @@ clothingGraphic bat 1
 clothingGraphic cumbia 2
 clothingGraphic hola 2
 clothingGraphic diamond top:3
+# Pin's (2026-12-07, utilisateur) : objets poses sur le vetement, a droite de la poitrine (_avatar/epingle/*.svg,
+# image bitmap permise). Bulle C.P. Company : 4 pieces (prix au choix de 1 a 99 depuis ce jour).
+epingle aucun libre
+epingle bulleCP 4
 clothesColor 262e33 libre
 clothesColor 929598 libre
 clothesColor ffffff libre

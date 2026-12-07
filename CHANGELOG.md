@@ -10,7 +10,7 @@ l'enseignant ou le site ne l'active pas (page « Réglages de Nova » de la conf
 - Réglages de Nova et pages Apparence (classe, site) : le bouton « Enregistrer » reste en bas de l'écran tant qu'on n'est pas arrivé en bas du formulaire, avec « Modifié : pensez à enregistrer » dès qu'un réglage a changé.
 
 ### Élèves
-- Avatar : nouvel onglet **Marques** avec un premier objet, la **bulle C.P. Company**, posée à droite de la poitrine, et les logos **Carhartt, Le Coq Sportif, Puma, Adidas, Nike et On**, au centre sous le col (à droite sur un tee-shirt à motif ou une veste) ; 4 pièces chacun ; logos en blanc, en noir sur un vêtement blanc ou jaune.
+- Avatar : nouvel onglet **Marques** avec un premier objet, la **bulle C.P. Company**, posée à droite de la poitrine, et les logos **Carhartt, Le Coq Sportif, Puma, Adidas, Nike, On, Stüssy et Subdued**, au centre sous le col (à droite sur un tee-shirt à motif ou une veste) ; 4 pièces chacun ; logos en blanc, en noir sur un vêtement blanc ou jaune.
 - Mes notes : chaque feuille porte le titre de sa séquence au lieu de « Séq. 7 » (séquences ouvertes ; aussi dans le détail d'un élève vu par l'enseignant).
 
 ### Corrections

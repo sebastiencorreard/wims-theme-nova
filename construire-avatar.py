@@ -27,8 +27,29 @@ STYLES = {'fill', 'fill-opacity', 'fill-rule', 'stroke', 'stroke-width', 'stroke
           'stroke-linejoin', 'opacity', 'display'}
 
 
+# Nombres lus de gauche a droite, forme compacte comprise (2026-12-07 : « 1.136.088 » = 1.136 puis .088 ; l'ancienne
+# expression prenait « 088.989 » pour un nombre et abimait le trace du logo Stussy). Couleurs #rrggbb laissees telles
+# quelles (« #6e341f » n'est pas 6e341) ; deux nombres colles a l'origine restent separes (espace) apres l'arrondi.
+NOMBRE = re.compile(r'#[0-9A-Fa-f]+|-?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?')
+
+
 def arrondi(texte):
-    return re.sub(r'-?\d+\.\d+(?:e-?\d+)?', lambda m: ('%.2f' % float(m.group(0))).rstrip('0').rstrip('.'), texte)
+    sortie, fin = [], -1
+    def un(m):
+        nonlocal fin
+        t = m.group(0)
+        if t.startswith('#'):
+            fin = -1
+            return t
+        r = t
+        if '.' in t or 'e' in t.lower():
+            r = ('%.2f' % float(t)).rstrip('0').rstrip('.')
+            if r == '-0':
+                r = '0'
+        colle = m.start() == fin and not r.startswith('-')
+        fin = m.end()
+        return (' ' if colle else '') + r
+    return NOMBRE.sub(un, texte)
 
 
 def nettoyer_style(s):

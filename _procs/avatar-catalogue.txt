@@ -177,6 +177,8 @@ epingle puma 4
 epingle adidas 4
 epingle nike 4
 epingle on 4
+epingle stussy 4
+epingle subdued 4
 clothesColor 262e33 libre
 clothesColor 929598 libre
 clothesColor ffffff libre

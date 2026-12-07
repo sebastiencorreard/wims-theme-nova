@@ -953,6 +953,7 @@ Prix : `libre` (ouvert d'office), un nombre de pièces de `1` à `99` (`2` = rar
     (modèle : `_avatar/epingle/bulleCP.svg`) ; WebP ou PNG seulement, jamais un fichier à part ;
   + *un logo d'une couleur* (onglet « Marques ») : le dessiner en `#010203` (modèle : `_avatar/epingle/nike.svg`) ;
     nova.js (`couleurLogo`) la remplace par le blanc, ou par le noir quand le blanc ne se voit plus (contraste sous 1,7) ;
+    retirer un éventuel rectangle de fond blanc du fichier (il deviendrait un carré plein) ;
     le dessiner centré sous le col rond (x 132 dans le repère de la tête) : `logoPlace` le descend sous un col en V ou
     large et le met à droite de la poitrine sur un tee-shirt à motif ou une veste ;
   + `./construire-avatar.py` (il produit `js/avatar-extras.js` et pose son empreinte dans `62-avatar.js`) ;

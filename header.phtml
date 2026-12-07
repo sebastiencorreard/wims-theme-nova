@@ -218,6 +218,10 @@
       !if anonymous isin $wims_user
         <script>document.documentElement.classList.add('nova-anonyme');</script>
       !endif
+      !! Nova : exercices fermes par la restriction d'acces, prevenus avant le clic (2026-12-07).
+      !if $module iswordof home adm/class/exam adm/sheet
+        !read themes/$wims_theme/_widgets/acces-eleve.phtml
+      !endif
       !! Nova : jetons de l'avatar a jour sur la page d'une feuille (retour d'exercice ; l'accueil passe par user.phtml).
       !if $module=adm/sheet
         !read themes/$wims_theme/_widgets/avatar-barre.phtml

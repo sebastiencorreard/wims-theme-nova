@@ -1,0 +1,23 @@
+!! Nova : exercices fermes en ce moment par la restriction d'acces de la classe ou du site (2026-12-07,
+!! utilisateur, maquette A). WIMS ne controle pas les pages adm/ (accueil, examen, feuille) mais refuse
+!! l'exercice, apres avoir demarre la session d'un examen (essai compte, chronometre lance). Lu par
+!! header.phtml pour un eleve sur ces trois pages ; _procs/acces.awk refait le calcul de WIMS ; nova.js
+!! accesFerme grise les exercices et previent. Rien d'ecrit.
+!! Variables : nova_af resultat de acces.awk ("ferme <fin> <maintenant>" ou vide) ; nova_afc classe filtree ;
+!! nova_afx "oui" sur la page d'un examen deja commence (verrou .parmreg lu par examencours.phtml).
+!set nova_afc=!text select 0123456789/ in $wims_class
+!reset nova_af nova_afx
+!if $nova_afc!=$empty
+  !set nova_af=!sh l=; for x in $wims_home/log/classes/$nova_afc/access.conf $wims_home/log/wims.conf.access; do [ -s "$$x" ] && l="$$l $$x"; done; [ -n "$$l" ] && awk -v now='$wims_now' -v ip="$$REMOTE_ADDR" -v host="$$REMOTE_HOST" -f $wims_home/public_html/themes/$wims_theme/_procs/acces.awk $$l
+!endif
+!if $nova_af!=$empty
+  !if $module=adm/class/exam and $exam!=$empty
+    !set nova_afx=!word 4 of $nova_examreg
+    !if $nova_afx=$exam
+      !set nova_afx=oui
+    !else
+      !reset nova_afx
+    !endif
+  !endif
+  !read themes/$wims_theme/lang/eleve-textes.phtml.$lang acces_ferme
+!endif

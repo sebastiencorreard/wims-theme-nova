@@ -815,6 +815,7 @@ un lien d'exercice d'examen pour tester (cela démarre une session et consomme u
   [la page de l'examen (liste des exercices, étapes d'une série)], [`pagesExamen`, `examExercices`, `serieEtapes`, `typesExamen`],
   [un parcours (« course »)], [`parcours`, `habillerParcours`, `parcoursExamen`, `courseExercice`],
   [le message « Vous avez déjà commencé un autre examen »], [`autreExamen` ; `examencours.phtml`],
+  [exercices fermés par la restriction d'accès (encadré, cartes grisées, pastille de l'accueil)], [`accesFerme` (`60-eleve.js`) ; `_widgets/acces-eleve.phtml`, `_procs/acces.awk` (calcul de WIMS refait : ordre des lignes, jokers, postes) ; textes `acces_ferme` de `lang/eleve-textes.phtml.<l>` ; voir le piège « Un essai d'examen perdu sans rien faire »],
   [la fenêtre qui confirme la fin], [`fenetreVerification`],
 )
 
@@ -2026,6 +2027,19 @@ découlent de l'ordre dans lequel WIMS assemble une page : relire le @assemblage
 
 == Exercices
 
+#piege[Un essai d'examen perdu sans rien faire][
+  La classe a fermé les exercices pour un moment (restriction d'accès). L'élève ouvre un exercice d'un examen : page
+  « L'accès à certaines activités () … est provisoirement fermé », mais le chronomètre tourne, un essai est compté
+  et l'examen ne peut plus être terminé (aucune réponse possible).
+][
+  WIMS ne contrôle pas les pages `adm/` (accueil, examen, feuille). À l'ouverture de l'exercice, `check_exam`
+  (`src/exam.c`) enregistre le début de la session *avant* qu'`access_check` (`src/auth.c`) ne refuse l'exercice.
+][
+  Nova prévient avant le clic : `_procs/acces.awk` refait le calcul de WIMS, `accesFerme` grise les exercices et les
+  rend inactifs, jusqu'à l'heure de fin de la règle. Si le calcul de WIMS change, changer `acces.awk` avec lui. Le
+  correctif proposé à WIMS est dans les notes du développeur, pas dans le thème.
+]
+
 #piege[Une réponse sur image faussement comptée fausse][
   Sur un exercice où l'on clique dans une image, l'élève clique au bon endroit et la réponse est fausse.
 ][
@@ -2254,6 +2268,7 @@ nouveau n'y figure pas (@annexe-maintenir).
   [`ariane.phtml`, `footer.phtml`, `classtitle.phtml`], [fil d'Ariane, pied de page, titre de zone],
   [`front.phtml`, `infos.phtml`, `search_classe.phtml`, `taxo-glossaire.phtml`, `logo-site.phtml`, `visiteur-barre.phtml`], [accueil du site et zones d'un visiteur (barre : Élève, Enseignant, sélecteur de zone dans Zone Élèves et Zone Enseignants) ; « Sur ce site », actualité et exemples (repliables), recherche de classe, carte « Taxonomie et glossaire » (zones du glossaire de mathématiques présentes dans la langue de la page, lues dans `scripts/data/glossary/mathematics`), logo de l'établissement (`$site_logo` de la configuration, dans la barre ou en bas de page au téléphone)],
   [`examencours.phtml`], [bouton « Examen en cours »],
+  [`acces-eleve.phtml`], [exercices fermés en ce moment par la restriction d'accès, pour un élève sur l'accueil, la page d'un examen ou d'une feuille (`accesFerme`)],
   [`menu-serveur.phtml`, `menu-bascule.phtml`, `replis-classes.phtml`, `std-menus.phtml`], [menu de l'enseignant, classes repliées, réglage « menus »],
   [`apparence.phtml`, `apparence-classe.phtml`, `apparence-standard.phtml`, `reglages-site.phtml`, `version.phtml`], [cartes « Réglages de Nova », enregistrement des réglages du site, version],
   [`propager.phtml`, `ecarts-zones.phtml`, `participants-zones.phtml`], [zones dépendantes : propagation, écarts, listes après import],
@@ -2286,6 +2301,7 @@ nouveau n'y figure pas (@annexe-maintenir).
   [`plan-portail.sh`], [niveaux, programmes, classes et cours d'un portail (index `levels`, `programs`, `classes`, `courses`), effectifs, postes sûrs, autres accès de gestion (`user_supervise` des enseignants) ; 300 zones au plus],
   [`serie-exos.sh`], [titres des exercices d'un module OEF (fichier `Extitles`), éditeur des paramètres d'une série],
   [`jeu-icones.sh`], [lien du jeu Lucide dans `gifs/themes`],
+  [`acces.awk`], [restriction d'accès de la classe et du site : les exercices sont-ils fermés maintenant, et jusqu'à quand (copie du calcul de `access_check`, `src/auth.c`)],
   [`suivi.pl`], [relevé du suivi en direct],
   [`version.sh`], [ligne de version],
 )

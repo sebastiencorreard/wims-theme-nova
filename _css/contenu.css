@@ -811,6 +811,41 @@ html:where(:not(.nova-std-listes)) body li.wims_sheet_item:not(:has(a)), html:wh
 :where(html:not(.nova-std-listes)) ol.wims_exam > li.nova-exo-bloque{ border-style: dashed; background: var(--nova-fond, #F4F5F7); box-shadow: none; }
 :where(html:not(.nova-std-listes)) ol.wims_exam > li.nova-exo-bloque .nova-exo-titre{ color: var(--nova-texte-2); }
 :where(html:not(.nova-std-listes)) ol.wims_exam > li.nova-exo-ferme{ box-shadow: none; }
+/* Exercices fermés par la restriction d'accès (nova.js accesFerme, 2026-12-07, utilisateur, maquette A) : carte grisée,
+ * non cliquable, cadenas Lucide (lock) à la place de la flèche ; encadré orange au-dessus de la liste ; pastille sur les
+ * cartes de l'accueil. Aussi en liste (réglage std-listes) : seul le grisé, l'encadré et la pastille. */
+li.nova-acces-ferme { opacity: .6; filter: grayscale(1); }
+li.nova-acces-ferme a[data-nova-href] { pointer-events: none; }
+a[data-nova-href] { cursor: default; }
+li.nova-acces-ferme:hover { box-shadow: none !important; border-color: var(--nova-bord) !important; }
+:where(html:not(.nova-std-listes)) :is(ol.wims_exam, ol.wims_sheet_list) > li.nova-acces-ferme::after {
+  content: ""; width: 18px; height: 18px; background: var(--nova-texte-2);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='11' width='18' height='11' rx='2' ry='2'/%3E%3Cpath d='M7 11V7a5 5 0 0 1 10 0v4'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='11' width='18' height='11' rx='2' ry='2'/%3E%3Cpath d='M7 11V7a5 5 0 0 1 10 0v4'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+:where(html:not(.nova-std-listes)) ol.wims_sheet_list > li.nova-acces-ferme::after { position: absolute; right: var(--nova-e4); top: 50%; transform: translateY(-50%); }
+.nova-acces-message {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--nova-e3);
+  margin: 0 0 var(--nova-e4); padding: var(--nova-e3) var(--nova-e4); border-radius: var(--nova-rayon-carte);
+  background: var(--nova-attention-fond); color: var(--nova-attention-texte);
+  border: 1px solid color-mix(in oklab, var(--nova-attention) 35%, white); line-height: 1.45;
+}
+.nova-acces-message::before {
+  content: ""; grid-row: 1 / span 2; width: 18px; height: 18px; margin-top: .15em; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='11' width='18' height='11' rx='2' ry='2'/%3E%3Cpath d='M7 11V7a5 5 0 0 1 10 0v4'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='11' width='18' height='11' rx='2' ry='2'/%3E%3Cpath d='M7 11V7a5 5 0 0 1 10 0v4'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.nova-acces-message > p { margin: 0; }
+li:is(.wims_sheet_item, .wims_exam_item) > div.nova-acces-pastille { flex: 1 1 100%; order: 10; margin: var(--nova-e2) 0 0; }
+.nova-acces-pastille > span {
+  display: inline-flex; align-items: center; gap: .35em; padding: 3px 12px; border-radius: 999px;
+  font-size: var(--nova-petit); font-weight: 600; background: var(--nova-attention-fond); color: var(--nova-attention-texte);
+}
+.nova-acces-pastille > span::before {
+  content: ""; flex: none; width: 1.05em; height: 1.05em; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='11' width='18' height='11' rx='2' ry='2'/%3E%3Cpath d='M7 11V7a5 5 0 0 1 10 0v4'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='11' width='18' height='11' rx='2' ry='2'/%3E%3Cpath d='M7 11V7a5 5 0 0 1 10 0v4'/%3E%3C/svg%3E") center / contain no-repeat;
+}
 /* Rangement par nova.js : la liste attend son passage (au plus 3 s : sinon WIMS tel quel, en cartes). */
 @keyframes nova-revele { to { visibility: visible; } }
 .nova-js:not(.nova-std-listes) ol.wims_exam:not(.nova-exam-liste) { visibility: hidden; animation: nova-revele 0s 3s forwards; }

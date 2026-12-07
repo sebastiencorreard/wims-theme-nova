@@ -380,3 +380,79 @@
       if (t) a.textContent = t;
     });
   }
+
+  /* Exercices fermés par la restriction d'accès (2026-12-07, utilisateur, maquette A). WIMS laisse ouvertes la
+   * page d'un examen et celle d'une feuille, mais refuse l'exercice APRÈS avoir démarré la session d'examen
+   * (chronomètre lancé, essai compté ; contributions-wims/examen-acces-ferme.txt). _widgets/acces-eleve.phtml
+   * refait le calcul de WIMS (_procs/acces.awk) et écrit #nova-acces-ferme (data-etat « ferme <fin> <maintenant> ») :
+   * exercices grisés, non cliquables, cadenas ; encadré au-dessus de la liste ; pastille sur les cartes des
+   * feuilles et des examens de l'accueil. À l'heure de fin (horloge du serveur, + 1 min : WIMS compte la
+   * minute de fin comme fermée), tout redevient comme avant ; WIMS garde le dernier mot. */
+  function accesFerme() {
+    var src = document.getElementById('nova-acces-ferme');
+    if (!src) return;
+    var m = /^ferme\s+(\S+)\s+(\d{8}\.\d\d:\d\d(?::\d\d)?)/.exec(src.getAttribute('data-etat') || '');
+    if (!m) return;
+    var d = src.dataset, fin = /^\d{8}\.\d\d:\d\d$/.test(m[1]) ? m[1] : '', maintenant = m[2];
+    var date = function (s) {
+      return new Date(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8), +s.slice(9, 11), +s.slice(12, 14), +(s.slice(15, 17) || 0));
+    };
+    var heure = fin ? (d.hm || '%1:%2').replace('%1', String(+fin.slice(9, 11))).replace('%2', fin.slice(12, 14)) : '';
+    var jour = '';
+    if (fin && fin.slice(0, 8) !== maintenant.slice(0, 8)) {
+      try { jour = date(fin).toLocaleDateString(racineLangue(), { day: 'numeric', month: 'long' }); } catch (e) { jour = fin.slice(6, 8) + '/' + fin.slice(4, 6); }
+    }
+    var quand = !fin ? d.moment : jour ? d.jusquau.replace('%1', jour).replace('%2', heure) : d.jusqua.replace('%1', heure);
+    var reouverture = !fin ? '' : jour ? d.reouvertureJour.replace('%1', jour).replace('%2', heure) : d.reouverture.replace('%1', heure);
+    var ajouts = [], liens = document.querySelectorAll('a[href*="worksheet="]');
+    Array.prototype.forEach.call(liens, function (a) {
+      a.setAttribute('data-nova-href', a.getAttribute('href'));
+      a.removeAttribute('href');
+      a.setAttribute('aria-disabled', 'true');
+      a.setAttribute('title', d.lien);
+      // Cases de progression des cartes de l'accueil : non cliquables, mais pas grisées (la pastille suffit).
+      var li = a.closest('li');
+      if (li && !li.closest('li.wims_sheet_item, li.wims_exam_item')) li.classList.add('nova-acces-ferme');
+    });
+    if (liens.length) {
+      document.addEventListener('click', bloquer, true);
+      var liste = document.querySelector('ol.wims_exam, ol.wims_sheet_list');
+      if (liste && liste.querySelector('a[data-nova-href]')) {
+        var examen = liste.matches('ol.wims_exam');
+        var boite = document.createElement('div'), titre = document.createElement('strong'), texte = document.createElement('p');
+        boite.className = 'nova-acces-message';
+        boite.setAttribute('role', 'status');
+        titre.textContent = examen ? d.titreExamen : d.titreFeuille;
+        texte.textContent = d.texte.replace('%1', quand) + (examen && d.encours !== 'oui' ? ' ' + d.examen : '');
+        boite.appendChild(titre);
+        boite.appendChild(texte);
+        liste.parentNode.insertBefore(boite, liste);
+        ajouts.push(boite);
+      }
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('li.wims_exam_item, li.wims_sheet_item'), function (li) {
+      var p = document.createElement('div'), s = document.createElement('span');
+      p.className = 'nova-acces-pastille';
+      s.textContent = d.pastille + (reouverture ? ' \u00b7 ' + reouverture : '');
+      p.appendChild(s);
+      li.appendChild(p);
+      ajouts.push(p);
+    });
+    function bloquer(e) {
+      var a = e.target.closest && e.target.closest('a[data-nova-href]');
+      if (a) { e.preventDefault(); e.stopPropagation(); }
+    }
+    if (!fin) return;
+    var attente = date(fin).getTime() + 60000 - date(maintenant).getTime();
+    if (attente > 0 && attente < 864e5) setTimeout(function () {
+      document.removeEventListener('click', bloquer, true);
+      Array.prototype.forEach.call(document.querySelectorAll('a[data-nova-href]'), function (a) {
+        a.setAttribute('href', a.getAttribute('data-nova-href'));
+        a.removeAttribute('data-nova-href');
+        a.removeAttribute('aria-disabled');
+        a.removeAttribute('title');
+      });
+      Array.prototype.forEach.call(document.querySelectorAll('li.nova-acces-ferme'), function (li) { li.classList.remove('nova-acces-ferme'); });
+      ajouts.forEach(function (e) { e.remove(); });
+    }, attente);
+  }

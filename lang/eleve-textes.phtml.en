@@ -65,3 +65,8 @@
 !! header.phtml, page d'une feuille (adm/sheet ; nova.js feuilleExercices, audit D2 maquette B, 2026-11-14)
 <template id="nova-feuille-textes" data-exercice="Exercise %1: %2" data-feuille="Sheet %1" data-reussi="%1 exercise done out of %2" data-reussis="%1 exercises done out of %2" data-etat-reussi="Done" data-etat-brillant="Brilliantly done" data-etat-cours="In progress" data-etat-faire="To do" data-points="%1 / %2 points" data-entrainement="Practice mode" data-entrainement-aide="Your answers are not scored while it is on."></template>
 !exit
+
+:acces_ferme
+!! _widgets/acces-eleve.phtml, accueil, examen et feuille de l'eleve (nova.js accesFerme, 2026-12-07)
+<template id="nova-acces-ferme" data-etat="$nova_af" data-encours="$nova_afx" data-titre-examen="Exam closed for now" data-titre-feuille="Exercises closed for now" data-texte="Your teacher has closed the exercises %1." data-moment="for now" data-jusqua="until %1" data-jusquau="until %1 at %2" data-examen="The exam has not started: no attempt is counted." data-pastille="Closed for now" data-reouverture="reopens at %1" data-reouverture-jour="reopens on %1 at %2" data-hm="%1:%2" data-lien="Closed for now"></template>
+!exit

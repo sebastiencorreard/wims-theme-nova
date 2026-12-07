@@ -25,6 +25,7 @@ find "$r" -type f \( -path '*/score/*' -o -path '*/noscore/*' \) 2>/dev/null > "
     {
       echo '#conf'; printf '%s\n' "$conf"; echo
       echo '#fichier'; cat "$r/score/$login.nova_avatar" 2>/dev/null || cat "$r/.nova_avatar_$login" 2>/dev/null || cat "$z/score/$login.nova_avatar" 2>/dev/null
+      cat "$r/score/$login.nova_pieces" 2>/dev/null   # pieces offertes (avatar.awk)
       echo '#stock'
       # Stock des badges : score/<login>.nova_badges (avant le 2026-11-12 : .nova, encore lu pour un eleve pas revenu).
       awk -v u="$login" '{ n = split($0, p, "/"); if ((p[n] == u ".nova_badges" || p[n] == u ".nova") && p[n-1] == "score") { sub(/\/[^\/]*$/, ""); print } }' "$liste" | sort -u | while read -r d; do

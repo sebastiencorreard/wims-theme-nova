@@ -166,7 +166,7 @@ clothingGraphic bat 1
 clothingGraphic cumbia 2
 clothingGraphic hola 2
 clothingGraphic diamond top:3
-# Pin's (2026-12-07, utilisateur) : objets poses sur le vetement, a droite de la poitrine (_avatar/epingle/*.svg,
+# Marques (2026-12-07, utilisateur ; d'abord « Pin's », cle epingle gardee) : objets poses sur le vetement, a droite de la poitrine (_avatar/epingle/*.svg,
 # image bitmap permise). Bulle C.P. Company : 4 pieces (prix au choix de 1 a 99 depuis ce jour).
 epingle aucun libre
 epingle bulleCP 4

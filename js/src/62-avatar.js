@@ -26,9 +26,10 @@
   // Éléments dessinés pour Nova, hors DiceBear (2026-11-11, utilisateur : catégorie « Noël ») : js/avatar-extras.js,
   // construit par construire-avatar.py depuis _avatar/<catégorie>/<valeur>.svg, posé PAR-DESSUS le dessin d'Avataaars.
   // Un élément de Noël porté remplace le chapeau d'Avataaars (pas deux couvre-chefs) ; les cheveux restent.
-  // Pin's (2026-12-07, utilisateur : bulle C.P. Company, image bitmap) : sur le vêtement, à droite de la poitrine.
+  // Marques (2026-12-07, utilisateur : bulle C.P. Company, image bitmap ; onglet d'abord nommé « Pin's ») : sur le vêtement,
+  // à droite de la poitrine. Clé epingle gardée (choix déjà enregistrés).
   var AVATAR_EXTRAS = ['noel', 'epingle'];
-  var AVATAR_EXTRAS_V = 'c76d8c1c2a';
+  var AVATAR_EXTRAS_V = '430c3c8c71';
   function porteNoel(c) { return !!c.noel && c.noel !== 'aucun'; }
   function porteChapeau(c) { return AVATAR_CHAPEAUX.indexOf(c.top) >= 0 && !porteNoel(c); }
   function porteLunettes(c) { return !!c.accessories && c.accessories !== 'aucun' && c.accessories !== 'eyepatch'; }

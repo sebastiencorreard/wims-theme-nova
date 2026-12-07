@@ -2,6 +2,8 @@
 # Appele par _widgets/avatar.phtml (accueil de l'eleve, module de confiance). Entree decoupee en sections :
 #   #conf     feuilles ou sont poses les reglages --nova-... (site, structure, classe : la derniere l'emporte) ;
 #   #fichier  log/classes/<structure ou classe>/score/<login>.nova_avatar : « choix cat.val,... » et « ouverts cat.val ... » ;
+#             puis score/<login>.nova_pieces (2026-12-07, utilisateur) : pieces offertes, lignes « bonus <n> [date] [note] »,
+#             ajoutees aux pieces gagnees (999 au plus) ; ecrit a la main, jamais par le theme.
 #   #stock    score/<eleve>.nova_badges de toutes les zones de la structure (niveaux des badges, le plus haut compte) ;
 #   #zone <n> puis score/<eleve> et noscore/<eleve> de cette zone (« E... » = examen).
 # Variables : auj (AAAAMMJJ) ; catalogue (_procs/avatar-catalogue.txt) ; ouvrir (cat.val a ouvrir avec des jetons) ;
@@ -108,7 +110,8 @@ section == "conf" {
 }
 section == "fichier" {
   if ($1 == "choix") ancienChoix = $2
-  else if ($1 == "ouverts") for (i = 2; i <= NF; i++) if ($i in prix) achete[$i] = 1
+  else if ($1 == "ouverts") { for (i = 2; i <= NF; i++) if ($i in prix) achete[$i] = 1 }
+  else if ($1 == "bonus" && $2 ~ /^[0-9]+$/) bonus += $2
   next
 }
 section == "stock" {
@@ -158,7 +161,7 @@ END {
     if (c[1] == auj) ajd++
   }
   # Jetons gagnes et prochain seuil.
-  gagnes = depart
+  gagnes = depart + (bonus > 999 ? 999 : bonus)
   for (i = 1; i <= np; i++) if (total >= pal[i]) gagnes++
   if (total >= pal[np]) { g = int((total - pal[np]) / pas); gagnes += g; avant = pal[np] + g * pas; apres = avant + pas }
   else { avant = 0; for (i = 1; i <= np; i++) { if (total >= pal[i]) avant = pal[i]; else { apres = pal[i]; break } } }

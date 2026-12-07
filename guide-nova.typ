@@ -948,7 +948,7 @@ Prix : `libre` (ouvert d'office), un nombre de pièces de `1` à `99` (`2` = rar
 - *Un élément dessiné pour Nova* :
   + le dessiner dans Inkscape sur la tête de référence (page de 280 × 280), en partant d'un fichier de
     `_avatar/noel/` ; l'enregistrer en `_avatar/<catégorie>/<valeur>.svg` ;
-  + *une image bitmap* (photo détourée, catégorie `epingle`, « Pin's ») : la réduire (96 px suffisent), puis la
+  + *une image bitmap* (photo détourée, catégorie `epingle`, onglet « Marques ») : la réduire (128 px suffisent), puis la
     mettre DANS le SVG, `<image x y width height href="data:image/webp;base64,…">` sous `<g transform="translate(8)">`
     (modèle : `_avatar/epingle/bulleCP.svg`) ; WebP ou PNG seulement, jamais un fichier à part ;
   + `./construire-avatar.py` (il produit `js/avatar-extras.js` et pose son empreinte dans `62-avatar.js`) ;
@@ -959,7 +959,7 @@ Prix : `libre` (ouvert d'office), un nombre de pièces de `1` à `99` (`2` = rar
 - Une *catégorie nouvelle* s'ajoute en plus à `AVATAR_CATEGORIES` de `62-avatar.js` (ordre des onglets), à
   `AVATAR_EXTRAS` si elle est dessinée pour Nova, et demande son texte (`data-t-categories` de
   `lang/eleve-textes.phtml.<l>`, même position, quatre langues). Un petit objet se voit mal dans une vignette
-  entière : celles des pin's sont zoomées sur la poitrine (`.nova-avatar-tuile-pins`, `avatar.css`).
+  entière : celles des marques sont zoomées sur la poitrine (`.nova-avatar-tuile-pins`, `avatar.css`).
 
 === Ajouter un badge
 
@@ -2671,6 +2671,7 @@ action, pour qu'un rechargement ne la rejoue pas.
   [`classes/<c>/score/<login>.nova_badges`], [niveaux des badges de l'élève, une ligne par badge ; dans chaque zone],
   [`classes/<c>/score/<login>.nova_avatar`], [avatar : une ligne pour le choix, une pour les éléments achetés ; à la racine de la structure, recopié dans les zones],
   [`classes/<c>/score/<login>.nova_couleur`], [nom de la couleur personnelle ; mêmes emplacements que l'avatar],
+  [`classes/<c>/score/<login>.nova_pieces`], [pièces offertes à un élève : lignes `bonus <n> [date] [note]`, ajoutées aux pièces gagnées (999 au plus) ; à la racine de la structure ; écrit À LA MAIN (aucune page), lu par `avatar.proc` et `avatars-classe.sh`],
   [`classes/<c>/.nova_menu_<login>`, `.nova_menu_modtool_<login>`, `.nova_menu_p_<module>_<login>`], [choix de menu de l'enseignant : accueil, modtool, une page donnée],
   [`classes/<c>/.nova_replis_<login>`], [classes repliées par l'enseignant sur l'accueil d'une structure],
   [`classes/<c>/seq/.def`], [ligne `sequence_nova_numero` ajoutée par Nova (la classe affiche le numéro seul des séquences)],

@@ -166,6 +166,8 @@
 !set nova_bdg_av_pas2=ejercicios superados.
 !set nova_bdg_av_depart1=Cada alumno empieza con
 !set nova_bdg_av_depart2=moneda(s) gratis, para personalizar su avatar enseguida.
+!! Reglage cache (2026-12-07, utilisateur) : montre par le code Konami ou 7 touches sur le titre de la carte Avatar.
+!set nova_bdg_av_marques=Pestaña &quot;Marcas&quot; de Mi avatar (logos de marcas en la ropa)
 !set nova_mois=enero,febrero,marzo,abril,mayo,junio,julio,agosto,septiembre,octubre,noviembre,diciembre
 !set nova_version_dev=versión de desarrollo
 !set nova_app_desact=Desactivar a pesar del uso compartido

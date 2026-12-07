@@ -24,6 +24,19 @@ my $saisons = {};
 for (split /\n/, read_file(dirname(__FILE__) . '/avatar-catalogue.txt', 1)) {
     $saisons->{"$1.$2"} = $3 if /^(\w+) (\w+) \S+ (mois=[0-9,]+)\s*$/;
 }
+# Marques de l'avatar (categorie epingle, reglage cache --nova-avatar-marques, 2026-12-07) : non par defaut ; site, puis
+# structure, puis classe (la derniere declaration l'emporte, comme avatar.proc). Resultat garde par classe.
+my %marques;
+sub marques_ok {
+    my ($racine, $classe) = @_;
+    return $marques{$classe} if exists $marques{$classe};
+    my $v = 'non';
+    for my $f ("$home/log/nova.conf", "$home/log/classes/$racine/css", "$home/log/classes/$classe/css") {
+        my $t = read_file($f);
+        while ($t =~ /--nova-avatar-marques\s*:\s*["']?(\w+)/g) { $v = $1; }
+    }
+    return $marques{$classe} = ($v eq 'oui');
+}
 sub defs {
     my ($path) = @_; my %v;
     for (split /\n/, read_file($path)) { $v{$1} = $2 if /^(?:!set\s+)?([\w]+)\s*=(.*)$/; }
@@ -149,7 +162,8 @@ for my $r (values %students) {
       my ($ch) = read_file($fa, 1) =~ /^choix ([A-Za-z0-9.,]+)$/m;
       # Elements de saison (avatar-catalogue.txt, « mois=... ») hors de leur periode : pas dessines (comme avatar.awk).
       if ($ch) { my $mois = (localtime)[4] + 1;
-        $ch = join ',', grep { !exists $saisons->{$_} || $saisons->{$_} !~ /(?:=|,)$mois(?:,|$)/ } split /,/, $ch; }
+        $ch = join ',', grep { !exists $saisons->{$_} || $saisons->{$_} !~ /(?:=|,)$mois(?:,|$)/ } split /,/, $ch;
+        $ch = join ',', grep { !/^epingle\./ } split /,/, $ch unless marques_ok($racine, $r->{class}); }
       $r->{avatar} = $ch if $ch; }
     delete $r->{owner};
     if ($r->{sheet} && $r->{exo} && $r->{module} !~ /^(?:home|adm\/)/) {

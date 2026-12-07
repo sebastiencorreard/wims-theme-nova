@@ -151,6 +151,7 @@
   --nova-avatar-paliers: 3 10 20 30 40;
   --nova-avatar-pas: 10;
   --nova-avatar-depart: 1;
+  --nova-avatar-marques: non;   /* onglet Marques de Mon avatar (2026-12-07, réglage caché) */
 }
 
 /* Sombre : automatique (réglage de l'appareil), mais SEULEMENT quand htmlheader.phtml pose

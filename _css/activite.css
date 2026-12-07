@@ -79,6 +79,8 @@
 .nova-app-vac-choix input[type="radio"] { margin: 0; }
 .nova-app-vac-resume { margin: 0; line-height: 1.5; }
 .nova-app-vac-resume[hidden], .nova-app-vac-saisie[hidden] { display: none; }
+/* Réglage caché « Marques » de l'avatar (2026-12-07) : masqué tant que nova.js marquesSecretes ne l'a pas montré. */
+.nova-app-ligne.nova-app-secret[hidden] { display: none !important; }
 .nova-app-vac-saisie { display: flex; flex-direction: column; gap: var(--nova-e1); }
 .nova-app-vac-dates { width: 100%; box-sizing: border-box; min-height: 6.5rem; resize: vertical; font-family: var(--nova-police-chiffres); }
 .nova-app-vac-erreur { margin: 0; }

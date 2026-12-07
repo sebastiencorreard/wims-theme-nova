@@ -226,6 +226,7 @@
     var app = reglagesApparence(carte, zone, modele);
     var bdg = reglagesBadges(carte, zone);
     motsCles(carte, modele);
+    marquesSecretes(carte);
     var onglets = ongletsReglages(carte, nom);
     // Réglages de « Mon activité » (2026-11-08, utilisateur) : dépliés d'office quand la page est sur « Oui », masqués
     // sur « Non » (ils ne servent à rien). Ses dates de vacances ne bloquent alors plus l'enregistrement.
@@ -444,6 +445,43 @@
   function blocCss(marque, decl) {
     var lignes = decl.split(';').map(function (d) { return d.trim(); }).filter(Boolean);
     return marque + '\nhtml:root {\n' + lignes.map(function (d) { return '  ' + d + ';'; }).join('\n') + '\n}';
+  }
+
+  /* Réglage caché « Marques » de l'avatar (--nova-avatar-marques, 2026-12-07, utilisateur : « caché, il faut une manip'
+   * pour l'activer, comme le code Konami ») : ligne .nova-app-secret de la carte Avatar, montrée par le code Konami
+   * (flèches haut haut bas bas gauche droite gauche droite, puis B A) ou par sept touches rapides (3 s) sur le titre de
+   * la carte (téléphone) ; toujours montrée quand la classe le met à « oui » ou en hérite. Choix des gestes : Claude. */
+  function marquesSecretes(carte) {
+    var ligne = carte.querySelector('.nova-app-secret');
+    if (!ligne) return;
+    var choix = ligne.querySelector('select');
+    var herite = texteCss(getComputedStyle(document.documentElement).getPropertyValue('--nova-avatar-marques'));
+    var montrer = function () {
+      if (!ligne.hidden) return;
+      ligne.hidden = false;
+      // Onglet qui la contient affiché, ligne amenée à l'écran.
+      var onglet = ligne.closest('.nova-onglet');
+      var bouton = onglet && document.getElementById('nova-onglet-' + onglet.getAttribute('data-onglet'));   // ongletsReglages
+      if (bouton && onglet.hidden) bouton.click();
+      ligne.scrollIntoView({ block: 'center', behavior: animationsCoupees() ? 'auto' : 'smooth' });
+      if (choix) choix.focus({ preventScroll: true });
+    };
+    if ((choix && choix.value === 'oui') || (!(choix && choix.value) && herite === 'oui')) { ligne.hidden = false; return; }
+    var code = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'], rang = 0;
+    document.addEventListener('keydown', function (e) {
+      if (!ligne.hidden) return;
+      var k = e.key && e.key.length === 1 ? e.key.toLowerCase() : e.key;
+      rang = k === code[rang] ? rang + 1 : (k === code[0] ? 1 : 0);
+      if (rang === code.length) { rang = 0; montrer(); }
+    });
+    var titre = ligne.closest('fieldset') && ligne.closest('fieldset').querySelector('legend');
+    var touches = [];
+    if (titre) titre.addEventListener('click', function () {
+      var t = Date.now();
+      touches = touches.filter(function (x) { return t - x < 3000; });
+      touches.push(t);
+      if (touches.length >= 7) { touches = []; montrer(); }
+    });
   }
 
   /* Bloc « Nova : badges » (2026-10-07 ; page Réglages de Nova depuis le 2026-11-08) : badges proposés

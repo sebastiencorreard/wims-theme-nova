@@ -142,6 +142,10 @@
 !! _widgets/apparence-classe.phtml, apparence.phtml : aide repliee du reglage (2026-11-25)
 <details class="nova-app-detail nova-app-aide-detail" data-bouton="$wims_name_help" data-fermer="Chiudi"><summary>$nova_std_changements</summary><ul><li>Proposto: ogni studente compone il proprio avatar («Il mio avatar», menu Profilo) e lo vede nella barra in alto, con le sue monete.</li><li>Guadagna monete riuscendo esercizi (almeno 7/10, risposta inviata almeno 15 s dopo l'apertura, una volta al giorno, al massimo 10 esercizi al giorno) e le spende in elementi dell'avatar; alcuni elementi sono ricompense dei distintivi.</li><li>Visto solo dallo studente e dai suoi docenti: pagina «Galleria fotografica» e elenco dei partecipanti.</li><li>No (predefinito): né avatar né monete.</li></ul></details>
 !exit
+:aide_avatar_marques
+!! _widgets/apparence-classe.phtml : aide repliee du reglage cache --nova-avatar-marques (2026-12-07)
+<details class="nova-app-detail nova-app-aide-detail" data-bouton="$wims_name_help" data-fermer="Chiudi"><summary>$nova_std_changements</summary><ul><li>Non proposto (predefinito): la scheda &quot;Marchi&quot; non compare in &quot;Il mio avatar&quot;; un logo già comprato o indossato non viene più disegnato, ma resta e torna se l'impostazione torna a Proposto.</li><li>Proposto: gli studenti possono comprare e indossare loghi di marchi sui vestiti (4 monete ciascuno).</li><li>Impostazione nascosta: compare dopo il codice Konami (&uarr; &uarr; &darr; &darr; &larr; &rarr; &larr; &rarr; B A) o sette tocchi rapidi sul titolo di questa scheda; sempre visibile quando vale Proposto.</li></ul></details>
+!exit
 
 :aide_desact
 !! _widgets/apparence-classe.phtml, apparence.phtml : aide repliee du reglage (2026-11-25)

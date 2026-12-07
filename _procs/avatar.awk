@@ -68,7 +68,10 @@ function etat(e,    p, b) {
   return "badge-" b[1] "-" b[2] "-" ((actif(b[1]) && niv[b[1]] >= b[2] + 0) ? 1 : 0)
 }
 # Element de saison (4e champ du catalogue, « mois=12 » ou « mois=11,12 ») hors de sa periode, d'apres auj.
+# Marques (categorie epingle, 2026-12-07) : traitees comme hors saison tant que --nova-avatar-marques n'est pas oui
+# (ni montrees, ni achetables, ni dessinees ; achat et choix gardes).
 function horsSaison(e,    m) {
+  if (cat[e] == "epingle" && conf["avatar-marques"] != "oui") return 1
   if (!(e in saison)) return 0
   m = substr(auj, 5, 2) + 0
   return saison[e] !~ ("(=|,)" m "(,|$)")

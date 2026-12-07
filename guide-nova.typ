@@ -951,6 +951,7 @@ Prix : `libre` (ouvert d'office), un nombre de pièces de `1` à `99` (`2` = rar
   + *une image bitmap* (photo détourée, catégorie `epingle`, onglet « Marques ») : la réduire (128 px suffisent), puis la
     mettre DANS le SVG, `<image x y width height href="data:image/webp;base64,…">` sous `<g transform="translate(8)">`
     (modèle : `_avatar/epingle/bulleCP.svg`) ; WebP ou PNG seulement, jamais un fichier à part ;
+  + l'onglet « Marques » n'est proposé qu'avec le réglage caché `--nova-avatar-marques: oui` (voir @annexe-variables) ;
   + *un logo d'une couleur* (onglet « Marques ») : le dessiner en `#010203` (modèle : `_avatar/epingle/nike.svg`) ;
     nova.js (`couleurLogo`) la remplace par le blanc, ou par le noir quand le blanc ne se voit plus (contraste sous 1,7) ;
     retirer un éventuel rectangle de fond blanc du fichier (il deviendrait un carré plein) ;
@@ -2583,6 +2584,7 @@ listes séparées par des espaces.
     ("avatar-depart", [Pièces offertes au départ.]),
     ("avatar-paliers", [Exercices comptés qui donnent chacun une pièce, au début.]),
     ("avatar-pas", [Ensuite, une pièce tous les tant d'exercices.]),
+    ("avatar-marques", [Onglet « Marques » de « Mon avatar » (`non` par défaut). Réglage CACHÉ de la carte Avatar : montré par le code Konami ou sept touches sur le titre de la carte (`marquesSecretes`, `80-reglages.js`), ou s'il vaut `oui` ; lu par `avatar.awk` (marques traitées comme hors saison) et `suivi.pl`.]),
   )),
 )
 #{

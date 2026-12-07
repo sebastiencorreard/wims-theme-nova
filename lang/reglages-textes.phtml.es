@@ -142,6 +142,10 @@
 !! _widgets/apparence-classe.phtml, apparence.phtml : aide repliee du reglage (2026-11-25)
 <details class="nova-app-detail nova-app-aide-detail" data-bouton="$wims_name_help" data-fermer="Cerrar"><summary>$nova_std_changements</summary><ul><li>Propuesto: cada alumno compone su avatar («Mi avatar», menú Perfil) y lo ve en la barra superior, con sus monedas.</li><li>Gana monedas logrando ejercicios (al menos 7/10, respuesta enviada al menos 15 s tras abrirlo, una vez al día, 10 ejercicios al día como máximo) y las gasta en elementos del avatar; algunos elementos son recompensas de las insignias.</li><li>Visto solo por el alumno y sus profesores: página «Orla» y lista de participantes.</li><li>No (por defecto): ni avatar ni monedas.</li></ul></details>
 !exit
+:aide_avatar_marques
+!! _widgets/apparence-classe.phtml : aide repliee du reglage cache --nova-avatar-marques (2026-12-07)
+<details class="nova-app-detail nova-app-aide-detail" data-bouton="$wims_name_help" data-fermer="Cerrar"><summary>$nova_std_changements</summary><ul><li>No propuesto (por defecto): la pestaña &quot;Marcas&quot; no aparece en &quot;Mi avatar&quot;; un logo ya comprado o llevado deja de dibujarse, pero se conserva y vuelve si el ajuste vuelve a Propuesto.</li><li>Propuesto: los alumnos pueden comprar y llevar logos de marcas en la ropa (4 monedas cada uno).</li><li>Ajuste oculto: aparece tras el código Konami (&uarr; &uarr; &darr; &darr; &larr; &rarr; &larr; &rarr; B A) o siete toques rápidos en el título de esta tarjeta; siempre visible cuando vale Propuesto.</li></ul></details>
+!exit
 
 :aide_desact
 !! _widgets/apparence-classe.phtml, apparence.phtml : aide repliee du reglage (2026-11-25)

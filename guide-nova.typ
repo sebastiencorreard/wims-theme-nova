@@ -951,6 +951,8 @@ Prix : `libre` (ouvert d'office), un nombre de pièces de `1` à `99` (`2` = rar
   + *une image bitmap* (photo détourée, catégorie `epingle`, onglet « Marques ») : la réduire (128 px suffisent), puis la
     mettre DANS le SVG, `<image x y width height href="data:image/webp;base64,…">` sous `<g transform="translate(8)">`
     (modèle : `_avatar/epingle/bulleCP.svg`) ; WebP ou PNG seulement, jamais un fichier à part ;
+  + *un logo d'une couleur* (onglet « Marques ») : le dessiner en `#010203` (modèle : `_avatar/epingle/nike.svg`) ;
+    nova.js (`couleurLogo`) remplace cette couleur par le blanc ou l'anthracite, le plus lisible sur le vêtement ;
   + `./construire-avatar.py` (il produit `js/avatar-extras.js` et pose son empreinte dans `62-avatar.js`) ;
   + `./construire-js.sh` ;
   + ajouter la ligne au catalogue.

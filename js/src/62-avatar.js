@@ -29,7 +29,7 @@
   // Marques (2026-12-07, utilisateur : bulle C.P. Company, image bitmap ; onglet d'abord nommé « Pin's ») : sur le vêtement,
   // à droite de la poitrine. Clé epingle gardée (choix déjà enregistrés).
   var AVATAR_EXTRAS = ['noel', 'epingle'];
-  var AVATAR_EXTRAS_V = '430c3c8c71';
+  var AVATAR_EXTRAS_V = '813ef7be73';
   function porteNoel(c) { return !!c.noel && c.noel !== 'aucun'; }
   function porteChapeau(c) { return AVATAR_CHAPEAUX.indexOf(c.top) >= 0 && !porteNoel(c); }
   function porteLunettes(c) { return !!c.accessories && c.accessories !== 'aucun' && c.accessories !== 'eyepatch'; }
@@ -61,6 +61,12 @@
     else { o.facialHair = [c.facialHair]; o.facialHairProbability = 100; if (c.hairColor) o.facialHairColor = [c.hairColor]; }
     return o;
   }
+  function couleurLogo(hex) {
+    var l = [0, 2, 4].map(function (i) { var c = parseInt(hex.substr(i, 2), 16) / 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); });
+    var y = 0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2];
+    // Contraste avec le blanc (1,05 / (y + 0,05)) contre l'anthracite 262e33 (luminance 0,026).
+    return 1.05 / (y + 0.05) >= (y + 0.05) / 0.076 ? '#ffffff' : '#262e33';
+  }
   // Dessin complet d'un choix : Avataaars, puis les éléments de Nova dans le groupe masqué de la page (même repère).
   function dessinerAvatar(f, choix) {
     var uri = f(optionsAvatar(choix));
@@ -70,6 +76,9 @@
       if (i > 0 && AVATAR_EXTRAS.indexOf(k) >= 0 && dessins[k] && dessins[k][v]) ajout += dessins[k][v];
     });
     if (!ajout) return uri;
+    // Logos de marques (2026-12-07) : dessinés en #010203, couleur choisie d'après le vêtement pour rester lisibles
+    // (blanc sur un vêtement foncé, anthracite sinon ; contraste le plus fort des deux).
+    if (ajout.indexOf('#010203') >= 0) ajout = ajout.split('#010203').join(couleurLogo((choix.match(/(?:^|,)clothesColor\.([0-9a-f]{6})/) || [])[1] || '929598'));
     var m = uri.match(/^(data:image\/svg\+xml;utf8,)(.*)$/);
     if (!m) return uri;
     var svg = decodeURIComponent(m[2]), fin = svg.lastIndexOf('</g></svg>');

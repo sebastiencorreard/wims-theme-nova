@@ -167,9 +167,16 @@ clothingGraphic cumbia 2
 clothingGraphic hola 2
 clothingGraphic diamond top:3
 # Marques (2026-12-07, utilisateur ; d'abord « Pin's », cle epingle gardee) : objets poses sur le vetement, a droite de la poitrine (_avatar/epingle/*.svg,
-# image bitmap permise). Bulle C.P. Company : 4 pieces (prix au choix de 1 a 99 depuis ce jour).
+# image bitmap permise). Bulle C.P. Company : 4 pieces ; logos (2026-12-07, utilisateur, vectoriels, couleur selon le
+# vetement : nova.js couleurLogo), 4 pieces (prix choisi par Claude, comme la bulle) (prix au choix de 1 a 99 depuis ce jour).
 epingle aucun libre
 epingle bulleCP 4
+epingle carhartt 4
+epingle coqSportif 4
+epingle puma 4
+epingle adidas 4
+epingle nike 4
+epingle on 4
 clothesColor 262e33 libre
 clothesColor 929598 libre
 clothesColor ffffff libre

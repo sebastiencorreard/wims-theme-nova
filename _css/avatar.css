@@ -48,6 +48,8 @@
 /* Marques (onglet epingle, 2026-12-07) : vignette zoomée sur la poitrine, l'objet un peu à droite du milieu (vers 70 %, 83 % du dessin). */
 .nova-avatar-tuile.nova-avatar-tuile-pins { overflow: hidden; }
 .nova-avatar-tuile.nova-avatar-tuile-pins img { transform: translate(-25%, -40%) scale(1.8); }
+/* Logo centré sous le col (nova.js logoPlace) : vignette zoomée au milieu de la poitrine. */
+.nova-avatar-tuile.nova-avatar-tuile-centre img { transform: translate(0, -40%) scale(1.8); }
 .nova-avatar-cadenas { position: absolute; left: 4px; top: 4px; display: grid; place-items: center; width: 20px; height: 20px;
   border-radius: 50%; background: rgba(35, 29, 38, .72); color: #fff; }
 .nova-avatar-cadenas svg { width: 12px; height: 12px; }

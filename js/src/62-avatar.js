@@ -29,7 +29,7 @@
   // Marques (2026-12-07, utilisateur : bulle C.P. Company, image bitmap ; onglet d'abord nommé « Pin's ») : sur le vêtement,
   // à droite de la poitrine. Clé epingle gardée (choix déjà enregistrés).
   var AVATAR_EXTRAS = ['noel', 'epingle'];
-  var AVATAR_EXTRAS_V = 'd2c283954c';
+  var AVATAR_EXTRAS_V = 'a4d794cc7c';
   function porteNoel(c) { return !!c.noel && c.noel !== 'aucun'; }
   function porteChapeau(c) { return AVATAR_CHAPEAUX.indexOf(c.top) >= 0 && !porteNoel(c); }
   function porteLunettes(c) { return !!c.accessories && c.accessories !== 'aucun' && c.accessories !== 'eyepatch'; }
@@ -66,18 +66,34 @@
     var y = 0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2];
     return 1.05 / (y + 0.05) >= 1.7 ? '#ffffff' : '#000000';
   }
+  function estLogo(d) { return d.indexOf('#010203') >= 0; }
+  // Place d'un logo (2026-12-07, utilisateur : « centre le logo et mets-le sous le col du tee-shirt ») : dessiné au centre,
+  // sous un col rond ; plus bas sous un col en V ou un col large ; à droite de la poitrine (ancienne place) sur un tee-shirt à
+  // motif (le motif occupe le centre) et sur une veste (le centre est la chemise, entre les revers) : choix de Claude.
+  function logoPlace(choix) {
+    var v = ((choix || '').match(/(?:^|,)clothing\.([A-Za-z]+)/) || [])[1] || '';
+    if (v === 'graphicShirt' || v === 'blazerAndShirt' || v === 'blazerAndSweater') return [59, -5];
+    if (v === 'shirtVNeck') return [0, 18];
+    if (v === 'shirtScoopNeck') return [0, 10];
+    return [0, 0];
+  }
   // Dessin complet d'un choix : Avataaars, puis les éléments de Nova dans le groupe masqué de la page (même repère).
   function dessinerAvatar(f, choix) {
     var uri = f(optionsAvatar(choix));
     var dessins = window.novaAvatarExtras || {}, ajout = '';
     (choix || '').split(',').forEach(function (e) {
       var i = e.indexOf('.'), k = e.slice(0, i), v = e.slice(i + 1);
-      if (i > 0 && AVATAR_EXTRAS.indexOf(k) >= 0 && dessins[k] && dessins[k][v]) ajout += dessins[k][v];
+      if (!(i > 0 && AVATAR_EXTRAS.indexOf(k) >= 0 && dessins[k] && dessins[k][v])) return;
+      var d = dessins[k][v];
+      // Logos de marques (2026-12-07, utilisateur) : dessinés en #010203, en blanc par défaut, en noir seulement quand le
+      // blanc ne se voit plus (vêtement très clair : contraste avec le blanc sous 1,7 ; blanc, jaune) ; placés par logoPlace.
+      if (estLogo(d)) {
+        var pl = logoPlace(choix);
+        d = '<g transform="translate(' + pl[0] + ',' + pl[1] + ')">' + d.split('#010203').join(couleurLogo((choix.match(/(?:^|,)clothesColor\.([0-9a-f]{6})/) || [])[1] || '929598')) + '</g>';
+      }
+      ajout += d;
     });
     if (!ajout) return uri;
-    // Logos de marques (2026-12-07, utilisateur) : dessinés en #010203, en blanc par défaut, en noir seulement quand le
-    // blanc ne se voit plus (vêtement très clair : contraste avec le blanc sous 1,7 ; blanc, jaune, rose).
-    if (ajout.indexOf('#010203') >= 0) ajout = ajout.split('#010203').join(couleurLogo((choix.match(/(?:^|,)clothesColor\.([0-9a-f]{6})/) || [])[1] || '929598'));
     var m = uri.match(/^(data:image\/svg\+xml;utf8,)(.*)$/);
     if (!m) return uri;
     var svg = decodeURIComponent(m[2]), fin = svg.lastIndexOf('</g></svg>');
@@ -442,7 +458,7 @@
         if (k === 'accessoriesColor' && (!choix.accessories || choix.accessories === 'aucun' || choix.accessories === 'eyepatch')) essai.accessories = 'prescription02';
         var porte = choix[k] === v && (k !== 'clothingGraphic' || choix.clothing === 'graphicShirt');
         var essaye = enAttente && enAttente.k === k && enAttente.v === v;
-        var b = el('button', 'nova-avatar-tuile' + (ouvert(e) ? '' : ' nova-avatar-ferme') + (porte ? ' nova-avatar-porte' : '') + (essaye ? ' nova-avatar-essaye' : '') + (v === 'transparent' ? ' nova-avatar-transparent' : '') + (k === 'epingle' ? ' nova-avatar-tuile-pins' : ''));
+        var b = el('button', 'nova-avatar-tuile' + (ouvert(e) ? '' : ' nova-avatar-ferme') + (porte ? ' nova-avatar-porte' : '') + (essaye ? ' nova-avatar-essaye' : '') + (v === 'transparent' ? ' nova-avatar-transparent' : '') + (k === 'epingle' ? ' nova-avatar-tuile-pins' : '') + (k === 'epingle' && window.novaAvatarExtras && window.novaAvatarExtras.epingle && window.novaAvatarExtras.epingle[v] && estLogo(window.novaAvatarExtras.epingle[v]) && !logoPlace('clothing.' + (essai.clothing || ''))[0] ? ' nova-avatar-tuile-centre' : ''));
         b.type = 'button';
         b.setAttribute('aria-pressed', porte ? 'true' : 'false');
         var nomV = v === 'aucun' ? t('aucun') : v;

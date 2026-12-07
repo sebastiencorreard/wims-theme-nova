@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Nova : logo de marque (onglet Marques, 2026-12-07, utilisateur), d'apres carhartt-logo.svg.
+<!-- Nova : logo de marque (onglet Marques, 2026-12-07, utilisateur ; centre sous le col, decale par nova.js logoPlace), d'apres carhartt-logo.svg.
      Couleur #010203 = couleur du logo choisie par nova.js d'apres le vetement (blanc sur fonce, sinon anthracite). -->
-<svg viewBox="0 0 280 280" fill="none" version="1.1" xmlns="http://www.w3.org/2000/svg"><g transform="translate(8)"><g fill="#010203" transform="translate(177.36,221.00) scale(1.00210) translate(-0.0000,-0.0000)"><g transform="translate(-66.109374,-680.13327)">
+<svg viewBox="0 0 280 280" fill="none" version="1.1" xmlns="http://www.w3.org/2000/svg"><g transform="translate(8)"><g fill="#010203" transform="translate(118.36,228.00) scale(1.00210) translate(-0.0000,-0.0000)"><g transform="translate(-66.109374,-680.13327)">
     <g>
       <path style="fill-opacity:1;fill-rule:nonzero" d="m 86.308594,694.60156 c -2.941406,-0.89062 -4.5625,-4.1289 -3.621094,-7.23437 0.324219,-1.07422 0.914062,-1.99219 1.671875,-2.69922 0,0 1.960937,-1.92578 5.054687,-0.85547 -0.03516,0 -0.07031,-0.004 -0.101562,-0.004 -1.871094,0 -3.390625,1.67578 -3.390625,3.73828 0,2.06641 1.519531,3.73829 3.390625,3.73829 1.476562,0 2.734375,-1.04297 3.195312,-2.5 0,0 0.109376,-0.3125 0.171876,-0.82422 0.01172,-0.0859 0.01953,-0.19141 0.01953,-0.19141 0.117187,-1.30078 -0.109375,-3.60937 -2.65625,-5.44531 -3.453125,-2.4336 -8.308594,-2.1836 -8.308594,-2.1836 -8.628906,0 -15.625,7.14454 -15.625,15.96485 0,8.8125 6.996094,15.96094 15.625,15.96094 h 11.59375 v -21.47657 c -0.9375,3.10547 -4.082031,4.90235 -7.019531,4.01172" />
     </g>

@@ -29,7 +29,7 @@
   // Marques (2026-12-07, utilisateur : bulle C.P. Company, image bitmap ; onglet d'abord nommé « Pin's ») : sur le vêtement,
   // à droite de la poitrine. Clé epingle gardée (choix déjà enregistrés).
   var AVATAR_EXTRAS = ['noel', 'epingle'];
-  var AVATAR_EXTRAS_V = '7a6f5e4e9c';
+  var AVATAR_EXTRAS_V = '929156a0cc';
   function porteNoel(c) { return !!c.noel && c.noel !== 'aucun'; }
   function porteChapeau(c) { return AVATAR_CHAPEAUX.indexOf(c.top) >= 0 && !porteNoel(c); }
   function porteLunettes(c) { return !!c.accessories && c.accessories !== 'aucun' && c.accessories !== 'eyepatch'; }

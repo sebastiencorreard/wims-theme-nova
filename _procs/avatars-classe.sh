@@ -26,6 +26,8 @@ find "$r" -type f \( -path '*/score/*' -o -path '*/noscore/*' \) 2>/dev/null > "
       echo '#conf'; printf '%s\n' "$conf"; echo
       echo '#fichier'; cat "$r/score/$login.nova_avatar" 2>/dev/null || cat "$r/.nova_avatar_$login" 2>/dev/null || cat "$z/score/$login.nova_avatar" 2>/dev/null
       cat "$r/score/$login.nova_pieces" 2>/dev/null   # pieces offertes (avatar.awk)
+      # Album (2026-12-08) : places achetees (pieces depensees), partage, photos ; la copie de la zone en secours.
+      echo '#album'; cat "$r/score/$login.nova_album" 2>/dev/null || cat "$z/score/$login.nova_album" 2>/dev/null
       echo '#stock'
       # Stock des badges : score/<login>.nova_badges (avant le 2026-11-12 : .nova, encore lu pour un eleve pas revenu).
       awk -v u="$login" '{ n = split($0, p, "/"); if ((p[n] == u ".nova_badges" || p[n] == u ".nova") && p[n-1] == "score") { sub(/\/[^\/]*$/, ""); print } }' "$liste" | sort -u | while read -r d; do
@@ -40,9 +42,11 @@ find "$r" -type f \( -path '*/score/*' -o -path '*/noscore/*' \) 2>/dev/null > "
         $1 == "choix" && !vu++ { ch = ($2 == "-" ? "" : $2) }
         $1 == "elements" { for (i = 2; i <= NF; i++) if ($i ~ /:achete$/ || $i ~ /:badge-.*-1$/) d++ }
         $1 == "niveaux" { $1 = ""; niv = substr($0, 2) }
+        $1 == "album" { alb = $2 " " $3 " " $4 }
+        $1 == "photos" { $1 = ""; ph = substr($0, 2); gsub(/[^A-Za-z0-9.,%_~ -]/, "", ph) }
         END { n = prenom; if (nom != "") n = n (n != "" ? " " : "") nom; if (n == "") n = login
-          printf "<li><button type=\"button\" class=\"nova-avatars-eleve%s\" data-login=\"%s\" data-nom=\"%s\" data-prenom=\"%s\" data-choix=\"%s\" data-jetons=\"%s\" data-elements=\"%d\" data-niveaux=\"%s\"><span class=\"nova-avatars-portrait\"></span><span class=\"nova-avatars-nom\">%s</span></button></li>\n",
-            (ch == "" ? " nova-avatars-sans" : ""), esc(login), esc(nom), esc(prenom), ch, j, d, niv, esc(n) }'
+          printf "<li><button type=\"button\" class=\"nova-avatars-eleve%s\" data-login=\"%s\" data-nom=\"%s\" data-prenom=\"%s\" data-choix=\"%s\" data-jetons=\"%s\" data-elements=\"%d\" data-niveaux=\"%s\" data-album=\"%s\" data-photos=\"%s\"><span class=\"nova-avatars-portrait\"></span><span class=\"nova-avatars-nom\">%s</span></button></li>\n",
+            (ch == "" ? " nova-avatars-sans" : ""), esc(login), esc(nom), esc(prenom), ch, j, d, niv, alb, ph, esc(n) }'
   done
 } > "$tmp"
 rm -f "$liste"

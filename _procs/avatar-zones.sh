@@ -1,5 +1,5 @@
 #!/bin/sh
-# Nova : avatar et couleur d'un eleve recopies dans chacune de ses zones (portail, groupement ; demande de l'utilisateur,
+# Nova : avatar, couleur et album (2026-12-08) d'un eleve recopies dans chacune de ses zones (portail, groupement ; demande de l'utilisateur,
 # 2026-11-12). Reference : <structure>/score/<login>.nova_avatar et .nova_couleur (lus par avatar.proc, user.phtml,
 # suivi.pl...) ; une copie dans le score/ de chaque zone de l'eleve (user_participate de sa fiche dans la structure),
 # pour qu'une sauvegarde d'un seul cours les emporte. La copie la plus recente l'emporte partout (cp -p : meme date) :
@@ -19,7 +19,7 @@ for c in $z; do
   case "$c" in *[!0-9/]*|*//*|*/) continue;; esac
   test -d "$h/log/classes/$c/score" && d="$d $h/log/classes/$c"
 done
-for t in avatar couleur; do
+for t in avatar couleur album; do
   o="$r/.nova_${t}_$u"; n="$r/score/$u.nova_$t"
   if [ -f "$o" ]; then if [ -e "$n" ] && ! [ "$o" -nt "$n" ]; then rm -f "$o"; else mv -f "$o" "$n"; fi; fi
   m=

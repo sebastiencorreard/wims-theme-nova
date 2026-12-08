@@ -5,7 +5,7 @@
 
 :avatar
 !! _widgets/avatar.phtml
-<div id="nova-avatar" data-jetons="$nova_aj" data-message="$nova_am" data-choix="$nova_ac" data-elements="$nova_ax" data-regles="$nova_ar" data-niveaux="$nova_an"
+<div id="nova-avatar" data-jetons="$nova_aj" data-message="$nova_am" data-choix="$nova_ac" data-elements="$nova_ax" data-regles="$nova_ar" data-niveaux="$nova_an" data-album="$nova_al" data-photos="$nova_ap"
   data-script="themes/$wims_theme/js/avatar.js" data-utilisateur="$wims_user"
   data-t-jeton="%n pièce" data-t-jetons="%n pièces" data-t-prochain="Encore %n exercices réussis pour ta prochaine pièce." data-t-prochain1="Encore 1 exercice réussi pour ta prochaine pièce."
   data-t-jour="Aujourd'hui : %n exercices comptés sur %m au plus." data-t-enregistrer="Enregistrer" data-t-hasard="Au hasard" data-t-enregistre="Avatar enregistré : il apparaît en haut de tes pages." data-t-apercu="Aperçu" data-t-enr-bloque="Débloque d'abord l'élément en aperçu, ou clique sur Annuler."
@@ -17,7 +17,8 @@
   data-t-regle3="Une réponse envoyée en moins de %n secondes ne compte pas." data-t-regle4="Au plus %n exercices comptent par jour : mieux vaut un peu chaque jour." data-t-regle5="Un élément débloqué le reste toujours. Les éléments rares coûtent 2 pièces ; ceux marqués d'une étoile sont des récompenses des badges."
   data-t-leg1="1 pièce pour le débloquer" data-t-legn="%n pièces pour le débloquer" data-t-leg2="rare : 2 pièces" data-t-leg3="réservé à un badge"
   data-t-fidelite="$nova_fid_nom" data-t-perseverance="$nova_per_nom" data-t-echauffement="$nova_ech_nom" data-t-top="$nova_top_nom"
-  data-t-niveaux="$nova_fid_niveaux"></div>
+  data-t-niveaux="$nova_fid_niveaux"
+  data-t-photo="Prendre une photo" data-t-partage="Montrer mon avatar à ma classe" data-t-partage-oui="Tes camarades voient l'avatar que tu portes, avec ton nom. Ton album, tes pièces et tes badges restent privés." data-t-partage-non="Personne ne voit ton avatar, sauf tes enseignants. Si tu le montres, tes camarades le verront avec ton nom." data-t-galerie="Voir les avatars de ma classe" data-t-album="Mon album" data-t-photos="%n photos · %m places" data-t-photos1="1 photo · %m places" data-t-places-info="3 places offertes, puis 4, 5 et 6 pièces. Une photo ne garde que des éléments que tu possèdes." data-t-porte="Porté" data-t-libre="Place libre" data-t-place="Place %n" data-t-place-prix="Débloquer : %n pièces" data-t-place-conf="Confirmer : %n pièces" data-t-place-manque="Il te faut %n pièces" data-t-vide="Prends une photo de ton avatar : elle se range ici. Tu pourras la porter de nouveau, ou l'enregistrer en image." data-t-choisie="Photo choisie : %s" data-t-range="Un élément est rangé." data-t-range-noel="Le bonnet de Noël est rangé." data-t-range-epingle="La marque est rangée." data-t-nom="Nom de la photo" data-t-ok="OK" data-t-photo-n="Photo %n" data-t-porter="Porter cet avatar" data-t-deja="Déjà porté" data-t-telecharger="Télécharger" data-t-renommer="Renommer" data-t-supprimer="Supprimer" data-t-supprimer-conf="Confirmer la suppression" data-t-telecharger-aide="« Télécharger » enregistre une image PNG de cet avatar, avec son fond, sur ton appareil." data-t-album-photo="Photo rangée dans ton album." data-t-album-plein="Ton album est plein : supprime une photo ou débloque une place." data-t-album-place="Nouvelle place débloquée !" data-t-album-suppr="Photo supprimée." data-t-album-nom="Nom enregistré." data-t-album-porte="Tu portes maintenant cet avatar."></div>
 !exit
 
 :user

@@ -140,11 +140,15 @@
 
 :aide_avatar
 !! _widgets/apparence-classe.phtml, apparence.phtml : aide repliee du reglage (2026-11-25)
-<details class="nova-app-detail nova-app-aide-detail" data-bouton="$wims_name_help" data-fermer="Close"><summary>$nova_std_changements</summary><ul><li>Offered: each student builds an avatar (&quot;My avatar&quot;, Profile menu) and sees it in the top bar, with their coins.</li><li>Coins are earned by doing exercises well (at least 7/10, answer sent at least 15 s after opening, once a day, at most 10 exercises a day) and spent on avatar items; some items are badge rewards.</li><li>Seen by the student and their teachers only: &quot;Photo board&quot; page and participant list.</li><li>No (default): no avatar, no coins.</li></ul></details>
+<details class="nova-app-detail nova-app-aide-detail" data-bouton="$wims_name_help" data-fermer="Close"><summary>$nova_std_changements</summary><ul><li>Offered: each student builds an avatar (&quot;My avatar&quot;, Profile menu) and sees it in the top bar, with their coins.</li><li>Coins are earned by doing exercises well (at least 7/10, answer sent at least 15 s after opening, once a day, at most 10 exercises a day) and spent on avatar items; some items are badge rewards.</li><li>Seen by the student and their teachers (&quot;Photo board&quot; page, participant list), and by classmates if the student shows it in the class gallery (next setting).</li><li>No (default): no avatar, no coins.</li></ul></details>
 !exit
 :aide_avatar_marques
 !! _widgets/apparence-classe.phtml : aide repliee du reglage cache --nova-avatar-marques (2026-12-07)
 <details class="nova-app-detail nova-app-aide-detail" data-bouton="$wims_name_help" data-fermer="Close"><summary>$nova_std_changements</summary><ul><li>Not offered (default): the &quot;Brands&quot; tab does not appear in &quot;My avatar&quot;; a logo already bought or worn is no longer drawn, but it is kept and comes back if the setting goes back to Offered.</li><li>Offered: students can buy and wear brand logos on their clothes (4 coins each).</li><li>Hidden setting: it appears after the Konami code (&uarr; &uarr; &darr; &darr; &larr; &rarr; &larr; &rarr; B A) or seven quick taps on the title of this card; always shown when set to Offered.</li></ul></details>
+!exit
+:aide_avatar_galerie
+!! _widgets/apparence-classe.phtml : aide repliee du reglage --nova-avatar-galerie (2026-12-08)
+<details class="nova-app-detail nova-app-aide-detail" data-bouton="$wims_name_help" data-fermer="Close"><summary>$nova_std_changements</summary><ul><li>Offered: under their avatar, in &quot;My avatar&quot;, each student can choose to show it to their class (off at first). Students then see the &quot;My class's avatars&quot; page: the avatar each one wears, with their first name and last-name initial. Nothing else is shown (no coins, badges or album).</li><li>A student can change their mind at any time; you see who shows their avatar on the &quot;Photo board&quot; page.</li><li>Not offered (default): no gallery; the avatar is seen by the student and their teachers only.</li></ul></details>
 !exit
 
 :aide_desact

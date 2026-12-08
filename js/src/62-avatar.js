@@ -121,6 +121,53 @@
     return avatarScript;
   }
   function lienMonAvatar() { return lienAccueil('&nova_avatar=1'); }
+  function lienGalerie() { return lienAccueil('&nova_avatar=galerie'); }
+  // Album (2026-12-08) : nom d'une photo encodé par encodeURIComponent (avatar.awk garde lettres ASCII, chiffres, %._~-).
+  function nomPhotoLu(enc) { if (!enc || enc === '-') return ''; try { return decodeURIComponent(enc); } catch (e) { return ''; } }
+  function nomPhotoEcrit(nom) { return encodeURIComponent(nom).replace(/[!'()*]/g, function (c) { return '%' + c.charCodeAt(0).toString(16).toUpperCase(); }); }
+  // Photos d'avatar.awk : « choix~nom~catégories rangées » séparées par des espaces (« photos » en tête ou non).
+  function lirePhotos(texte) {
+    return (texte || '').split(' ').filter(function (x) { return x.indexOf('~') > 0; }).map(function (x) {
+      var p = x.split('~');
+      return { choix: p[0] === '-' ? '' : p[0], nom: nomPhotoLu(p[1]), ranges: p[2] && p[2] !== '-' ? p[2].split(',') : [] };
+    });
+  }
+  // Pièces dépensées en places d'album : la k-ième place en plus des 3 offertes coûte 3 + k pièces (4, 5, 6).
+  function piecesPlaces(places) { var t = 0; for (var k = 1; k <= places - 3; k++) t += 3 + k; return t; }
+  function telechargerFichier(blob, nom) {
+    var url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = nom;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+  }
+  // Nom de fichier sans accent ni signe (lettres ASCII, chiffres, tirets).
+  function nomNet(x) {
+    x = String(x || '');
+    if (x.normalize) x = x.normalize('NFD').split('').filter(function (c) { return c.charCodeAt(0) < 128; }).join('');
+    return x.replace(/[^0-9A-Za-z_-]+/g, '-').replace(/-{2,}/g, '-').replace(/^-+|-+$/g, '');
+  }
+  // Image PNG d'un dessin (2026-12-08, utilisateur : « prendre des photos de ses avatars ») : 1024 px, fond de l'avatar
+  // (transparent s'il n'en a pas). Navigateur qui refuse le canevas : le SVG à la place.
+  function avatarPng(uri, nom) {
+    var img = new Image();
+    var svg = function () {
+      var m = /^data:image\/svg\+xml;utf8,(.*)$/.exec(uri);
+      try { if (m) telechargerFichier(new Blob([decodeURIComponent(m[1])], { type: 'image/svg+xml' }), nom + '.svg'); } catch (e) { /* rien */ }
+    };
+    img.onload = function () {
+      try {
+        var c = document.createElement('canvas');
+        c.width = c.height = 1024;
+        c.getContext('2d').drawImage(img, 0, 0, 1024, 1024);
+        c.toBlob(function (b) { if (b) telechargerFichier(b, nom + '.png'); else svg(); }, 'image/png');
+      } catch (e) { svg(); }
+    };
+    img.onerror = svg;
+    img.src = uri;
+  }
+  var ICONE_PHOTO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>';
+  var ICONE_CADENAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
+  var ICONE_FLOCON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h20M12 2v20m8-17L4 19M4 5l16 14"/></svg>';
   // Suivi en salle (js/suivi.js) : dessin d'un avatar d'élève d'après son choix enregistré.
   window.novaAvatarDessin = function (choix, src) { return chargerAvatar(src).then(function (f) { return f(choix); }); };
   // Avatar de la barre : fenêtres ordinaires seulement (demande de l'utilisateur, 2026-11-07 : la place manque à côté
@@ -264,8 +311,13 @@
         (etat.ordre[p[0]] = etat.ordre[p[0]] || []).push(p[1]);
         etat.elements[p[0] + '.' + p[1]] = p[2];
       });
+      // Album (2026-12-08) : « album <galerie> <partage> <places> <prix de la suivante|-> <message> », puis les photos.
+      var a = (source.getAttribute('data-album') || '').split(' ');
+      etat.album = { galerie: a[1] === 'oui', partage: a[2] === 'oui', places: +a[3] || 3, prix: /^[0-9]+$/.test(a[4] || '') ? +a[4] : 0, message: a[5] || '-' };
+      etat.photos = lirePhotos(source.getAttribute('data-photos'));
     };
     lire(d);
+    var avecAlbum = d.hasAttribute('data-album');
     var regles = (d.getAttribute('data-regles') || '7 15 10').split(' ');
     var ouvert = function (e) { var s = etat.elements[e] || ''; return s === 'libre' || s === 'achete' || /-1$/.test(s); };
     // Choix courant : l'enregistré, sinon un tirage fixe parmi les éléments libres (d'après le login : chacun le sien).
@@ -335,6 +387,12 @@
     boutonHasard.type = 'button';
     actions.appendChild(boutonEnr);
     actions.appendChild(boutonHasard);
+    // « Prendre une photo » (2026-12-08) : l'aperçu courant (éléments débloqués seulement) rangé dans l'album.
+    var boutonPhoto = el('button', 'wims_button wims_secondary_button nova-avatar-photo');
+    boutonPhoto.type = 'button';
+    boutonPhoto.innerHTML = ICONE_PHOTO;
+    boutonPhoto.appendChild(document.createTextNode(t('photo')));
+    if (avecAlbum) actions.appendChild(boutonPhoto);
     cote.appendChild(actions);
     var message = el('p', 'nova-avatar-message');
     message.setAttribute('role', 'status');
@@ -396,7 +454,34 @@
     // regle3 (délai) retirée de l'affichage le 2026-11-07 (utilisateur) ; le délai compte toujours.
     [t('regle1').replace('%n', regles[0]), t('regle2'), t('regle4').replace('%n', regles[2]), t('regle5')].forEach(function (x) { ul.appendChild(el('li', '', x)); });
     aide.appendChild(ul);
+    // Partage et album (demande de l'utilisateur, maquette validée le 2026-12-08), sous l'éditeur. Partage : seulement si
+    // la classe propose la galerie (--nova-avatar-galerie) ; montré = avec le nom de l'élève, pas d'anonymat. Album REPLIÉ
+    // par défaut (la page est déjà chargée) : 3 places offertes, puis 4, 5 et 6 pièces ; seul l'avatar porté est partagé.
+    var partage = el('section', 'nova-avatar-partage');
+    var ligneP = el('label', 'nova-avatar-partage-ligne');
+    var interr = el('input');
+    interr.type = 'checkbox';
+    interr.setAttribute('role', 'switch');
+    ligneP.appendChild(el('span', 'nova-avatar-partage-titre', t('partage')));
+    ligneP.appendChild(interr);
+    var texteP = el('p', 'nova-avatar-petit nova-avatar-partage-texte');
+    texteP.setAttribute('aria-live', 'polite');
+    var lienG = el('a', 'nova-avatar-galerie-lien', t('galerie'));
+    lienG.href = lienGalerie();
+    [ligneP, texteP, lienG].forEach(function (x) { partage.appendChild(x); });
+    var album = el('details', 'nova-avatar-album');
+    var resumeA = el('summary');
+    resumeA.appendChild(el('span', 'nova-avatar-album-titre', t('album')));
+    var compteA = el('span', 'nova-avatar-album-compte');
+    resumeA.appendChild(compteA);
+    var grilleA = el('div', 'nova-avatar-album-grille');
+    var infoA = el('p', 'nova-avatar-petit nova-avatar-album-info', t('places-info'));
+    var statutA = el('p', 'nova-avatar-message nova-avatar-album-statut');
+    statutA.setAttribute('role', 'status');
+    var panneau = el('div', 'nova-avatar-album-panneau');
+    [resumeA, grilleA, infoA, panneau, statutA].forEach(function (x) { album.appendChild(x); });
     d.appendChild(page);
+    if (avecAlbum) { d.appendChild(partage); d.appendChild(album); }
     d.appendChild(aide);
 
     var catActive = 0, enAttente = null, occupe = false, dessin = null;
@@ -430,6 +515,8 @@
       portrait.classList.toggle('nova-avatar-transparent', vu.backgroundColor === 'transparent');
       boutonEnr.disabled = !!enAttente || occupe;
       boutonEnr.title = enAttente ? t('enr-bloque') : '';
+      boutonPhoto.disabled = !!enAttente || occupe;
+      boutonPhoto.title = enAttente ? t('enr-bloque') : '';
       onglets.textContent = '';
       if (!ongletUtile(AVATAR_CATEGORIES[catActive], choix)) catActive = 0;
       AVATAR_CATEGORIES.forEach(function (k, i) {
@@ -527,7 +614,7 @@
     var envoyer = function (suite) {
       if (occupe) return Promise.reject(new Error('occupe'));
       occupe = true;
-      [boutonEnr, boutonHasard, confOui].forEach(function (b) { b.disabled = true; });
+      [boutonEnr, boutonHasard, confOui, boutonPhoto].forEach(function (b) { b.disabled = true; });
       return fetch(lienAccueil('&nova_avatar=1' + suite), { credentials: 'same-origin' }).then(function (r) { return r.text(); }).then(function (html) {
         var doc = new DOMParser().parseFromString(html, 'text/html');
         var source = doc.getElementById('nova-avatar');
@@ -536,7 +623,7 @@
         return etat.message;
       }).finally(function () {
         occupe = false;
-        [boutonEnr, boutonHasard, confOui].forEach(function (b) { b.disabled = false; });
+        [boutonEnr, boutonHasard, confOui, boutonPhoto].forEach(function (b) { b.disabled = false; });
       });
     };
     confOui.addEventListener('click', function () {
@@ -546,24 +633,159 @@
         enAttente = null;
         if (m === 'ouvert') { choix[a.k] = a.v; if (a.k === 'clothingGraphic') choix.clothing = 'graphicShirt'; dire(t('ouvert')); }
         else dire(t('refus'));
-        // Compteur de la barre à jour, sans animation (une dépense n'est pas un gain).
-        var mj = lireAvatar();
-        if (mj) { mj.jetons = mj.vu = etat.jetons.dispo; garderAvatar(mj); poserAvatarBarre(mj); }
+        majBarre();
         dessiner();
+        dessinerAlbum();
       }).catch(function () { dire(t('refus')); });
     });
     confNon.addEventListener('click', function () { enAttente = null; dessiner(); });
-    boutonEnr.addEventListener('click', function () {
+    // Compteur de la barre à jour, sans animation (une dépense n'est pas un gain).
+    var majBarre = function () {
+      var mj = lireAvatar();
+      if (mj) { mj.jetons = mj.vu = etat.jetons.dispo; garderAvatar(mj); poserAvatarBarre(mj); }
+    };
+    var enregistrer = function () {
       var c = chaine(choix);
-      envoyer('&nova_avatar_choix=' + c).then(function (m) {
-        if (m !== 'choix' && etat.enregistre !== c) { dire(t('refus')); return; }
+      return envoyer('&nova_avatar_choix=' + c).then(function (m) {
+        if (m !== 'choix' && etat.enregistre !== c) { dire(t('refus')); return false; }
         dire(t('enregistre'));
         var memo = lireAvatar() || {};
         memo.actif = 1; memo.choix = etat.enregistre; memo.titre = memo.titre || t('titre') || ''; memo.uri = rendu(choix);
         memo.jetons = memo.vu = etat.jetons.dispo;
         garderAvatar(memo);
         poserAvatarBarre(memo);
-      }).catch(function () { dire(t('refus')); });
+        return true;
+      }).catch(function () { dire(t('refus')); return false; });
+    };
+    boutonEnr.addEventListener('click', function () { enregistrer().then(function () { dessinerAlbum(); }); });
+
+    // Album : photo choisie (sel), confirmations en deux temps (supprimer, débloquer une place), renommage en place.
+    var sel = 0, confSuppr = false, confPlace = false, renomme = false;
+    var nomDe = function (p, i) { return p.nom || t('photo-n').replace('%n', i + 1); };
+    var bouton = function (classe, texte) { var b = el('button', classe, texte); b.type = 'button'; return b; };
+    var albumAction = function (suite, dit) {
+      dit = dit || function (x) { statutA.textContent = x; };
+      return envoyer(suite).then(function () {
+        var a = etat.album.message;
+        if (a === 'place') majBarre();
+        dessiner();
+        dessinerAlbum();
+        // Partage : le texte sous l'interrupteur dit déjà le nouvel état.
+        if (a !== 'partage') dit(a === 'refus' || a === '-' ? t('refus') : t('album-' + a));
+        return a;
+      }).catch(function () { dessinerAlbum(); dit(t('refus')); return 'refus'; });
+    };
+    var dessinerAlbum = function () {
+      if (!avecAlbum) return;
+      var a = etat.album, ph = etat.photos;
+      partage.hidden = !a.galerie;
+      interr.checked = a.partage;
+      interr.disabled = occupe;
+      texteP.textContent = a.partage ? t('partage-oui') : t('partage-non');
+      compteA.textContent = (ph.length === 1 ? t('photos1') : t('photos')).replace('%n', ph.length).replace('%m', a.places);
+      if (sel >= ph.length) sel = Math.max(0, ph.length - 1);
+      grilleA.textContent = '';
+      ph.forEach(function (p, i) {
+        var b = bouton('nova-avatar-album-tuile');
+        b.setAttribute('aria-pressed', i === sel ? 'true' : 'false');
+        var image = el('span', 'nova-avatar-album-image');
+        var img = el('img');
+        img.alt = '';
+        if (dessin && p.choix) img.src = dessin(p.choix);
+        image.appendChild(img);
+        if (p.choix && p.choix === etat.enregistre) image.appendChild(el('span', 'nova-avatar-album-porte', t('porte')));
+        if (p.ranges.length) {
+          var fl = el('span', 'nova-avatar-album-range');
+          fl.innerHTML = ICONE_FLOCON;
+          fl.title = p.ranges.map(function (c) { return t('range-' + c) || t('range'); }).join(' ');
+          image.appendChild(fl);
+        }
+        b.appendChild(image);
+        b.appendChild(el('span', 'nova-avatar-album-nom', nomDe(p, i)));
+        b.addEventListener('click', function () { sel = i; confSuppr = renomme = false; statutA.textContent = ''; dessinerAlbum(); });
+        grilleA.appendChild(b);
+      });
+      for (var i = ph.length; i < a.places; i++) grilleA.appendChild(el('div', 'nova-avatar-album-libre', t('libre')));
+      if (a.prix) {
+        var manque = etat.jetons.dispo < a.prix;
+        var bp = bouton('nova-avatar-album-place' + (confPlace ? ' nova-avatar-album-confirmer' : ''));
+        bp.innerHTML = ICONE_CADENAS;
+        bp.appendChild(el('span', 'nova-avatar-album-place-titre', t('place').replace('%n', a.places + 1)));
+        bp.appendChild(el('span', null, (manque ? t('place-manque') : confPlace ? t('place-conf') : t('place-prix')).replace('%n', a.prix)));
+        bp.disabled = manque || occupe;
+        bp.addEventListener('click', function () {
+          if (!confPlace) { confPlace = true; dessinerAlbum(); var x = grilleA.querySelector('.nova-avatar-album-place'); if (x) x.focus(); return; }
+          confPlace = false;
+          albumAction('&nova_avatar_album=place');
+        });
+        grilleA.appendChild(bp);
+      }
+      panneau.textContent = '';
+      var p = ph[sel];
+      if (!p) { panneau.appendChild(el('p', 'nova-avatar-petit', t('vide'))); return; }
+      panneau.appendChild(el('p', 'nova-avatar-album-choisie', t('choisie').replace('%s', nomDe(p, sel))));
+      p.ranges.forEach(function (c) { panneau.appendChild(el('p', 'nova-avatar-album-rangee', t('range-' + c) || t('range'))); });
+      if (renomme) {
+        var f = el('form', 'nova-avatar-album-renommer');
+        var champ = el('input');
+        champ.type = 'text';
+        champ.maxLength = 20;
+        champ.value = p.nom;
+        champ.placeholder = t('photo-n').replace('%n', sel + 1);
+        champ.setAttribute('aria-label', t('nom'));
+        var ok = el('button', 'wims_button', t('ok'));
+        ok.type = 'submit';
+        var non = bouton('wims_button wims_secondary_button', t('annuler'));
+        non.addEventListener('click', function () { renomme = false; dessinerAlbum(); });
+        f.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var v = champ.value.trim().slice(0, 20), enc = nomPhotoEcrit(v);
+          while (enc.length > 60) { v = v.slice(0, -1); enc = nomPhotoEcrit(v); }
+          renomme = false;
+          albumAction('&nova_avatar_album=nom&nova_avatar_n=' + (sel + 1) + '&nova_avatar_v=' + enc);
+        });
+        [champ, ok, non].forEach(function (x) { f.appendChild(x); });
+        panneau.appendChild(f);
+        setTimeout(function () { champ.focus(); champ.select(); }, 0);
+        return;
+      }
+      var deja = p.choix === etat.enregistre;
+      var porter = bouton('wims_button nova-avatar-album-porter', deja ? t('deja') : t('porter'));
+      porter.disabled = deja || !p.choix || occupe;
+      porter.addEventListener('click', function () {
+        Object.keys(choix).forEach(function (k) { delete choix[k]; });
+        p.choix.split(',').forEach(function (e) { var i = e.indexOf('.'); if (i > 0) choix[e.slice(0, i)] = e.slice(i + 1); });
+        if (!choix.clothingGraphic) choix.clothingGraphic = (etat.ordre.clothingGraphic || ['pizza'])[0];
+        enAttente = null;
+        dessiner();
+        enregistrer().then(function (ok) { statutA.textContent = ok ? t('album-porte') : t('refus'); dessinerAlbum(); });
+      });
+      var outils = el('div', 'nova-avatar-album-outils');
+      var tel = bouton('wims_button wims_secondary_button', t('telecharger'));
+      tel.disabled = !dessin || !p.choix;
+      tel.addEventListener('click', function () { if (dessin && p.choix) avatarPng(dessin(p.choix), 'avatar-' + (nomNet(nomDe(p, sel)) || 'photo')); });
+      var ren = bouton('wims_button wims_secondary_button', t('renommer'));
+      ren.addEventListener('click', function () { renomme = true; confSuppr = false; dessinerAlbum(); });
+      var sup = bouton('wims_button wims_secondary_button nova-avatar-album-supprimer' + (confSuppr ? ' nova-avatar-album-confirmer' : ''), confSuppr ? t('supprimer-conf') : t('supprimer'));
+      sup.disabled = occupe;
+      sup.addEventListener('click', function () {
+        if (!confSuppr) { confSuppr = true; dessinerAlbum(); var x = panneau.querySelector('.nova-avatar-album-supprimer'); if (x) x.focus(); return; }
+        confSuppr = false;
+        albumAction('&nova_avatar_album=suppr&nova_avatar_n=' + (sel + 1));
+      });
+      [tel, ren, sup].forEach(function (x) { outils.appendChild(x); });
+      panneau.appendChild(porter);
+      panneau.appendChild(outils);
+      panneau.appendChild(el('p', 'nova-avatar-petit', t('telecharger-aide')));
+    };
+    interr.addEventListener('change', function () {
+      albumAction('&nova_avatar_album=partage&nova_avatar_v=' + (interr.checked ? 'oui' : 'non'), function (x) { texteP.textContent = x; });
+    });
+    boutonPhoto.addEventListener('click', function () {
+      if (enAttente) return;
+      albumAction('&nova_avatar_album=photo&nova_avatar_v=' + chaine(choix), dire).then(function (m) {
+        if (m === 'photo') { sel = etat.photos.length - 1; dessinerAlbum(); }
+      });
     });
     boutonHasard.addEventListener('click', function () {
       AVATAR_CATEGORIES.forEach(function (k) {
@@ -576,8 +798,9 @@
       dessiner();
     });
     dessiner();
+    dessinerAlbum();
     if (!etat.enregistre) dire(t('premier'));
-    chargerAvatar(d.getAttribute('data-script')).then(function (f) { dessin = f; dessiner(); }).catch(function () { dire(t('erreur')); });
+    chargerAvatar(d.getAttribute('data-script')).then(function (f) { dessin = f; dessiner(); dessinerAlbum(); }).catch(function () { dire(t('erreur')); });
   }
 
   // Page « Avatars des élèves » de l'enseignant (demande de l'utilisateur, maquette A validée le 2026-11-12) : grille
@@ -716,6 +939,27 @@
       });
     });
   }
+  // Galerie « Avatars de ma classe » de l'élève (2026-12-08, utilisateur, maquette validée) : liste écrite par le serveur
+  // (_widgets/avatars-galerie.phtml, _procs/avatars-galerie.sh), portraits dessinés ici ; l'élève lui-même est encadré.
+  function avatarsGalerie() {
+    var g = document.querySelector('.nova-galerie-grille');
+    var lien = document.querySelector('.nova-galerie-changer');
+    if (lien && cleAvatar()) lien.href = lienMonAvatar();
+    if (!g) return;
+    var moi = g.getAttribute('data-moi');
+    var eleves = [].slice.call(g.querySelectorAll('.nova-galerie-eleve[data-choix]'));
+    eleves.forEach(function (f) { if (f.getAttribute('data-login') === moi) f.classList.add('nova-galerie-moi'); });
+    chargerAvatar(g.getAttribute('data-script')).then(function (dessin) {
+      eleves.forEach(function (f) {
+        var c = f.getAttribute('data-choix'), cadre = f.querySelector('.nova-galerie-portrait');
+        if (!cadre || !c) return;
+        var img = document.createElement('img');
+        img.alt = '';
+        img.src = dessin(c);
+        cadre.appendChild(img);
+      });
+    }).catch(function () {});
+  }
   function avatarsClasse() {
     var page = document.getElementById('nova-avatars');
     if (!page) return;
@@ -733,6 +977,11 @@
     var avecAvatar = page.getAttribute('data-avatar') === 'oui';
     var resume = document.getElementById('nova-avatars-resume');
     if (resume && avecAvatar && t('resume')) resume.textContent = t('resume').replace('%n', eleves.length).replace('%a', avec).replace('%s', eleves.length - avec);
+    // Galerie de la classe proposée (2026-12-08) : combien d'élèves montrent leur avatar.
+    var galerie = eleves.some(function (b) { return /^oui /.test(b.getAttribute('data-album') || ''); });
+    if (resume && avecAvatar && galerie && t('montrent')) {
+      resume.textContent += t('montrent').replace('%n', eleves.filter(function (b) { return /^oui oui/.test(b.getAttribute('data-album') || ''); }).length);
+    }
     else if (resume && t('eleves')) resume.textContent = t('eleves').replace('%n', eleves.length);
     trombinoscope(page, eleves, avecAvatar, t, el);
     var dessin = null, dessins = {};
@@ -853,14 +1102,19 @@
       }
       var grand = el('div', 'nova-avatars-grand' + (choix ? '' : ' nova-avatars-sans'));
       // Fond transparent (choisi, ou aucun fond) : damier, comme le grand aperçu de « Mon avatar ».
-      if (choix && !/(^|,)backgroundColor\.(?!transparent(,|$))/.test(choix)) grand.classList.add('nova-avatar-transparent');
+      var fond = function (c) { grand.classList.toggle('nova-avatar-transparent', !!c && !/(^|,)backgroundColor\.(?!transparent(,|$))/.test(c)); };
+      fond(choix);
       poser(grand, choix);
+      // Album et partage (2026-12-08) : « galerie partage places » et photos (avatars-classe.sh).
+      var alb = (b.getAttribute('data-album') || '').split(' ');
+      var places = +alb[2] || 3, photos = lirePhotos(b.getAttribute('data-photos'));
       var texte = el('div', 'nova-avatars-texte');
       var nomEl = b.querySelector('.nova-avatars-nom');
       var nom = el('h2', null, nomEl ? nomEl.textContent : '');
       nom.id = 'nova-avatars-detail-nom';
       texte.appendChild(nom);
       texte.appendChild(el('p', 'nova-avatars-login', b.getAttribute('data-login') || ''));
+      if (alb[0] === 'oui') texte.appendChild(el('p', 'nova-avatars-partage' + (alb[1] === 'oui' ? ' nova-avatars-partage-oui' : ''), alb[1] === 'oui' ? t('partage-oui') : t('partage-non')));
       if (!choix) {
         texte.appendChild(el('p', 'nova-avatars-vide', t('sans')));
         if (ul.firstChild) texte.appendChild(ul);
@@ -874,6 +1128,7 @@
           if (c[2]) dd.appendChild(pieceJeton());
           dd.appendChild(document.createTextNode(String(c[1] || 0)));
           d.appendChild(dd);
+          if (c[0] === 'depensees' && places > 3 && t('album-places')) d.appendChild(el('dd', 'nova-avatars-sous', t('album-places').replace('%n', piecesPlaces(places))));
           dl.appendChild(d);
         });
         texte.appendChild(dl);
@@ -889,6 +1144,41 @@
           });
           texte.appendChild(enr);
         }
+      }
+      // Album de l'élève, en lecture seule (2026-12-08, utilisateur : « fais quelque chose de pratique ») : vignettes ; un
+      // clic montre la photo en grand à la place de l'avatar porté, un second clic revient à l'avatar porté.
+      if (photos.length && t('album')) {
+        var boite = el('div', 'nova-avatars-album');
+        boite.appendChild(el('h3', null, t('album').replace('%n', photos.length).replace('%m', places)));
+        var rang = el('div', 'nova-avatars-album-rang');
+        var vu = el('p', 'nova-avatars-album-vu');
+        vu.setAttribute('aria-live', 'polite');
+        photos.forEach(function (p, i) {
+          var nomP = p.nom || t('photo-n').replace('%n', i + 1);
+          var v = el('button', 'nova-avatars-album-photo');
+          v.type = 'button';
+          v.setAttribute('aria-pressed', 'false');
+          var im = el('span', 'nova-avatars-album-image');
+          poser(im, p.choix);
+          if (p.choix && p.choix === choix) im.appendChild(el('span', 'nova-avatars-album-porte', t('porte')));
+          v.appendChild(im);
+          v.appendChild(el('span', 'nova-avatars-album-nom', nomP));
+          v.addEventListener('click', function () {
+            var on = v.getAttribute('aria-pressed') !== 'true';
+            [].forEach.call(rang.querySelectorAll('button'), function (x) { x.setAttribute('aria-pressed', 'false'); });
+            v.setAttribute('aria-pressed', on ? 'true' : 'false');
+            var c = on ? p.choix : choix;
+            grand.classList.toggle('nova-avatars-sans', !c);
+            grand.textContent = '';
+            fond(c);
+            poser(grand, c);
+            vu.textContent = on ? t('apercu-photo').replace('%s', nomP) : '';
+          });
+          rang.appendChild(v);
+        });
+        boite.appendChild(rang);
+        boite.appendChild(vu);
+        texte.appendChild(boite);
       }
       fiche.appendChild(grand);
       fiche.appendChild(texte);

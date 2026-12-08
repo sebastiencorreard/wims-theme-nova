@@ -7,10 +7,13 @@ l'enseignant ou le site ne l'active pas (page « Réglages de Nova » de la conf
 ## 1.6 — en préparation
 
 ### Enseignants
+- Avatar : nouveau réglage « Galerie Avatars de ma classe » (carte « Avatar des élèves », désactivé par défaut) ; la page « Trombinoscope » dit qui montre son avatar et montre l'album de chaque élève (clic sur une photo : en grand).
 - Avatar : l'onglet « Marques » n'est proposé aux élèves que si la classe l'active (réglage caché de la carte « Avatar des élèves », désactivé par défaut) ; un logo déjà acheté est gardé.
 - Réglages de Nova et pages Apparence (classe, site) : le bouton « Enregistrer » reste en bas de l'écran tant qu'on n'est pas arrivé en bas du formulaire, avec « Modifié : pensez à enregistrer » dès qu'un réglage a changé.
 
 ### Élèves
+- Avatar : **album** de « Mon avatar » (replié) : « Prendre une photo » range l'avatar du moment, qu'on peut porter de nouveau, renommer, supprimer ou **télécharger en image PNG** avec son fond ; 3 places offertes, les suivantes à 4, 5 puis 6 pièces. Un élément de saison d'une photo est « rangé » hors saison.
+- Avatar : si la classe le propose, chaque élève peut **montrer son avatar à sa classe** (non au départ) et voir la page « Avatars de ma classe » : l'avatar porté de ceux qui le montrent, avec leur prénom et l'initiale du nom ; rien d'autre n'est montré.
 - Examens et feuilles : quand l'enseignant a fermé les exercices pour un moment (restriction d'accès), ils sont grisés et non cliquables, avec un message qui dit jusqu'à quand ; les cartes de l'accueil portent « Fermé pour le moment ». Ouvrir un exercice d'examen à ce moment-là coûtait un essai sans pouvoir répondre.
 - Avatar : nouvel onglet **Marques** avec un premier objet, la **bulle C.P. Company**, posée à droite de la poitrine, et les logos **Carhartt, Le Coq Sportif, Puma, Adidas, Nike, On, Stüssy et Subdued**, au centre sous le col (à droite sur un tee-shirt à motif ou une veste) ; 4 pièces chacun ; logos en blanc, en noir sur un vêtement blanc ou jaune.
 - Mes notes : chaque feuille porte le titre de sa séquence au lieu de « Séq. 7 » (séquences ouvertes ; aussi dans le détail d'un élève vu par l'enseignant).

@@ -308,6 +308,16 @@
             </select></p>
           !read themes/$wims_theme/lang/reglages-textes.phtml.$lang aide_avatar_marques
         </div>
+        <!-- Galerie des avatars (2026-12-08, utilisateur) : chaque eleve choisit de montrer son avatar a sa classe. -->
+        <div class="nova-app-ligne nova-app-texte">
+          <p class="nova-app-phrase">$nova_bdg_av_galerie :
+            <select class="nova-app-choix" data-cle="avatar-galerie" aria-label="$nova_bdg_av_galerie">
+              !read themes/$wims_theme/lang/reglages-textes.phtml.$lang apparence_classe_6
+              <option value="oui">$nova_bdg_av_oui</option>
+              <option value="non">$nova_bdg_av_non</option>
+            </select></p>
+          !read themes/$wims_theme/lang/reglages-textes.phtml.$lang aide_avatar_galerie
+        </div>
         <div class="nova-app-ligne nova-app-texte">
           <details class="nova-app-detail nova-bdg-replie"><summary>$nova_bdg_reglages</summary><div class="nova-bdg-contenu">
             <p class="nova-app-phrase">$nova_bdg_av_regle1 <input type="number" class="nova-app-nombre" data-cle="avatar-seuil" min="0" max="10" step="0.5" aria-label="$nova_bdg_av_regle1"> $nova_bdg_av_regle2 <input type="number" class="nova-app-nombre" data-cle="avatar-secondes" min="0" max="600" step="1" aria-label="$nova_bdg_av_regle2"> $nova_bdg_av_regle3 <input type="number" class="nova-app-nombre" data-cle="avatar-max-jour" min="1" max="100" step="1" aria-label="$nova_bdg_av_regle3"> $nova_bdg_av_regle4</p>

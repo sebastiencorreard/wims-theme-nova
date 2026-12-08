@@ -1,6 +1,8 @@
 !! Nova : page Mon avatar de l'eleve (nova_avatar=1 ; demande de l'utilisateur, maquette validee le 2026-11-07).
 !! Eleves seulement, hors examen et hors outil. Le choix et les achats arrivent par l'adresse (nova_avatar_choix,
 !! nova_avatar_ouvrir) et sont verifies par _procs/avatar.awk, element par element (jetons, niveaux de badge).
+!! Album (2026-12-08) : nova_avatar_album, nova_avatar_n, nova_avatar_v (filtres par avatar.proc). Galerie de la classe :
+!! nova_avatar=galerie (_widgets/avatars-galerie.phtml).
 !reset nova_avatar_page
 !if $wims_user!=supervisor and $wims_user!=$empty and anonymous notin $wims_user and yes notin $user_supervisable
   !if _tool notin $wims_session and _exam notin $wims_session
@@ -11,8 +13,14 @@
     !if $nova_avatar_page=1
       !set nova_av_ouvrir=!getopt nova_avatar_ouvrir in $nova_sq
       !set nova_av_choix=!getopt nova_avatar_choix in $nova_sq
+      !set nova_av_album=!getopt nova_avatar_album in $nova_sq
+      !set nova_av_n=!getopt nova_avatar_n in $nova_sq
+      !set nova_av_v=!getopt nova_avatar_v in $nova_sq
       !read themes/$wims_theme/_widgets/avatar.phtml
     !endif
-    !reset nova_sq nova_av_ouvrir nova_av_choix
+    !if $nova_avatar_page=galerie
+      !read themes/$wims_theme/_widgets/avatars-galerie.phtml
+    !endif
+    !reset nova_sq nova_av_ouvrir nova_av_choix nova_av_album nova_av_n nova_av_v
   !endif
 !endif

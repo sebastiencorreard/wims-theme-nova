@@ -236,3 +236,89 @@
 .nova-participant-avatar:hover { background: none; box-shadow: 0 0 0 2px var(--nova-accent); }
 .nova-participant-avatar:focus-visible { outline: 3px solid var(--nova-accent); outline-offset: 2px; }
 .nova-participant-avatar .nova-avatars-portrait { width: 100%; height: 100%; max-width: none; }
+
+/* ===== Partage, album et galerie (demande de l'utilisateur, maquette validée le 2026-12-08) ===== */
+.nova-avatar-photo { display: inline-flex; align-items: center; gap: 6px; }
+.nova-avatar-photo svg { width: 18px; height: 18px; flex: none; }
+/* Cartes sous l'éditeur : « Montrer mon avatar à ma classe », puis l'album, replié par défaut. */
+.nova-avatar-partage, .nova-avatar-album { margin-top: var(--nova-e4); padding: var(--nova-e4) var(--nova-e5); background: var(--nova-surface);
+  border: 1px solid var(--nova-bord); border-radius: 14px; }
+.nova-avatar-partage[hidden] { display: none; }
+.nova-avatar-partage { display: grid; gap: var(--nova-e2); }
+.nova-avatar-partage-ligne { display: flex; align-items: center; justify-content: space-between; gap: var(--nova-e3); min-height: 44px; margin: 0; cursor: pointer; }
+.nova-avatar-partage-titre { font-size: 1.05rem; font-weight: 700; }
+.nova-avatar-partage-ligne input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--nova-accent); }
+.nova-avatar-galerie-lien { justify-self: start; padding: 8px 0; font-weight: 700; }
+.nova-avatar-album > summary { display: flex; align-items: center; justify-content: space-between; gap: var(--nova-e3); min-height: 44px;
+  cursor: pointer; list-style: none; }
+.nova-avatar-album > summary::-webkit-details-marker { display: none; }
+.nova-avatar-album > summary::after { content: ""; flex: none; width: 9px; height: 9px; margin: 0 4px 4px 0; border: solid var(--nova-texte-2);
+  border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.nova-avatar-album[open] > summary::after { transform: rotate(-135deg); margin: 4px 4px 0 0; }
+.nova-avatar-album-titre { font-size: 1.05rem; font-weight: 700; }
+.nova-avatar-album-compte { margin-left: auto; font-size: .9rem; color: var(--nova-texte-2); }
+.nova-avatar-album-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: var(--nova-e3); margin: var(--nova-e3) 0; }
+.nova-avatar-album-tuile, .nova-avatar-album-libre, .nova-avatar-album-place { box-sizing: border-box; min-height: 120px; padding: 6px;
+  border-radius: 12px; font: inherit; color: var(--nova-texte); }
+.nova-avatar-album-tuile { display: grid; gap: 6px; align-content: start; border: 2px solid var(--nova-bord); background: var(--nova-surface); cursor: pointer; }
+.nova-avatar-album-tuile[aria-pressed="true"] { border-color: var(--nova-accent); }
+.nova-avatar-album-image { position: relative; display: block; aspect-ratio: 1; border-radius: 8px; overflow: hidden; }
+.nova-avatar-album-image img { display: block; width: 100%; height: 100%; max-width: none; margin: 0; }
+.nova-avatar-album-porte { position: absolute; top: 4px; left: 4px; padding: 1px 7px; border-radius: 99px; background: var(--nova-surface);
+  color: var(--nova-texte); font-size: .72rem; font-weight: 700; box-shadow: 0 1px 2px rgba(0, 0, 0, .2); }
+.nova-avatar-album-range { position: absolute; right: 4px; bottom: 4px; display: grid; place-items: center; width: 22px; height: 22px;
+  border-radius: 50%; background: var(--nova-surface); color: var(--nova-info); }
+.nova-avatar-album-range svg { width: 14px; height: 14px; }
+.nova-avatar-album-nom { overflow: hidden; font-size: .85rem; font-weight: 600; text-align: center; white-space: nowrap; text-overflow: ellipsis; }
+.nova-avatar-album-libre { display: grid; place-items: center; border: 2px dashed var(--nova-bord); color: var(--nova-texte-2); font-size: .85rem; text-align: center; }
+.nova-avatar-album-place { display: grid; place-items: center; align-content: center; gap: 4px; border: 2px dashed var(--nova-bord-fort);
+  background: var(--nova-fond); color: var(--nova-texte-2); font-size: .82rem; text-align: center; cursor: pointer; }
+.nova-avatar-album-place svg { width: 22px; height: 22px; }
+.nova-avatar-album-place-titre { font-weight: 700; color: var(--nova-texte); }
+.nova-avatar-album-place:disabled { cursor: default; opacity: .75; }
+.nova-avatar-album-confirmer, .nova-avatar-album-place.nova-avatar-album-confirmer { border-color: var(--nova-accent); color: var(--nova-accent); }
+.nova-avatar-album-info { margin-bottom: var(--nova-e3); }
+.nova-avatar-album-panneau { display: grid; gap: var(--nova-e2); padding-top: var(--nova-e3); border-top: 1px solid var(--nova-bord); }
+.nova-avatar-album-choisie { margin: 0; }
+.nova-avatar-album-rangee { margin: 0; padding: 6px 10px; border-radius: 8px; background: var(--nova-info-fond); color: var(--nova-texte); font-size: .9rem; }
+.nova-avatar-album-panneau .wims_button { margin: 0; min-height: 44px; }
+.nova-avatar-album-outils { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--nova-e2); }
+.nova-avatar-album-outils .wims_button { padding-left: 6px; padding-right: 6px; }
+.nova-avatar-album-supprimer.nova-avatar-album-confirmer { border-color: var(--nova-erreur); color: var(--nova-erreur); }
+.nova-avatar-album-renommer { display: flex; flex-wrap: wrap; gap: var(--nova-e2); align-items: center; }
+.nova-avatar-album-renommer input { flex: 1 1 12rem; min-height: 44px; box-sizing: border-box; }
+.nova-avatar-album-statut:empty { display: none; }
+.nova-avatar-album-statut { margin-top: var(--nova-e2); }
+
+/* Galerie « Avatars de ma classe » de l'élève (nova_avatar=galerie) : avatar porté, avec son fond, et nom ; l'élève encadré. */
+.nova-galerie-etat { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--nova-e2);
+  margin: 0 0 var(--nova-e3); padding: var(--nova-e3) var(--nova-e4); background: var(--nova-surface); border: 1px solid var(--nova-bord); border-radius: 12px; }
+.nova-galerie-changer { padding: 8px 0; font-weight: 700; }
+.nova-galerie-compte { margin: 0 0 var(--nova-e3); color: var(--nova-texte-2); }
+ul.nova-galerie-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: var(--nova-e3); margin: 0; padding: 0; list-style: none; }
+ul.nova-galerie-grille > li { margin: 0; padding: 0; list-style: none; }
+ul.nova-galerie-grille > li::before { content: none; }
+.nova-galerie-eleve { margin: 0; padding: 6px; background: var(--nova-surface); border: 2px solid transparent; border-radius: 12px; box-shadow: var(--nova-ombre); }
+.nova-galerie-eleve.nova-galerie-moi { border-color: var(--nova-accent); }
+.nova-galerie-portrait { display: block; aspect-ratio: 1; border-radius: 8px; overflow: hidden; background: var(--nova-fond); }
+.nova-galerie-portrait img { display: block; width: 100%; height: 100%; max-width: none; margin: 0; }
+.nova-galerie-eleve figcaption { margin-top: 6px; font-size: .9rem; font-weight: 600; line-height: 1.2; text-align: center; overflow-wrap: anywhere; }
+
+/* Fiche de l'élève (page Avatars des élèves de l'enseignant) : partage, places d'album, album en lecture seule. */
+.nova-avatars-partage { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 var(--nova-e3); padding: 3px 12px; border-radius: 99px;
+  background: var(--nova-piste); color: var(--nova-texte-2); font-size: .85rem; font-weight: 600; }
+.nova-avatars-partage::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.nova-avatars-partage.nova-avatars-partage-oui { background: var(--nova-accent-doux); color: var(--nova-accent); }
+.nova-avatars-chiffres dd.nova-avatars-sous { font-size: .78rem; font-weight: 400; color: var(--nova-texte-2); }
+.nova-avatars-album { margin-top: var(--nova-e3); }
+.nova-avatars-album h3 { margin: 0 0 var(--nova-e2); font-size: 1rem; }
+.nova-avatars-album-rang { display: flex; flex-wrap: wrap; gap: var(--nova-e2); }
+.nova-avatars-album-photo { display: grid; gap: 4px; width: 76px; padding: 4px; border: 2px solid var(--nova-bord); border-radius: 10px;
+  background: var(--nova-surface); color: var(--nova-texte); font: inherit; cursor: pointer; }
+.nova-avatars-album-photo[aria-pressed="true"] { border-color: var(--nova-accent); }
+.nova-avatars-album-image { position: relative; display: block; aspect-ratio: 1; border-radius: 6px; overflow: hidden; background: var(--nova-piste); }
+.nova-avatars-album-image img { display: block; width: 100%; height: 100%; max-width: none; margin: 0; }
+.nova-avatars-album-porte { position: absolute; top: 2px; left: 2px; padding: 0 5px; border-radius: 99px; background: var(--nova-accent);
+  color: var(--nova-sur-accent); font-size: .65rem; font-weight: 700; }
+.nova-avatars-album-nom { overflow: hidden; font-size: .75rem; text-align: center; white-space: nowrap; text-overflow: ellipsis; }
+.nova-avatars-album-vu { min-height: 1.2em; margin: var(--nova-e2) 0 0; font-size: .85rem; color: var(--nova-texte-2); }

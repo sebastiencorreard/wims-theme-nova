@@ -4,10 +4,15 @@
 #   #fichier  log/classes/<structure ou classe>/score/<login>.nova_avatar : « choix cat.val,... » et « ouverts cat.val ... » ;
 #             puis score/<login>.nova_pieces (2026-12-07, utilisateur) : pieces offertes, lignes « bonus <n> [date] [note] »,
 #             ajoutees aux pieces gagnees (999 au plus) ; ecrit a la main, jamais par le theme.
+#   #album    score/<login>.nova_album (2026-12-08, utilisateur) : « partage oui|non », « places <n> » (places achetees en plus
+#             des 3 offertes, 0 a 3, a 4, 5 puis 6 pieces), « photo <cat.val,...> <nom|-> » (6 au plus ; nom encode par
+#             nova.js, encodeURIComponent, lettres ASCII, chiffres et % seulement).
 #   #stock    score/<eleve>.nova_badges de toutes les zones de la structure (niveaux des badges, le plus haut compte) ;
 #   #zone <n> puis score/<eleve> et noscore/<eleve> de cette zone (« E... » = examen).
 # Variables : auj (AAAAMMJJ) ; catalogue (_procs/avatar-catalogue.txt) ; ouvrir (cat.val a ouvrir avec des jetons) ;
 #   choix (cat.val,cat.val,... a enregistrer). Les deux dernieres viennent de l'adresse : verifiees ici, element par element.
+#   Album (2026-12-08) : album = photo | suppr | nom | place | partage, albumn = numero de la photo (1 a 6), albumv = valeur
+#   (photo : cat.val,... a photographier ; nom : nom encode, vide = nom par defaut ; partage : oui | non). Aussi de l'adresse.
 #
 # Un exercice REUSSI compte une fois par jour (meme feuille ou examen, meme exercice, meme zone) quand :
 #   sa note atteint --nova-avatar-seuil (sur 10, 7 par defaut) ;
@@ -29,6 +34,9 @@
 #   enfin <note de reussite> <secondes> <max par jour> (pour les regles affichees a l'eleve) ;
 #   niveaux <cle>:<niveau atteint>:<badge propose 1|0> ... (fidelite, perseverance, echauffement, top) ;
 #   avec -v niveaux=1 et l'avatar coupe : « avatar off » puis cette ligne seule (trombinoscope de l'enseignant).
+#   album <galerie oui|non> <partage oui|non> <places> <prix de la place suivante | -> <message : - photo plein place suppr nom partage refus>
+#   photos <photo> ...   (photo = <cat.val,... sans les elements hors saison | -> ~ <nom | -> ~ <categories rangees | ->)
+#   ecrire-album 0|1, puis le nouveau contenu de score/<login>.nova_album (8 lignes au plus).
 
 function jours(s,    y, m, d, era, yoe, doy, doe) {
   y = substr(s, 1, 4) + 0; m = substr(s, 5, 2) + 0; d = substr(s, 7, 2) + 0
@@ -83,6 +91,24 @@ function deSaison(liste,    n, b, i, r) {
   return r
 }
 function ouvert(e,    s) { s = etat(e); return s == "libre" || s == "achete" || s ~ /-1$/ }
+# Choix verifie : chaque categorie au plus une fois, element du catalogue, de saison et ouvert (« » si rien ne reste).
+function valide(liste,    m, b, i, e, r, vus) {
+  m = split(liste, b, ","); r = ""
+  for (i = 1; i <= m; i++) {
+    e = b[i]
+    if (!(e in prix) || horsSaison(e) || !ouvert(e) || (cat[e] in vus)) continue
+    vus[cat[e]] = 1; r = r (r == "" ? "" : ",") e
+  }
+  return r
+}
+# Categories des elements hors saison d'un choix (« Noel » range : nova.js le dit sous la photo).
+function ranges(liste,    m, b, i, r, vus) {
+  m = split(liste, b, ","); r = ""
+  for (i = 1; i <= m; i++) if ((b[i] in prix) && horsSaison(b[i]) && !(cat[b[i]] in vus)) { vus[cat[b[i]]] = 1; r = r (r == "" ? "" : ",") cat[b[i]] }
+  return r
+}
+# Album : places en plus des 3 offertes (0 a 3) ; la k-ieme coute 3 + k pieces (4, 5, 6 ; utilisateur, 2026-12-08).
+function prixPlaces(k,    i, t) { t = 0; for (i = 1; i <= k; i++) t += 3 + i; return t }
 
 BEGIN {
   while ((getline l < catalogue) > 0) {
@@ -98,6 +124,7 @@ BEGIN {
 
 /^#conf$/ { section = "conf"; next }
 /^#fichier$/ { section = "fichier"; next }
+/^#album$/ { section = "album"; next }
 /^#stock$/ { section = "stock"; next }
 /^#zone / { section = "score"; zone = $2; next }
 
@@ -115,6 +142,12 @@ section == "fichier" {
   if ($1 == "choix") ancienChoix = $2
   else if ($1 == "ouverts") { for (i = 2; i <= NF; i++) if ($i in prix) achete[$i] = 1 }
   else if ($1 == "bonus" && $2 ~ /^[0-9]+$/) bonus += $2
+  next
+}
+section == "album" {
+  if ($1 == "partage") partage = ($2 == "oui") ? "oui" : "non"
+  else if ($1 == "places" && $2 ~ /^[0-3]$/) places = $2 + 0
+  else if ($1 == "photo" && alN < 6 && NF >= 2) { alN++; alC[alN] = $2; alNom[alN] = (NF >= 3 && $3 ~ /^[A-Za-z0-9%._~-]+$/ && length($3) <= 60) ? $3 : "-" }
   next
 }
 section == "stock" {
@@ -174,6 +207,7 @@ END {
   # Ouverture demandee (ouvrir=cat.val) : element a jetons, pas encore ouvert, assez de jetons.
   message = "-"
   depenses = 0; for (e in achete) if (aPrix(prix[e])) depenses += prix[e]
+  depenses += prixPlaces(places + 0)
   if (ouvrir != "") {
     s = ((ouvrir in prix) && !horsSaison(ouvrir)) ? etat(ouvrir) : ""
     if (aPrix(s) && gagnes - depenses >= s + 0) { achete[ouvrir] = 1; depenses += s; message = "ouvert" }
@@ -199,6 +233,26 @@ END {
     else { nouveau = ancienChoix; message = "refus" }
   } else nouveau = ancienChoix
 
+  # Album (2026-12-08) : une action a la fois ; le fichier n'est reecrit que si elle a abouti.
+  if (partage == "") partage = "non"
+  places += 0; messageA = "-"; ecrireA = 0
+  if (album == "place") {
+    if (places < 3 && gagnes - depenses >= places + 4) { depenses += places + 4; places++; messageA = "place"; ecrireA = 1 }
+    else messageA = "refus"
+  } else if (album == "photo") {
+    v = valide(albumv)
+    if (v == "") messageA = "refus"
+    else if (alN >= places + 3) messageA = "plein"
+    else { alN++; alC[alN] = v; alNom[alN] = "-"; messageA = "photo"; ecrireA = 1 }
+  } else if (album == "suppr" || album == "nom") {
+    i = (albumn ~ /^[1-6]$/) ? albumn + 0 : 0
+    if (i < 1 || i > alN) messageA = "refus"
+    else if (album == "suppr") { for (; i < alN; i++) { alC[i] = alC[i + 1]; alNom[i] = alNom[i + 1] } alN--; messageA = "suppr"; ecrireA = 1 }
+    else if (albumv == "" || (albumv ~ /^[A-Za-z0-9%._~-]+$/ && length(albumv) <= 60)) { alNom[i] = (albumv == "" ? "-" : albumv); messageA = "nom"; ecrireA = 1 }
+    else messageA = "refus"
+  } else if (album == "partage") {
+    if (albumv == "oui" || albumv == "non") { partage = albumv; messageA = "partage"; ecrireA = 1 } else messageA = "refus"
+  }
   dispo = gagnes - depenses; if (dispo < 0) dispo = 0
   print "jetons " gagnes " " depenses " " dispo " " total " " ajd " " maxj " " reste " " pc
   print "message " message
@@ -214,4 +268,12 @@ END {
   print "ouverts" liste
   print seuil " " delai " " maxj
   print ligneNiveaux()
+  print "album " (conf["avatar-galerie"] == "oui" ? "oui" : "non") " " partage " " (places + 3) " " (places < 3 ? places + 4 : "-") " " messageA
+  ligne = "photos"
+  for (i = 1; i <= alN; i++) { v = deSaison(alC[i]); r = ranges(alC[i]); ligne = ligne " " (v == "" ? "-" : v) "~" alNom[i] "~" (r == "" ? "-" : r) }
+  print ligne
+  print "ecrire-album " ecrireA
+  print "partage " partage
+  print "places " places
+  for (i = 1; i <= alN; i++) print "photo " alC[i] " " alNom[i]
 }

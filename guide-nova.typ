@@ -918,7 +918,7 @@ classe et sur le détail d'un élève ; à 390 px, les tableaux défilent sans �
   [Fonction], [Fichiers],
   [Badges], [`_procs/badges.awk` (calcul sur l'accueil de l'élève, niveaux dans `score/<login>.nova_badges`), `user.phtml`, `js/src/60-eleve.js`, `img/badges/`, `composants-reglages-badges.css`],
   [Ma couleur], [`_widgets/couleur-choix.phtml`, `js/src/61-couleur.js`, `_css/couleur.css`],
-  [Avatar], [`_procs/avatar.awk`, `avatar.proc`, `avatar-catalogue.txt` (éléments et prix), `avatar-zones.sh`, `avatars-classe.sh`, `avatars-retour.sh` ; `_widgets/avatar*.phtml`, `avatars-*.phtml` ; `js/src/62-avatar.js`, `js/avatar.js` (DiceBear, voir `js/avatar.LISEZMOI.txt`, construit par `js/avatar-source.mjs`), `js/avatar-extras.js` (construit par `construire-avatar.py` depuis `_avatar/`), `_css/avatar.css`],
+  [Avatar], [`_procs/avatar.awk`, `avatar.proc`, `avatar-catalogue.txt` (éléments et prix), `avatar-zones.sh`, `avatars-classe.sh`, `avatars-galerie.sh`, `avatars-retour.sh` ; `_widgets/avatar*.phtml`, `avatars-*.phtml` ; `js/src/62-avatar.js`, `js/avatar.js` (DiceBear, voir `js/avatar.LISEZMOI.txt`, construit par `js/avatar-source.mjs`), `js/avatar-extras.js` (construit par `construire-avatar.py` depuis `_avatar/`), `_css/avatar.css`],
   [Mon activité], [`_procs/activite.awk`, `_widgets/activite.phtml`, `activite-entree.phtml`, `_css/activite.css` ; vacances : `_procs/vacances-zones.txt`, mis à jour par `maj-vacances.py`],
 )
 Un nouveau badge ou un nouvel élément d'avatar commence par une *maquette* validée (@choix). Les scripts `awk`
@@ -967,6 +967,22 @@ Prix : `libre` (ouvert d'office), un nombre de pièces de `1` à `99` (`2` = rar
   `AVATAR_EXTRAS` si elle est dessinée pour Nova, et demande son texte (`data-t-categories` de
   `lang/eleve-textes.phtml.<l>`, même position, quatre langues). Un petit objet se voit mal dans une vignette
   entière : celles des marques sont zoomées sur la poitrine (`.nova-avatar-tuile-pins`, `avatar.css`).
+
+=== Album, photos et galerie de l'avatar
+
+« Mon avatar » porte, sous l'éditeur, l'interrupteur « Montrer mon avatar à ma classe » (seulement si la classe propose
+la galerie, `--nova-avatar-galerie`) et l'album, replié. Tout passe par `avatar.awk`, sur l'accueil :
+- l'adresse porte l'action (`nova_avatar_album`, `nova_avatar_n`, `nova_avatar_v`, voir @annexe-variables) ;
+  `avatar.proc` filtre les valeurs, `avatar.awk` vérifie et répond par les lignes `album`, `photos`, `ecrire-album`
+  (ajoutées APRÈS les lignes existantes : ne jamais en changer l'ordre, les gabarits les lisent par leur numéro) ;
+- `avatar.phtml` réécrit `score/<login>.nova_album` et le recopie dans les zones (`avatar-zones.sh`) ;
+- une photo garde ses éléments de saison ; hors saison, ils ne sont dessinés nulle part (`deSaison`), et nova.js dit
+  « … est rangé » (textes `range-<catégorie>`) ;
+- les places en plus des 3 offertes coûtent `3 + k` pièces (`prixPlaces` d'`avatar.awk`, `piecesPlaces` de nova.js) :
+  changer les deux ensemble ;
+- la galerie (`nova_avatar=galerie`) : `avatars-galerie.phtml` lance `avatars-galerie.sh`, qui ne retient que les élèves
+  de la zone dont l'album dit `partage oui`, avec leur avatar porté (passé par `avatar.awk` pour les saisons) ; nova.js
+  `avatarsGalerie` dessine les portraits. Rien d'autre de l'élève n'y est montré.
 
 === Ajouter un badge
 
@@ -2284,6 +2300,7 @@ nouveau n'y figure pas (@annexe-maintenir).
   [`couleur-choix.phtml`], [« Ma couleur » de l'élève],
   [`activite.phtml`, `activite-entree.phtml`], [« Mon activité »],
   [`avatar.phtml`, `avatar-entree.phtml`, `avatar-barre.phtml`, `avatars-classe.phtml`, `avatars-entree.phtml`, `avatars-participants.phtml`], [avatar de l'élève, avatars vus par l'enseignant],
+  [`avatars-galerie.phtml`], [galerie « Avatars de ma classe » de l'élève (`nova_avatar=galerie`)],
   [`suivi.phtml`, `suivi-entree.phtml`], [suivi en direct],
 )
 
@@ -2295,6 +2312,7 @@ nouveau n'y figure pas (@annexe-maintenir).
   [`badges.awk`], [badges],
   [`activite.awk`, `vacances-zones.txt`], [« Mon activité », vacances des zones A, B, C],
   [`avatar.awk`, `avatar.proc`, `avatar-catalogue.txt`, `avatar-zones.sh`, `avatars-classe.sh`, `avatars-retour.sh`], [avatar],
+  [`avatars-galerie.sh`], [galerie de l'élève : avatars portés des élèves de la zone qui les montrent, fragment écrit dans la session (`nova-galerie.phtml`)],
   [`propager.sh`, `desactiver.sh`, `desactivables.sh`, `sequences.sh`, `examen.sh`], [actions de l'enseignant (`desactivables.sh` : lecture seule, refus de WIMS recalculés)],
   [`restauration-partage.proc`], [correctif de WIMS lu par `lang/adm_class_config_lang_names.phtml.<l>` : une restauration dans une classe qui reçoit des ressources en partage n'y touche plus (ni à ce qui en dépend) ; définit `sharelist`, attendue par `restore.proc` et `clean.proc`],
   [`eleves-liste.sh`], [participants d'une classe ou d'une zone (`.userlist`), liste des élèves des pages à « Part. suivant »],
@@ -2600,6 +2618,7 @@ listes séparées par des espaces.
     ("avatar-depart", [Pièces offertes au départ.]),
     ("avatar-paliers", [Exercices comptés qui donnent chacun une pièce, au début.]),
     ("avatar-pas", [Ensuite, une pièce tous les tant d'exercices.]),
+    ("avatar-galerie", [Galerie « Avatars de ma classe » (`non` par défaut) : chaque élève choisit dans « Mon avatar » de montrer son avatar porté à sa classe, avec son nom ; lu par `avatar.awk` (interrupteur de « Mon avatar ») et `avatars-galerie.phtml`.]),
     ("avatar-marques", [Onglet « Marques » de « Mon avatar » (`non` par défaut). Réglage CACHÉ de la carte Avatar : montré par le code Konami ou sept touches sur le titre de la carte (`marquesSecretes`, `80-reglages.js`), ou s'il vaut `oui` ; lu par `avatar.awk` (marques traitées comme hors saison) et `suivi.pl`.]),
   )),
 )
@@ -2671,6 +2690,8 @@ action, pour qu'un rechargement ne la rejoue pas.
   [`nova_avatar=1`], [ouvre « Mon avatar »], [`avatar-entree.phtml`],
   [`nova_avatar_ouvrir=<cat.val>`], [achète un élément d'avatar avec des pièces], [`avatar-entree.phtml`],
   [`nova_avatar_choix=<cat.val,…>`], [enregistre l'avatar choisi], [`avatar-entree.phtml`],
+  [`nova_avatar_album=<action>`, `nova_avatar_n`, `nova_avatar_v`], [album : `photo` (`v` = choix à photographier), `suppr`, `nom` (`n` = numéro, `v` = nom encodé), `place` (achète une place), `partage` (`v` = `oui` ou `non`)], [`avatar-entree.phtml`],
+  [`nova_avatar=galerie`], [ouvre la galerie « Avatars de ma classe »], [`avatar-entree.phtml`],
   [`nova_avatars=1`], [ouvre le trombinoscope de l'enseignant], [`avatars-entree.phtml`],
   [`nova_avatars_retour=1`], [prépare le retour à une version antérieure (@compatibilite)], [`avatars-entree.phtml`],
   [`nova_couleur=<nom>`], [enregistre la couleur personnelle (`classe` : revenir à celle de la classe)], [`couleur-choix.phtml`],
@@ -2694,6 +2715,7 @@ action, pour qu'un rechargement ne la rejoue pas.
   [`classes/<c>/score/<login>.nova_badges`], [niveaux des badges de l'élève, une ligne par badge ; dans chaque zone],
   [`classes/<c>/score/<login>.nova_avatar`], [avatar : une ligne pour le choix, une pour les éléments achetés ; à la racine de la structure, recopié dans les zones],
   [`classes/<c>/score/<login>.nova_couleur`], [nom de la couleur personnelle ; mêmes emplacements que l'avatar],
+  [`classes/<c>/score/<login>.nova_album`], [album et partage de l'avatar : `partage oui|non`, `places <0 à 3>` (places achetées), lignes `photo <cat.val,…> <nom encodé|->` (6 au plus) ; mêmes emplacements que l'avatar ; ignoré par les versions d'avant la 1.6],
   [`classes/<c>/score/<login>.nova_pieces`], [pièces offertes à un élève : lignes `bonus <n> [date] [note]`, ajoutées aux pièces gagnées (999 au plus) ; à la racine de la structure ; écrit À LA MAIN (aucune page), lu par `avatar.proc` et `avatars-classe.sh`],
   [`classes/<c>/.nova_menu_<login>`, `.nova_menu_modtool_<login>`, `.nova_menu_p_<module>_<login>`], [choix de menu de l'enseignant : accueil, modtool, une page donnée],
   [`classes/<c>/.nova_replis_<login>`], [classes repliées par l'enseignant sur l'accueil d'une structure],

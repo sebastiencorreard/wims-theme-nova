@@ -51,3 +51,13 @@
 !set nova_top_bravo=%n DM au top : tu restes au sommet, bravo !
 !set nova_av_titre=Mon avatar
 !set nova_av_credits=Avataaars by Pablo Stanley via DiceBear
+!! Galerie « Avatars de ma classe » (2026-12-08) : _widgets/avatars-galerie.phtml ; %n, %m remplacés à l'affichage.
+!set nova_gal_titre=Avatars de ma classe
+!set nova_gal_visible=Ton avatar est <strong>visible</strong> par ta classe.
+!set nova_gal_cache=Ton avatar n'est pas visible par ta classe.
+!set nova_gal_changer=Changer
+!set nova_gal_compte=%n élèves sur %m montrent leur avatar.
+!set nova_gal_compte1=1 élève sur %m montre son avatar.
+!set nova_gal_vide=Personne ne montre encore son avatar.
+!set nova_gal_inactif=La galerie des avatars n'est pas ouverte dans cette classe.
+!set nova_gal_zone=Ouvre une de tes classes pour voir les avatars de tes camarades.

@@ -6,7 +6,8 @@
 !! Variables : nova_av sortie de avatar.awk (lignes decrites en tete du script ; nova_ak, nova_cl, nova_auj : avatar.proc) ;
 !!   nova_l ligne 1, nova_on on si l'avatar est active ; nova_ae 1 = fichier de l'eleve a reecrire, nova_af son contenu ;
 !!   lignes recopiees pour nova.js (lang/eleve-textes) : nova_aj jetons, nova_am message, nova_ac choix, nova_ax elements,
-!!   nova_ar regles (enfin), nova_an niveaux des badges.
+!!   nova_ar regles (enfin), nova_an niveaux des badges ; album (2026-12-08) : nova_al ligne « album », nova_ap ligne
+!!   « photos », nova_ag 1 = score/<login>.nova_album a reecrire (lignes 14 a 21 de nova_av : nova_agf).
 !read themes/$wims_theme/lang/eleve.phtml.$lang
 !read themes/$wims_theme/_procs/avatar.proc
 !set nova_l=!line 1 of $nova_av
@@ -22,6 +23,15 @@
   !writefile wimshome/log/classes/$nova_ak/score/$wims_user.nova_avatar $nova_af
   !sh sh $wims_home/public_html/themes/$wims_theme/_procs/avatar-zones.sh $wims_home $nova_ak $wims_user
 !endif
+!set nova_ag=!line 13 of $nova_av
+!set nova_ag=!word 2 of $nova_ag
+!if $nova_ag=1
+  !set nova_agf=!line 14 to 21 of $nova_av
+  !writefile wimshome/log/classes/$nova_ak/score/$wims_user.nova_album $nova_agf
+  !sh sh $wims_home/public_html/themes/$wims_theme/_procs/avatar-zones.sh $wims_home $nova_ak $wims_user
+!endif
+!set nova_al=!line 11 of $nova_av
+!set nova_ap=!line 12 of $nova_av
 !set nova_aj=!line 2 of $nova_av
 !set nova_am=!line 3 of $nova_av
 !set nova_ac=!line 4 of $nova_av
@@ -37,4 +47,4 @@
 <p class="nova-avatar-credits">$nova_av_credits</p>
 </section>
 :nova_av_fin
-!reset nova_cl nova_ak nova_auj nova_av nova_l nova_on nova_ae nova_af nova_aj nova_am nova_ac nova_ax nova_ar nova_an
+!reset nova_cl nova_ak nova_auj nova_av nova_l nova_on nova_ae nova_af nova_aj nova_am nova_ac nova_ax nova_ar nova_an nova_al nova_ap nova_ag nova_agf

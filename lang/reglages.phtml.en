@@ -168,6 +168,8 @@
 !set nova_bdg_av_depart2=free coin(s), to customise their avatar right away.
 !! Reglage cache (2026-12-07, utilisateur) : montre par le code Konami ou 7 touches sur le titre de la carte Avatar.
 !set nova_bdg_av_marques=&quot;Brands&quot; tab of My avatar (brand logos on clothes)
+!! Galerie des avatars (2026-12-08, utilisateur).
+!set nova_bdg_av_galerie=&quot;My class's avatars&quot; gallery (each student chooses to show their avatar)
 !set nova_mois=January,February,March,April,May,June,July,August,September,October,November,December
 !set nova_version_dev=development version
 !set nova_app_desact=Deactivate despite sharing

@@ -33,7 +33,7 @@
 !! Nova : avatar et jetons de l'eleve pour la barre ; puis la page Mon avatar (nova_avatar=1).
 !read themes/$wims_theme/_widgets/avatar-barre.phtml
 !read themes/$wims_theme/_widgets/avatar-entree.phtml
-!if $nova_avatar_page=1
+!if $nova_avatar_page isitemof 1,galerie
 </div><!--wimsbody-->
 </div><!--wimspagebox-->
   !goto nova_menu

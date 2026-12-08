@@ -16,7 +16,8 @@
   data-t-sans="Todavía no hay avatar guardado." data-t-attente="Monedas disponibles: %n" data-t-precedent="Anterior" data-t-suivant="Siguiente"
   data-t-fermer="Cerrar" data-t-enregistrer="Guardar el avatar (.svg)" data-classe="$nova_avk" data-avatar="$nova_avb"
   data-t-afficher="Mostrar:" data-t-avatar="Avatar" data-t-aucun="ninguna insignia" data-t-eleves="Alumnos: %n" data-t-jeton="%n moneda" data-t-jetons="%n monedas"
-  data-t-detail="Avatar e insignias de %n" data-t-fidelite="$nova_fid_nom" data-t-perseverance="$nova_per_nom" data-t-echauffement="$nova_ech_nom" data-t-top="$nova_top_nom">
+  data-t-detail="Avatar e insignias de %n" data-t-fidelite="$nova_fid_nom" data-t-perseverance="$nova_per_nom" data-t-echauffement="$nova_ech_nom" data-t-top="$nova_top_nom"
+  data-t-partage-oui="Muestra su avatar a la clase" data-t-partage-non="No muestra su avatar a la clase" data-t-album="Álbum: %n foto(s), %m huecos" data-t-album-places="de ellas %n en huecos del álbum" data-t-photo-n="Foto %n" data-t-porte="Puesto" data-t-montrent=" · muestran su avatar a la clase: %n" data-t-apercu-photo="En grande: foto «%s» (pulse de nuevo para volver al avatar puesto).">
 !exit
 
 :capacite

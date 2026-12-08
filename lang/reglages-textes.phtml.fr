@@ -140,11 +140,15 @@
 
 :aide_avatar
 !! _widgets/apparence-classe.phtml, apparence.phtml : aide repliee du reglage (2026-11-25)
-<details class="nova-app-detail nova-app-aide-detail" data-bouton="$wims_name_help" data-fermer="Fermer"><summary>$nova_std_changements</summary><ul><li>Proposé : chaque élève compose son avatar (« Mon avatar », menu Profil) et le voit dans la barre du haut, avec ses pièces.</li><li>Il gagne des pièces en réussissant des exercices (7/10 au moins, réponse envoyée 15 s au moins après l'ouverture, une fois par jour, 10 exercices par jour au plus) et les dépense en éléments de l'avatar ; certains éléments sont des récompenses des badges.</li><li>Vu par l'élève et ses enseignants seulement : page « Trombinoscope » et liste des participants.</li><li>Non (par défaut) : ni avatar ni pièces.</li></ul></details>
+<details class="nova-app-detail nova-app-aide-detail" data-bouton="$wims_name_help" data-fermer="Fermer"><summary>$nova_std_changements</summary><ul><li>Proposé : chaque élève compose son avatar (« Mon avatar », menu Profil) et le voit dans la barre du haut, avec ses pièces.</li><li>Il gagne des pièces en réussissant des exercices (7/10 au moins, réponse envoyée 15 s au moins après l'ouverture, une fois par jour, 10 exercices par jour au plus) et les dépense en éléments de l'avatar ; certains éléments sont des récompenses des badges.</li><li>Vu par l'élève et ses enseignants (page « Trombinoscope », liste des participants), et par ses camarades s'il le montre dans la galerie de la classe (réglage suivant).</li><li>Non (par défaut) : ni avatar ni pièces.</li></ul></details>
 !exit
 :aide_avatar_marques
 !! _widgets/apparence-classe.phtml : aide repliee du reglage cache --nova-avatar-marques (2026-12-07)
 <details class="nova-app-detail nova-app-aide-detail" data-bouton="$wims_name_help" data-fermer="Fermer"><summary>$nova_std_changements</summary><ul><li>Non proposé (par défaut) : l'onglet « Marques » n'apparaît pas dans « Mon avatar » ; un logo déjà acheté ou porté n'est plus dessiné, mais il est gardé et revient si le réglage repasse à Proposé.</li><li>Proposé : les élèves peuvent acheter et porter des logos de marques sur leur vêtement (4 pièces chacun).</li><li>Réglage caché : il apparaît après le code Konami (&uarr; &uarr; &darr; &darr; &larr; &rarr; &larr; &rarr; B A) ou sept touches rapides sur le titre de cette carte ; toujours visible quand il vaut Proposé.</li></ul></details>
+!exit
+:aide_avatar_galerie
+!! _widgets/apparence-classe.phtml : aide repliee du reglage --nova-avatar-galerie (2026-12-08)
+<details class="nova-app-detail nova-app-aide-detail" data-bouton="$wims_name_help" data-fermer="Fermer"><summary>$nova_std_changements</summary><ul><li>Proposé : sous son avatar, dans « Mon avatar », chaque élève peut choisir de le montrer à sa classe (non au départ). Les élèves qui l'ont choisi voient la page « Avatars de ma classe » : l'avatar porté de chacun, avec son prénom et l'initiale de son nom. Rien d'autre n'est montré (ni pièces, ni badges, ni album).</li><li>Un élève peut revenir sur son choix à tout moment ; vous voyez qui montre son avatar sur la page « Trombinoscope ».</li><li>Non proposé (par défaut) : pas de galerie ; l'avatar reste vu par l'élève et ses enseignants seulement.</li></ul></details>
 !exit
 
 :aide_desact

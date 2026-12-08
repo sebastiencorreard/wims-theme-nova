@@ -5,7 +5,7 @@
 
 :avatar
 !! _widgets/avatar.phtml
-<div id="nova-avatar" data-jetons="$nova_aj" data-message="$nova_am" data-choix="$nova_ac" data-elements="$nova_ax" data-regles="$nova_ar" data-niveaux="$nova_an"
+<div id="nova-avatar" data-jetons="$nova_aj" data-message="$nova_am" data-choix="$nova_ac" data-elements="$nova_ax" data-regles="$nova_ar" data-niveaux="$nova_an" data-album="$nova_al" data-photos="$nova_ap"
   data-script="themes/$wims_theme/js/avatar.js" data-utilisateur="$wims_user"
   data-t-jeton="%n moneda" data-t-jetons="%n monedas" data-t-prochain="%n ejercicios superados más para tu próxima moneda." data-t-prochain1="1 ejercicio superado más para tu próxima moneda."
   data-t-jour="Hoy: %n ejercicios contados, %m como máximo." data-t-enregistrer="Guardar" data-t-hasard="Al azar" data-t-enregistre="Avatar guardado: aparece en la parte superior de tus páginas." data-t-apercu="Vista previa" data-t-enr-bloque="Desbloquea primero el elemento de la vista previa, o haz clic en Cancelar."
@@ -17,7 +17,8 @@
   data-t-regle3="Una respuesta enviada en menos de %n segundos no cuenta." data-t-regle4="Cuentan como máximo %n ejercicios al día: mejor un poco cada día." data-t-regle5="Un elemento desbloqueado sigue desbloqueado. Los elementos raros cuestan 2 monedas; los que tienen una estrella son recompensas de insignias."
   data-t-leg1="1 moneda para desbloquear" data-t-legn="%n monedas para desbloquear" data-t-leg2="raro: 2 monedas" data-t-leg3="recompensa de insignia"
   data-t-fidelite="$nova_fid_nom" data-t-perseverance="$nova_per_nom" data-t-echauffement="$nova_ech_nom" data-t-top="$nova_top_nom"
-  data-t-niveaux="$nova_fid_niveaux"></div>
+  data-t-niveaux="$nova_fid_niveaux"
+  data-t-photo="Hacer una foto" data-t-partage="Mostrar mi avatar a mi clase" data-t-partage-oui="Tus compañeros ven el avatar que llevas, con tu nombre. Tu álbum, tus monedas y tus insignias siguen siendo privados." data-t-partage-non="Nadie ve tu avatar, salvo tus profesores. Si lo muestras, tus compañeros lo verán con tu nombre." data-t-galerie="Ver los avatares de mi clase" data-t-album="Mi álbum" data-t-photos="%n fotos · %m huecos" data-t-photos1="1 foto · %m huecos" data-t-places-info="3 huecos gratis, luego 4, 5 y 6 monedas. Una foto solo guarda elementos que tienes." data-t-porte="Puesto" data-t-libre="Hueco libre" data-t-place="Hueco %n" data-t-place-prix="Desbloquear: %n monedas" data-t-place-conf="Confirmar: %n monedas" data-t-place-manque="Necesitas %n monedas" data-t-vide="Haz una foto de tu avatar: se guarda aquí. Podrás volver a ponértelo o guardarlo como imagen." data-t-choisie="Foto elegida: %s" data-t-range="Un elemento está guardado." data-t-range-noel="El gorro de Navidad está guardado." data-t-range-epingle="La marca está guardada." data-t-nom="Nombre de la foto" data-t-ok="OK" data-t-photo-n="Foto %n" data-t-porter="Llevar este avatar" data-t-deja="Ya puesto" data-t-telecharger="Descargar" data-t-renommer="Cambiar nombre" data-t-supprimer="Eliminar" data-t-supprimer-conf="Confirmar la eliminación" data-t-telecharger-aide="«Descargar» guarda una imagen PNG de este avatar, con su fondo, en tu dispositivo." data-t-album-photo="Foto guardada en tu álbum." data-t-album-plein="Tu álbum está lleno: elimina una foto o desbloquea un hueco." data-t-album-place="¡Nuevo hueco desbloqueado!" data-t-album-suppr="Foto eliminada." data-t-album-nom="Nombre guardado." data-t-album-porte="Ahora llevas este avatar."></div>
 !exit
 
 :user

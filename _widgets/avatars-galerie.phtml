@@ -1,0 +1,63 @@
+!! Nova : galerie "Avatars de ma classe" de l'eleve (nova_avatar=galerie ; demande de l'utilisateur, maquette validee le
+!! 2026-12-08). Lue par _widgets/avatar-entree.phtml (eleves seulement, hors examen et hors outil). Avatars PORTES des
+!! eleves de la zone courante qui ont choisi de le montrer (Mon avatar, score/<login>.nova_album), avec leur nom ; donnees
+!! par _procs/avatars-galerie.sh, ecrites dans la session puis lues ici ; portraits dessines par nova.js (avatarsGalerie).
+!! Seulement si l'avatar et la galerie sont proposes (--nova-avatar, --nova-avatar-galerie), dans une classe ou un cours.
+!! Variables (effacees a la fin) : nova_gb --nova-avatar ; nova_gg --nova-avatar-galerie ; nova_gt type de zone ;
+!!   nova_sid session, filtree ; nova_ak structure ou classe racine ; nova_auj date AAAAMMJJ ; nova_gn avatars montres ;
+!!   nova_gm eleves de la zone ; nova_gp 1 si l'eleve montre le sien ; nova_gx phrase du nombre.
+!read themes/$wims_theme/lang/eleve.phtml.$lang
+!set nova_gb=!sh cat $wims_home/log/nova.conf $wims_home/log/classes/$wims_superclass/css $wims_home/log/classes/$wims_class/css 2>/dev/null | tr ';{}' '\n\n\n' | grep -o -- '--nova-avatar[[:space:]]*:[[:space:]]*[a-z]*' | tail -n 1 | sed 's/.*://' | tr -cd 'a-z'
+!set nova_gg=!sh cat $wims_home/log/nova.conf $wims_home/log/classes/$wims_superclass/css $wims_home/log/classes/$wims_class/css 2>/dev/null | tr ';{}' '\n\n\n' | grep -o -- '--nova-avatar-galerie[[:space:]]*:[[:space:]]*[a-z]*' | tail -n 1 | sed 's/.*://' | tr -cd 'a-z'
+<section id="nova-galerie-page" class="nova-galerie" aria-labelledby="nova-galerie-titre">
+!if $wims_classname!=$empty
+<div class="wims_classname nova-ligne-classe">$wims_classname - $wims_institutionname</div>
+!endif
+<h1 id="nova-galerie-titre">$nova_gal_titre</h1>
+!if $nova_gb!=oui or $nova_gg!=oui
+<div class="wims_msg info">$nova_gal_inactif</div>
+  !goto nova_gal_fin
+!endif
+!set nova_gt=!defof class_typename in wimshome/log/classes/$wims_class/.def
+!default nova_gt=class
+!if $nova_gt notitemof class,course
+<div class="wims_msg info">$nova_gal_zone</div>
+  !goto nova_gal_fin
+!endif
+!set nova_sid=!text select abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_ in $wims_session
+!set nova_ak=$wims_superclass
+!default nova_ak=!word 1 of $wims_class
+!set nova_ak=!replace internal / by , in $nova_ak
+!set nova_ak=$(nova_ak[1])
+!set nova_auj=!char 1 to 8 of $wims_now
+!if $nova_sid=$wims_session
+  !sh sh $wims_home/public_html/themes/$wims_theme/_procs/avatars-galerie.sh $wims_home $wims_theme $nova_ak $wims_class $nova_auj $nova_sid
+  !set nova_gn=!sh grep -c . $wims_home/sessions/$nova_sid/nova-galerie.phtml 2>/dev/null
+!endif
+!default nova_gn=0
+!set nova_gm=!sh grep -c '^:' $wims_home/log/classes/$wims_class/.userlist 2>/dev/null
+!set nova_gp=!sh grep -c '^partage oui' $wims_home/log/classes/$nova_ak/score/$wims_user.nova_album 2>/dev/null
+!set nova_gx=$nova_gal_compte
+!if $nova_gn=1
+  !set nova_gx=$nova_gal_compte1
+!endif
+!set nova_gx=!replace internal %n by $nova_gn in $nova_gx
+!set nova_gx=!replace internal %m by $nova_gm in $nova_gx
+<p class="nova-galerie-etat"><span>
+!if $nova_gp>0
+  $nova_gal_visible
+!else
+  $nova_gal_cache
+!endif
+</span> <a class="nova-galerie-changer" href="wims.cgi?session=$wims_session&amp;module=home&amp;nova_avatar=1">$nova_gal_changer</a></p>
+!if $nova_gn>0
+<p class="nova-galerie-compte">$nova_gx</p>
+<ul class="nova-galerie-grille" data-script="themes/$wims_theme/js/avatar.js" data-moi="$wims_user">
+  !read wimshome/sessions/$nova_sid/nova-galerie.phtml
+</ul>
+!else
+<div class="wims_msg info">$nova_gal_vide</div>
+!endif
+:nova_gal_fin
+</section>
+!reset nova_gb nova_gg nova_gt nova_sid nova_ak nova_auj nova_gn nova_gm nova_gp nova_gx

@@ -168,6 +168,8 @@
 !set nova_bdg_av_depart2=pièce(s) offerte(s), pour personnaliser son avatar tout de suite.
 !! Reglage cache (2026-12-07, utilisateur) : montre par le code Konami ou 7 touches sur le titre de la carte Avatar.
 !set nova_bdg_av_marques=Onglet « Marques » de Mon avatar (logos de marques sur le vêtement)
+!! Galerie des avatars (2026-12-08, utilisateur).
+!set nova_bdg_av_galerie=Galerie « Avatars de ma classe » (chaque élève choisit de montrer son avatar)
 !set nova_mois=janvier,février,mars,avril,mai,juin,juillet,août,septembre,octobre,novembre,décembre
 !set nova_version_dev=version de développement
 !set nova_app_desact=Désactiver malgré le partage

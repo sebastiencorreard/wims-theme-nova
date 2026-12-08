@@ -123,3 +123,8 @@
 <ol><li>go back to the home page of this course;</li><li>in "Your work areas as a teacher", open the programme "$nova_rp_nom" (if you cannot, ask the portal administrator);</li><li>in the programme menu, choose "Configuration and maintenance", then "Backup and restoration";</li><li>send the archive, tick the resources to restore (sheets, exams, documents...) and confirm: all the classes of the level benefit from it.</li></ol>
 </div>
 !exit
+
+:cadeau
+!! _widgets/cadeau.phtml (adm/class/motd, nova.js cadeauPieces, 2026-12-08)
+<template id="nova-cadeau" data-resultat="$nova_cr" data-historique="$nova_ch" data-eleves="$nova_ce" data-classe="$nova_cc" data-titre="Give coins to every student" data-aide="%n students enrolled. 0: message without a gift. Students who enrol later get nothing." data-moins="One coin less" data-plus="One coin more" data-confirmer="Give %p coins to each of the %n students?" data-confirmer1="Give 1 coin to each of the %n students?" data-definitif="The message is saved at the same time. A gift cannot be taken back." data-annuler="Cancel" data-offrir="Give and save" data-fait="%p coins given to %n students" data-fait1="1 coin given to %n students" data-deja="Message saved. This gift had already been given: no more coins." data-erreur="Message saved, but the coins could not be given." data-histo-titre="Coins already given"></template>
+!exit

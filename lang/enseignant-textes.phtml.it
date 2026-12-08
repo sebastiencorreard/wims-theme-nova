@@ -123,3 +123,8 @@
 <ol><li>tornate alla pagina iniziale di questo corso;</li><li>in «Le vostre zone di lavoro come docente», aprite il programma «$nova_rp_nom» (se non vi avete accesso, chiedetelo all'amministratore del portale);</li><li>nel menu del programma, scegliete «Configurazione e manutenzione», poi «Salvataggio e ripristino»;</li><li>inviate l'archivio, spuntate le risorse da ripristinare (fogli, esami, documenti...) e confermate: tutte le classi del livello ne beneficiano.</li></ol>
 </div>
 !exit
+
+:cadeau
+!! _widgets/cadeau.phtml (adm/class/motd, nova.js cadeauPieces, 2026-12-08)
+<template id="nova-cadeau" data-resultat="$nova_cr" data-historique="$nova_ch" data-eleves="$nova_ce" data-classe="$nova_cc" data-titre="Regalare monete a ogni studente" data-aide="%n studenti iscritti. 0: messaggio senza regalo. Gli studenti iscritti più tardi non ricevono nulla." data-moins="Una moneta in meno" data-plus="Una moneta in più" data-confirmer="Regalare %p monete a ciascuno dei %n studenti?" data-confirmer1="Regalare 1 moneta a ciascuno dei %n studenti?" data-definitif="Il messaggio viene salvato nello stesso momento. Un regalo non può essere ripreso." data-annuler="Annulla" data-offrir="Regala e salva" data-fait="%p monete regalate a %n studenti" data-fait1="1 moneta regalata a %n studenti" data-deja="Messaggio salvato. Questo regalo era già stato fatto: nessuna moneta in più." data-erreur="Messaggio salvato, ma non è stato possibile regalare le monete." data-histo-titre="Monete già regalate"></template>
+!exit

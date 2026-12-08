@@ -123,3 +123,8 @@
 <ol><li>revenez à l'accueil de ce cours ;</li><li>dans « Vos zones de travail en tant qu'enseignant », ouvrez le programme « $nova_rp_nom » (si vous n'y avez pas accès, demandez-le à l'administrateur du portail) ;</li><li>dans le menu du programme, choisissez « Configuration et maintenance », puis « Sauvegarde et restauration » ;</li><li>envoyez l'archive, cochez les ressources à restaurer (feuilles, examens, documents...) et validez : toutes les classes du niveau en profitent.</li></ol>
 </div>
 !exit
+
+:cadeau
+!! _widgets/cadeau.phtml (adm/class/motd, nova.js cadeauPieces, 2026-12-08)
+<template id="nova-cadeau" data-resultat="$nova_cr" data-historique="$nova_ch" data-eleves="$nova_ce" data-classe="$nova_cc" data-titre="Offrir des pièces à chaque élève" data-aide="%n élèves inscrits. 0 : message sans cadeau. Les élèves inscrits plus tard ne reçoivent rien." data-moins="Une pièce de moins" data-plus="Une pièce de plus" data-confirmer="Offrir %p pièces à chacun des %n élèves ?" data-confirmer1="Offrir 1 pièce à chacun des %n élèves ?" data-definitif="Le message est enregistré en même temps. Un cadeau ne peut pas être repris." data-annuler="Annuler" data-offrir="Offrir et enregistrer" data-fait="%p pièces offertes à %n élèves" data-fait1="1 pièce offerte à %n élèves" data-deja="Message enregistré. Ce cadeau était déjà fait : aucune pièce de plus." data-erreur="Message enregistré, mais les pièces n'ont pas pu être offertes." data-histo-titre="Pièces déjà offertes"></template>
+!exit

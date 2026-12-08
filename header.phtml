@@ -95,6 +95,10 @@
 !! Message d'accueil : confirmation de "Effacer" (js/nova.js, confirmationsRessources ; audit C8, 2026-11-14).
 !if $module=adm/class/motd and $wims_user=supervisor
   !read themes/$wims_theme/_widgets/confirmations.phtml
+  !! Pieces offertes avec le message de la classe (2026-12-08, utilisateur ; nova.js cadeauPieces).
+  !if $wims_class!=$empty
+    !read themes/$wims_theme/_widgets/cadeau.phtml
+  !endif
 !endif
 !! Liaison tableur (export des notes) : textes de nova.js exportTableur (audit C2, 2026-11-14).
 !if $module=adm/class/userscore and $job=csv and $wims_user=supervisor

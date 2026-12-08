@@ -71,3 +71,8 @@
 !! _widgets/acces-eleve.phtml, accueil, examen et feuille de l'eleve (nova.js accesFerme, 2026-12-07)
 <template id="nova-acces-ferme" data-etat="$nova_af" data-encours="$nova_afx" data-titre-examen="Exam closed for now" data-titre-feuille="Exercises closed for now" data-texte="Your teacher has closed the exercises %1." data-moment="for now" data-jusqua="until %1" data-jusquau="until %1 at %2" data-examen="The exam has not started: no attempt is counted." data-pastille="Closed for now" data-reouverture="reopens at %1" data-reouverture-jour="reopens on %1 at %2" data-hm="%1:%2" data-lien="Closed for now"></template>
 !exit
+
+:cadeau
+!! _widgets/cadeau-recu.phtml (accueil de l'eleve, nova.js cadeauRecu, 2026-12-08)
+<template id="nova-cadeau-recu" data-n="$nova_cr" data-texte="+%n coins from your teacher" data-texte1="+1 coin from your teacher"></template>
+!exit

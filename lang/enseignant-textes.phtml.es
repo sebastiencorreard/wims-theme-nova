@@ -123,3 +123,8 @@
 <ol><li>vuelva a la página de inicio de este curso;</li><li>en «Sus zonas de trabajo como profesor», abra el programa «$nova_rp_nom» (si no tiene acceso, pídalo al administrador del portal);</li><li>en el menú del programa, elija «Configuración y mantenimiento» y luego «Copia de seguridad y restauración»;</li><li>envíe el archivo, marque los recursos que desea restaurar (hojas, exámenes, documentos...) y valide: todas las clases del nivel se benefician.</li></ol>
 </div>
 !exit
+
+:cadeau
+!! _widgets/cadeau.phtml (adm/class/motd, nova.js cadeauPieces, 2026-12-08)
+<template id="nova-cadeau" data-resultat="$nova_cr" data-historique="$nova_ch" data-eleves="$nova_ce" data-classe="$nova_cc" data-titre="Regalar monedas a cada alumno" data-aide="%n alumnos inscritos. 0: mensaje sin regalo. Los alumnos que se inscriban más tarde no reciben nada." data-moins="Una moneda menos" data-plus="Una moneda más" data-confirmer="¿Regalar %p monedas a cada uno de los %n alumnos?" data-confirmer1="¿Regalar 1 moneda a cada uno de los %n alumnos?" data-definitif="El mensaje se guarda al mismo tiempo. Un regalo no se puede retirar." data-annuler="Cancelar" data-offrir="Regalar y guardar" data-fait="%p monedas regaladas a %n alumnos" data-fait1="1 moneda regalada a %n alumnos" data-deja="Mensaje guardado. Este regalo ya se había hecho: ninguna moneda más." data-erreur="Mensaje guardado, pero no se han podido regalar las monedas." data-histo-titre="Monedas ya regaladas"></template>
+!exit

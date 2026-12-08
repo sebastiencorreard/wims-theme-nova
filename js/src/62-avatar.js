@@ -1209,3 +1209,161 @@
       if (dialogue.open) montrer(courant);
     }).catch(function () {});
   }
+
+  /* Pièces offertes avec le message de la classe (adm/class/motd ; 2026-12-08, utilisateur, maquette A,
+   * maquettes/pieces-cadeau-2026-12-08.html). Enseignant : choix du nombre de pièces (0 à 20) dans le formulaire
+   * « Modifier le message de la classe » de WIMS, confirmation (un cadeau ne se reprend pas), nombre et identifiant
+   * de l'envoi ajoutés à l'adresse du formulaire (_widgets/cadeau.phtml, _procs/cadeau.sh, une fois par identifiant) ;
+   * page principale : résultat et pièces déjà offertes. Données : #nova-cadeau. */
+  function cadeauPieces() {
+    var tx = document.getElementById('nova-cadeau');
+    if (!tx) return;
+    var t = function (k) { return tx.getAttribute('data-' + k) || ''; };
+    var el = function (tag, classe, texte) { var e = document.createElement(tag); if (classe) e.className = classe; if (texte) e.textContent = texte; return e; };
+    var eleves = parseInt(t('eleves'), 10) || 0;
+    var corpsPage = document.querySelector('.wimsbody');
+    if (!corpsPage) return;
+    function phrase(p, n) { return t(p === 1 ? 'fait1' : 'fait').replace('%p', p).replace('%n', n); }
+
+    // Résultat d'un envoi (page principale, juste après l'enregistrement).
+    var r = t('resultat');
+    if (r) {
+      var msg = null;
+      if (/^\d+$/.test(r)) {
+        var dern = (t('historique').split(';')[0] || '').split(' ');
+        msg = el('p', 'wims_msg success nova-cadeau-resultat', phrase(parseInt(dern[1], 10) || 0, parseInt(r, 10)));
+      } else if (r === 'deja' || r === 'vieux') msg = el('p', 'wims_msg info nova-cadeau-resultat', t('deja'));
+      else if (r === 'erreur') msg = el('p', 'wims_msg alert nova-cadeau-resultat', t('erreur'));
+      if (msg) {
+        msg.setAttribute('role', 'status');
+        var contenu = corpsPage.querySelector('.wims_content') || corpsPage;
+        contenu.insertBefore(msg, contenu.firstChild);
+      }
+    }
+
+    // Page principale : pièces déjà offertes, sous la carte du message de la classe.
+    var lienClasse = corpsPage.querySelector('a[href*="job=modif"][href*="user=.CLASS."]');
+    var carteClasse = lienClasse && lienClasse.closest('fieldset');
+    var histo = t('historique').split(';').filter(function (l) { return /^\d{8} \d+ \d+$/.test(l.trim()); });
+    if (carteClasse && histo.length) {
+      var f = el('fieldset', 'property_fields blockcenter nova-cadeau-histo');
+      f.appendChild(el('legend', '', t('histo-titre')));
+      var ul = el('ul', 'nova-cadeau-liste');
+      histo.forEach(function (l) {
+        var m = l.trim().split(' ');
+        var li = el('li');
+        li.appendChild(pieceJeton());
+        var d = new Date(+m[0].slice(0, 4), +m[0].slice(4, 6) - 1, +m[0].slice(6, 8));
+        li.appendChild(el('span', 'nova-cadeau-texte', phrase(+m[1], +m[2])));
+        var tm = el('time', '', d.toLocaleDateString(document.documentElement.lang || undefined, { day: 'numeric', month: 'short', year: 'numeric' }));
+        tm.setAttribute('datetime', m[0].slice(0, 4) + '-' + m[0].slice(4, 6) + '-' + m[0].slice(6, 8));
+        li.appendChild(tm);
+        ul.appendChild(li);
+      });
+      f.appendChild(ul);
+      carteClasse.insertAdjacentElement('afterend', f);
+    }
+
+    // Formulaire « Modifier le message de la classe » (job=modif sans élève choisi).
+    if (tx.getAttribute('data-classe') !== 'oui') return;
+    var zone = document.getElementById('motd');
+    var form = zone && zone.form;
+    if (!form || form.querySelector('.nova-cadeau')) return;
+    var id = String(Date.now());
+    var n = 0, confirme = false;
+    var bloc = el('div', 'nova-cadeau');
+    var ligne = el('div', 'nova-cadeau-ligne');
+    ligne.appendChild(pieceJeton());
+    var lab = el('strong', 'nova-cadeau-titre', t('titre'));
+    lab.id = 'nova-cadeau-titre';
+    ligne.appendChild(lab);
+    var pas = el('span', 'nova-cadeau-pas');
+    pas.setAttribute('role', 'group');
+    pas.setAttribute('aria-labelledby', lab.id);
+    var moins = el('button', '', '\u2212');
+    var plus = el('button', '', '+');
+    var sortie = el('output', '', '0');
+    sortie.setAttribute('aria-live', 'polite');
+    [moins, plus].forEach(function (b, i) {
+      b.type = 'button';
+      b.setAttribute('aria-label', t(i ? 'plus' : 'moins'));
+      b.addEventListener('click', function () { n = Math.max(0, Math.min(20, n + (i ? 1 : -1))); maj(); });
+    });
+    pas.appendChild(moins); pas.appendChild(sortie); pas.appendChild(plus);
+    ligne.appendChild(pas);
+    bloc.appendChild(ligne);
+    bloc.appendChild(el('p', 'nova-cadeau-aide', t('aide').replace('%n', eleves)));
+    function maj() {
+      sortie.textContent = String(n);
+      moins.disabled = n <= 0; plus.disabled = n >= 20;
+      bloc.classList.toggle('nova-cadeau-actif', n > 0);
+    }
+    maj();
+    var envoi = form.querySelector('.wimsform, input[type="submit"]');
+    var avant = envoi && (envoi.closest('.wimsform') || envoi);
+    if (avant && avant.parentNode && form.contains(avant)) avant.parentNode.insertBefore(bloc, avant);
+    else form.appendChild(bloc);
+
+    // Formulaire en GET (WIMS) : champs cachés ; en POST, seule l'adresse du formulaire arrive dans QUERY_STRING.
+    function adresse() {
+      [['nova_cadeau', n], ['nova_cadeau_id', id]].forEach(function (c) {
+        var h = form.querySelector('input[name="' + c[0] + '"]') || form.appendChild(el('input'));
+        h.type = 'hidden'; h.name = c[0]; h.value = String(c[1]);
+      });
+      if ((form.getAttribute('method') || 'get').toLowerCase() !== 'post') return;
+      var a = (form.getAttribute('action') || 'wims.cgi').replace(/[?&]nova_cadeau(_id)?=\d*/g, '');
+      form.setAttribute('action', a + (a.indexOf('?') < 0 ? '?' : '&') + 'nova_cadeau=' + n + '&nova_cadeau_id=' + id);
+    }
+    form.addEventListener('submit', function (ev) {
+      if (ev.defaultPrevented) return;
+      if (n > 0 && !confirme && typeof document.createElement('dialog').showModal === 'function') {
+        ev.preventDefault();
+        var bouton = ev.submitter || null;
+        var d = el('dialog', 'nova-dialogue nova-conf');
+        var tete = el('div', 'nova-conf-tete');
+        var rond = el('span', 'nova-conf-ico nova-cadeau-rond');
+        rond.appendChild(pieceJeton());
+        tete.appendChild(rond);
+        var h = el('h1', '', (n === 1 ? t('confirmer1') : t('confirmer')).replace('%p', n).replace('%n', eleves));
+        h.id = 'nova-cadeau-confirmer';
+        tete.appendChild(h);
+        d.appendChild(tete);
+        d.setAttribute('aria-labelledby', h.id);
+        d.appendChild(el('div', 'nova-conf-corps')).appendChild(el('p', '', t('definitif')));
+        var bs = el('div', 'nova-conf-boutons');
+        var non = el('button', 'nova-conf-b', t('annuler'));
+        var oui = el('button', 'nova-conf-b nova-conf-p', t('offrir'));
+        non.type = oui.type = 'button';
+        non.addEventListener('click', function () { d.close(); });
+        oui.addEventListener('click', function () {
+          oui.disabled = true; confirme = true; d.close();
+          adresse();
+          if (form.requestSubmit) form.requestSubmit(bouton && bouton.form === form ? bouton : undefined); else form.submit();
+        });
+        bs.appendChild(non); bs.appendChild(oui);
+        d.appendChild(bs);
+        d.addEventListener('close', function () { d.remove(); });
+        document.body.appendChild(d);
+        d.showModal();
+        non.focus();
+        return;
+      }
+      adresse();
+    });
+  }
+
+  /* Élève : « +n pièces offertes par ton professeur » sous le message de la classe auquel le cadeau est joint
+   * (_widgets/cadeau-recu.phtml ; le compteur de la barre joue déjà l'animation de gain). */
+  function cadeauRecu() {
+    var s = document.getElementById('nova-cadeau-recu');
+    var motd = document.getElementById('wims_class_motd');
+    var n = s && parseInt(s.getAttribute('data-n'), 10);
+    if (!s || !motd || !n || motd.querySelector('.nova-cadeau-recu')) return;
+    var d = document.createElement('div');
+    d.className = 'nova-cadeau-recu';
+    d.appendChild(pieceJeton());
+    var b = document.createElement('span');
+    b.textContent = (s.getAttribute(n === 1 ? 'data-texte1' : 'data-texte') || '+%n').replace('%n', n);
+    d.appendChild(b);
+    motd.appendChild(d);
+  }

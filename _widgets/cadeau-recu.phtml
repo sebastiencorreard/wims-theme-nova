@@ -1,0 +1,21 @@
+!! Nova : pieces offertes jointes au message de la classe, vues par l'eleve (2026-12-08, utilisateur, maquette A).
+!! Lu par user.phtml (accueil de l'eleve, module de confiance), apres le message de la classe (themes/_widgets/motd.phtml).
+!! _procs/cadeau.sh recu : nombre de pieces du dernier cadeau de la classe si l'eleve l'a recu et que le message n'a pas
+!! ete change depuis (nova.js cadeauRecu ajoute la mention sous le message). Seulement si l'avatar est active.
+!! Variables : nova_ca --nova-avatar ; nova_ck racine (dossier des pieces) ; nova_cr pieces recues (vide : rien).
+!if $wims_user!=supervisor and $wims_user!=$empty and anonymous notin $wims_user and yes notin $user_supervisable
+  !set nova_ca=!sh cat $wims_home/log/nova.conf $wims_home/log/classes/$wims_superclass/css $wims_home/log/classes/$wims_class/css 2>/dev/null | tr ';{}' '\n\n\n' | grep -o -- '--nova-avatar[[:space:]]*:[[:space:]]*[a-z]*' | tail -n 1 | sed 's/.*://' | tr -cd 'a-z'
+  !if $nova_ca=oui
+    !set nova_ck=$wims_superclass
+    !default nova_ck=!word 1 of $wims_class
+    !set nova_ck=!replace internal / by , in $nova_ck
+    !set nova_ck=$(nova_ck[1])
+    !set nova_ck=!text select 0123456789 in $nova_ck
+    !set nova_cr=!sh sh $wims_home/public_html/themes/$wims_theme/_procs/cadeau.sh "$wims_home" "$wims_class" "$nova_ck" recu "$wims_user"
+    !set nova_cr=!text select 0123456789 in $nova_cr
+    !if $nova_cr!=$empty
+      !read themes/$wims_theme/lang/eleve-textes.phtml.$lang cadeau
+    !endif
+  !endif
+  !reset nova_ca nova_ck nova_cr
+!endif

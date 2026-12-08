@@ -1,0 +1,48 @@
+!! Nova : pieces offertes avec le message de la classe (adm/class/motd ; 2026-12-08, utilisateur, maquette A,
+!! maquettes/pieces-cadeau-2026-12-08.html). Lu par header.phtml (enseignant, adm/class/motd), seulement si l'avatar est
+!! active (--nova-avatar: oui). nova.js cadeauPieces ajoute au formulaire "Modifier le message de la classe" le choix du
+!! nombre de pieces et met dans l'adresse du formulaire nova_cadeau=<n, 0 a 20> et nova_cadeau_id=<nombre> ; WIMS enregistre
+!! le message (modif.proc, avant ce widget), puis _procs/cadeau.sh ajoute les pieces (une seule fois par nova_cadeau_id).
+!! Valeurs de l'adresse : chiffres seulement (audit du 2026-11-12).
+!! Variables : nova_cq la requete ; nova_cn pieces recues ; nova_ci identifiant de l'envoi ; nova_ck racine (structure ou
+!! classe : dossier des pieces) ; nova_cr resultat de cadeau.sh (nombre d'eleves, deja, vieux, ok, erreur) ; nova_ch
+!! historique ("AAAAMMJJ n eleves;") ; nova_ca --nova-avatar ; nova_cj date du jour ; nova_ce eleves de la classe ;
+!! nova_cc oui sur le formulaire du message de la classe (job=modif, aucun eleve choisi).
+!set nova_ca=!sh cat $wims_home/log/nova.conf $wims_home/log/classes/$wims_superclass/css $wims_home/log/classes/$wims_class/css 2>/dev/null | tr ';{}' '\n\n\n' | grep -o -- '--nova-avatar[[:space:]]*:[[:space:]]*[a-z]*' | tail -n 1 | sed 's/.*://' | tr -cd 'a-z'
+!if $nova_ca=oui
+  !set nova_ck=$wims_superclass
+  !default nova_ck=!word 1 of $wims_class
+  !set nova_ck=!replace internal / by , in $nova_ck
+  !set nova_ck=$(nova_ck[1])
+  !set nova_ck=!text select 0123456789 in $nova_ck
+  !set nova_cj=!char 1 to 8 of $wims_now
+  !set nova_cr=
+  !set nova_cq=!sh printf '%s' "$$QUERY_STRING"
+  !if nova_cadeau_id isin $nova_cq and $job=$empty
+    !set nova_cq=!replace internal & by $ $ in $nova_cq
+    !set nova_ci=!getopt nova_cadeau_id in $nova_cq
+    !set nova_ci=!text select 0123456789 in $nova_ci
+    !set nova_ci=!char 1 to 16 of $nova_ci
+    !set nova_cn=!getopt nova_cadeau in $nova_cq
+    !set nova_cn=!text select 0123456789 in $nova_cn
+    !set nova_cn=!char 1 to 2 of $nova_cn
+    !default nova_cn=0
+    !if $nova_ci!=$empty and $nova_ck!=$empty
+      !if $nova_cn>=1 and $nova_cn<=20
+        !set nova_cr=!sh sh $wims_home/public_html/themes/$wims_theme/_procs/cadeau.sh "$wims_home" "$wims_class" "$nova_ck" offrir "$nova_cn" "$nova_ci" "$nova_cj"
+      !else
+        !set nova_cr=!sh sh $wims_home/public_html/themes/$wims_theme/_procs/cadeau.sh "$wims_home" "$wims_class" "$nova_ck" message "$nova_ci" "$nova_cj"
+      !endif
+      !set nova_cr=!text select abcdefghijklmnopqrstuvwxyz0123456789 in $nova_cr
+    !endif
+  !endif
+  !set nova_ch=!sh sh $wims_home/public_html/themes/$wims_theme/_procs/cadeau.sh "$wims_home" "$wims_class" "$nova_ck" historique | tr '\n' ';'
+  !set nova_ch=!text select 0123456789 ; in $nova_ch
+  !set nova_cc=non
+  !if $job=modif and $listuser=$empty
+    !set nova_cc=oui
+  !endif
+  !set nova_ce=!recordcnt wimshome/log/classes/$wims_class/.userlist
+  !read themes/$wims_theme/lang/enseignant-textes.phtml.$lang cadeau
+!endif
+!reset nova_ca nova_cq nova_cn nova_ci nova_ck nova_cr nova_ch nova_cj nova_ce nova_cc

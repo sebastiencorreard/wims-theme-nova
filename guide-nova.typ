@@ -985,6 +985,23 @@ la galerie, `--nova-avatar-galerie`) et l'album, replié. Tout passe par `avatar
   de la zone dont l'album dit `partage oui`, avec leur avatar porté (passé par `avatar.awk` pour les saisons) ; nova.js
   `avatarsGalerie` dessine les portraits. Rien d'autre de l'élève n'y est montré.
 
+=== Pièces offertes par l'enseignant
+
+L'enseignant offre des pièces en écrivant le message de la classe (page « Message d'accueil », `adm/class/motd`) : le
+message reste celui de WIMS, Nova n'ajoute que les pièces.
+- `_widgets/cadeau.phtml` (lu par `header.phtml` sur cette page, avatar activé) donne à nova.js (`cadeauPieces`) le
+  nombre d'élèves, l'historique et le résultat d'un envoi ; nova.js ajoute au formulaire « Modifier le message de la
+  classe » le choix du nombre (0 à 20), demande confirmation, et envoie `nova_cadeau` et `nova_cadeau_id` avec le
+  formulaire (champs cachés : il part en GET ; en POST, dans son adresse) ;
+- WIMS enregistre le message (`modif.proc`, avant `header.phtml`), puis `_procs/cadeau.sh offrir` ajoute une ligne
+  `bonus <n> <date> cadeau:<id>` à `score/<login>.nova_pieces` de la RACINE pour chaque élève de `.userlist` de la zone,
+  et note le cadeau dans `.nova_cadeaux` de la zone. Un identifiant déjà noté, ou un message de plus de 2 minutes,
+  ne donne rien (page rechargée, adresse rejouée) ;
+- côté élève, `_widgets/cadeau-recu.phtml` (lu par `user.phtml` après le message) demande à `cadeau.sh recu` si le
+  dernier cadeau de la zone lui est parvenu ; nova.js `cadeauRecu` écrit « +n pièces » sous le message. Un message
+  enregistré sans cadeau ajoute une ligne `message` à `.nova_cadeaux` : la mention disparaît.
+Un cadeau ne se reprend pas (décision de l'utilisateur) : pour corriger, retirer la ligne à la main.
+
 === Ajouter un badge
 
 C'est le changement le plus large du thème : une vingtaine de fichiers. Suivre un badge existant pas à pas :
@@ -2304,6 +2321,7 @@ nouveau n'y figure pas (@annexe-maintenir).
   [`activite.phtml`, `activite-entree.phtml`], [« Mon activité »],
   [`avatar.phtml`, `avatar-entree.phtml`, `avatar-barre.phtml`, `avatars-classe.phtml`, `avatars-entree.phtml`, `avatars-participants.phtml`], [avatar de l'élève, avatars vus par l'enseignant],
   [`avatars-galerie.phtml`], [galerie « Avatars de ma classe » de l'élève (`nova_avatar=galerie`)],
+  [`cadeau.phtml`, `cadeau-recu.phtml`], [pièces offertes avec le message de la classe : formulaire de l'enseignant (`cadeauPieces`), mention sous le message de l'élève (`cadeauRecu`)],
   [`suivi.phtml`, `suivi-entree.phtml`], [suivi en direct],
 )
 
@@ -2315,6 +2333,7 @@ nouveau n'y figure pas (@annexe-maintenir).
   [`badges.awk`], [badges],
   [`activite.awk`, `vacances-zones.txt`], [« Mon activité », vacances des zones A, B, C],
   [`avatar.awk`, `avatar.proc`, `avatar-catalogue.txt`, `avatar-zones.sh`, `avatars-classe.sh`, `avatars-retour.sh`], [avatar],
+  [`cadeau.sh`], [pièces offertes avec le message de la classe : écrit les pièces de chaque élève, historique, cadeau reçu par un élève],
   [`avatars-galerie.sh`], [galerie de l'élève : avatars portés des élèves de la zone qui les montrent, fragment écrit dans la session (`nova-galerie.phtml`)],
   [`propager.sh`, `desactiver.sh`, `desactivables.sh`, `sequences.sh`, `examen.sh`], [actions de l'enseignant (`desactivables.sh` : lecture seule, refus de WIMS recalculés)],
   [`restauration-partage.proc`], [correctif de WIMS lu par `lang/adm_class_config_lang_names.phtml.<l>` : une restauration dans une classe qui reçoit des ressources en partage n'y touche plus (ni à ce qui en dépend) ; définit `sharelist`, attendue par `restore.proc` et `clean.proc`],
@@ -2706,6 +2725,7 @@ action, pour qu'un rechargement ne la rejoue pas.
   [`nova_seq_plage`, `nova_seq_mode`, `nova_seq_debut`, `nova_seq_fin`], [plage d'affichage d'une séquence : numéro, `tous`, `cachee` ou `plage`, dates `AAAAMMJJHHMM` (chiffres)], [`sequences.phtml`],
   [`nova_ex_n`, `nova_ex_contenu`], [contenu d'un examen en préparation : numéro (chiffres), contenu entier en octets latin-1 écrits en hexadécimal (enregistrements séparés par 1e, champs par 1f ; `_procs/examen.sh ecrire`)], [`examen-contenu.phtml`],
   [`nova_seq_partage=1`], [la même plage aussi dans les classes qui partagent les séquences (adresse de la liste, ou champ du formulaire de la page Modifier)], [`sequences.phtml`],
+  [`nova_cadeau=<0 à 20>`, `nova_cadeau_id=<chiffres>`], [pièces offertes avec le message de la classe (`adm/class/motd`, formulaire « Modifier le message de la classe ») ; 0 : message sans cadeau ; un identifiant ne sert qu'une fois], [`cadeau.phtml`],
   [`nova_reglages=1` et un paramètre par réglage], [enregistre les réglages du site (formulaire de la page Apparence du gestionnaire)], [`reglages-site.phtml`],
 )
 
@@ -2719,7 +2739,8 @@ action, pour qu'un rechargement ne la rejoue pas.
   [`classes/<c>/score/<login>.nova_avatar`], [avatar : une ligne pour le choix, une pour les éléments achetés ; à la racine de la structure, recopié dans les zones],
   [`classes/<c>/score/<login>.nova_couleur`], [nom de la couleur personnelle ; mêmes emplacements que l'avatar],
   [`classes/<c>/score/<login>.nova_album`], [album et partage de l'avatar : `partage oui|non`, `places <0 à 3>` (places achetées), lignes `photo <cat.val,…> <nom encodé|->` (6 au plus) ; mêmes emplacements que l'avatar ; ignoré par les versions d'avant la 1.6],
-  [`classes/<c>/score/<login>.nova_pieces`], [pièces offertes à un élève : lignes `bonus <n> [date] [note]`, ajoutées aux pièces gagnées (999 au plus) ; à la racine de la structure ; écrit À LA MAIN (aucune page), lu par `avatar.proc` et `avatars-classe.sh`],
+  [`classes/<c>/score/<login>.nova_pieces`], [pièces offertes à un élève : lignes `bonus <n> [date] [note]`, ajoutées aux pièces gagnées (999 au plus) ; à la racine de la structure ; écrit par `cadeau.sh` (note `cadeau:<id>`, message de la classe) ou à la main, lu par `avatar.proc` et `avatars-classe.sh`],
+  [`classes/<c>/.nova_cadeaux`], [pièces offertes depuis cette classe ou zone : lignes `cadeau <id> <AAAAMMJJ> <n> <élèves>` et `message <id> <AAAAMMJJ>` (message enregistré sans cadeau) ; non sauvegardé],
   [`classes/<c>/.nova_menu_<login>`, `.nova_menu_modtool_<login>`, `.nova_menu_p_<module>_<login>`], [choix de menu de l'enseignant : accueil, modtool, une page donnée],
   [`classes/<c>/.nova_replis_<login>`], [classes repliées par l'enseignant sur l'accueil d'une structure],
   [`classes/<c>/seq/.def`], [ligne `sequence_nova_numero` ajoutée par Nova (la classe affiche le numéro seul des séquences)],

@@ -1509,6 +1509,19 @@ découlent de l'ordre dans lequel WIMS assemble une page : relire le @assemblage
 
 == Fichiers, encodages et langage de WIMS
 
+#piege[« Parenthèses mal fermées » en enregistrant un message ou un titre][
+  Page d'erreur de WIMS (« Nous avons détecté des parenthèses mal fermées dans votre requête ») après un message
+  contenant `:)`, un intervalle `[0 ; 1[` ou un titre `DM (révisions`.
+][
+  `src/wims.c` refuse toute requête dont un paramètre a des `( ) [ ] { }` non appariés ou mal imbriqués (sauf
+  `wims_deposit` et `freepar_…`), avant de lire le moindre fichier du thème : aucun gabarit n'y peut rien.
+][
+  `parenthesesFormulaires` (`20-composants.js`) : à l'envoi d'un formulaire des pages `adm/class/…` et `adm/forum/…`,
+  dans les zones de texte et les titres seulement, les caractères non appariés deviennent des entités (`&#41;`), affichées
+  à l'identique ; un champ accepté par WIMS n'est pas changé. Un nouveau champ d'expression (formule, filtre) dans ces
+  pages doit rejoindre la liste `EXCLUS`.
+]
+
 #piege[Une note d'exercice qui ne s'enregistre pas, avec Nova seulement][
   L'élève fait la série, aucune ligne n'apparaît dans `score/<login>` (même pas `new`) ; « Revenir à la liste » mène à la
   liste des feuilles.

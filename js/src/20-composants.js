@@ -725,3 +725,89 @@
     if (!page || page.classList.contains('nova-page-large')) return;
     if (page.scrollWidth > page.clientWidth + 2) page.classList.add('nova-page-large');
   }
+
+  /* Parenthèses non appariées (2026-12-08, utilisateur : « C'est Noël ! ... :) » refusé). WIMS (src/wims.c) refuse
+   * toute requête dont un paramètre a des ( ) [ ] { } non appariés ou mal imbriqués (sauf wims_deposit et freepar_...),
+   * avant tout fichier du thème : page d'erreur « parenthèses mal fermées ». Un smiley « :) », un intervalle « [0 ; 1[ »
+   * ou une parenthèse ouverte dans un titre suffisent. Nova, à l'envoi d'un formulaire des pages de classe et du forum,
+   * remplace dans les champs de TEXTE LIBRE (zones de texte, titres, sujets) les seuls caractères non appariés par leur
+   * entité HTML (&#41; ...), affichée à l'identique ; un champ accepté par WIMS n'est jamais changé. Par « formdata »
+   * (après la recopie de TinyMCE), en capture sur le document. Pas les champs d'expressions (filtres, conditions,
+   * restrictions d'accès, paramètres d'exercices) ni les autres modules (réponses d'exercices : l'erreur y est voulue). */
+  var PARENTHESES_OUVRANTES = '([{', PARENTHESES_FERMANTES = ')]}';
+  // Copie de la règle de WIMS (src/Lib/liblines.c, _check_parentheses style 1 et find_matching) : vrai si accepté.
+  function parenthesesWims(s) {
+    function correspondante(i, c) {
+      var n = { '(': 0, '[': 0, '{': 0 };
+      for (var k = i; k < s.length; k++) {
+        var x = s.charAt(k), o = PARENTHESES_FERMANTES.indexOf(x);
+        if (PARENTHESES_OUVRANTES.indexOf(x) >= 0) n[x]++;
+        else if (o >= 0) n[PARENTHESES_OUVRANTES.charAt(o)]--;
+        else continue;
+        if (n['('] < 0 || n['['] < 0 || n['{'] < 0) return (x === c && n['('] <= 0 && n['['] <= 0 && n['{'] <= 0) ? k : -1;
+      }
+      return -1;
+    }
+    function verifier(a, b) {
+      for (var i = a; i < b; i++) {
+        var x = s.charAt(i);
+        if (PARENTHESES_FERMANTES.indexOf(x) >= 0) return false;
+        var o = PARENTHESES_OUVRANTES.indexOf(x);
+        if (o < 0) continue;
+        var f = correspondante(i + 1, PARENTHESES_FERMANTES.charAt(o));
+        if (f < 0 || f >= b) return false;
+        if (!verifier(i + 1, f)) return false;
+        i = f;
+      }
+      return true;
+    }
+    return verifier(0, s.length);
+  }
+  function entiteParenthese(x) { return '&#' + x.charCodeAt(0) + ';'; }
+  // Caractères non appariés (pile) remplacés par leur entité ; sinon, si la règle de WIMS refuse encore, tous.
+  function parenthesesCorrigees(s) {
+    var pile = [], seuls = {};
+    for (var i = 0; i < s.length; i++) {
+      var x = s.charAt(i), o = PARENTHESES_OUVRANTES.indexOf(x), f = PARENTHESES_FERMANTES.indexOf(x);
+      if (o >= 0) pile.push(i);
+      else if (f >= 0) {
+        if (pile.length && s.charAt(pile[pile.length - 1]) === PARENTHESES_OUVRANTES.charAt(f)) pile.pop();
+        else seuls[i] = 1;
+      }
+    }
+    pile.forEach(function (k) { seuls[k] = 1; });
+    var r = '';
+    for (var j = 0; j < s.length; j++) r += seuls[j] ? entiteParenthese(s.charAt(j)) : s.charAt(j);
+    if (!parenthesesWims(r)) r = s.replace(/[()\[\]{}]/g, entiteParenthese);
+    return r;
+  }
+  function parenthesesFormulaires() {
+    var m = document.querySelector('meta[name="nova-module"]');
+    var module = m ? m.getAttribute('content') || '' : '';
+    if (!/^adm\/(class|forum)\//.test(module)) return;
+    var EXCLUS = /^(wims_deposit|freepar_.*|varfilter|accessdef|hidden_condition|pr_cssfile|loginlist|.*parm.*|cutt.*|tc_value|tc_name)$/;
+    var TITRES = /(^|_)(title|titre|subject)$/;
+    document.addEventListener('formdata', function (e) {
+      var form = e.target;
+      if (!form || !form.elements || !e.formData) return;
+      var noms = [];
+      e.formData.forEach(function (v, n) { if (typeof v === 'string' && noms.indexOf(n) < 0) noms.push(n); });
+      noms.forEach(function (n) {
+        if (EXCLUS.test(n)) return;
+        var champ = form.elements[n];
+        if (champ && !champ.tagName && champ.length) champ = champ[0];
+        if (!champ || !champ.tagName) return;
+        var libre = champ.tagName === 'TEXTAREA' || (champ.tagName === 'INPUT' && /^(text|search|)$/.test(champ.getAttribute('type') || '') && TITRES.test(n));
+        if (!libre) return;
+        var valeurs = e.formData.getAll(n), change = false;
+        valeurs = valeurs.map(function (v) {
+          if (typeof v !== 'string' || parenthesesWims(v)) return v;
+          change = true;
+          return parenthesesCorrigees(v);
+        });
+        if (!change) return;
+        e.formData.delete(n);
+        valeurs.forEach(function (v) { e.formData.append(n, v); });
+      });
+    }, true);
+  }

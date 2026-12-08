@@ -23,6 +23,7 @@ l'enseignant ou le site ne l'active pas (page « Réglages de Nova » de la conf
 - Mes notes : chaque feuille porte le titre de sa séquence au lieu de « Séq. 7 » (séquences ouvertes ; aussi dans le détail d'un élève vu par l'enseignant).
 
 ### Corrections
+- Message de la classe, titre ou commentaire d'un DM, message du forum… : un « :) », un intervalle « [0 ; 1[ » ou une parenthèse restée ouverte ne provoque plus la page d'erreur « parenthèses mal fermées » de WIMS ; le texte s'affiche tel qu'il a été tapé.
 - Exercices à étiquettes à déplacer : quand la page bouge après son affichage, les étiquettes se réalignent d'elles-mêmes sur les cases (avant : une étiquette déposée tombait à côté de sa case jusqu'à un zoom).
 - Page Notes : une feuille placée dans deux séquences n'apparaît plus qu'une fois dans la liste des feuilles (« 4, 8/18 : … »).
 - Mes notes (et détail d'un élève vu par l'enseignant) : une feuille placée dans deux séquences n'a plus qu'une carte (« Chapitre 4, 8 »).

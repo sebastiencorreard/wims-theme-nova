@@ -194,3 +194,77 @@ body.user_error > .wimscenter .wims_button { display: inline-flex; align-items: 
 body .wimsbody > a.wims_button.nova-zone-inscrire { display: inline-block; height: auto; min-height: 0; padding-block: .6em; line-height: 1.4; text-align: center; margin: var(--nova-e3) 0 0; }
 .wimsbody > a.nova-zone-inscrire::before { content: ""; display: inline-block; vertical-align: -.2em; margin-right: .45em; width: 1.1em; height: 1.1em; background: currentColor;
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3Cpath d='M12 5v14'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3Cpath d='M12 5v14'/%3E%3C/svg%3E") center / contain no-repeat; }
+
+/* ===== Forum façon Nova (adm/forum/mboard ; nova.js forumNova, _widgets/forum.phtml ; 2026-12-08, maquette) ===== */
+/* Masqué jusqu'au passage de nova.js (secours 3 s, script du widget) : pas de liste de WIMS qui clignote. */
+html.nova-js.nova-forum-page:not(.nova-forum-pret) .wimsbody .wims_content { visibility: hidden; }
+html.nova-forum .wims_content { max-width: 46rem; margin-inline: auto; }
+/* Barre : interrupteur Par sujet / Par date / Messages du mois, « Nouveau message » à droite. */
+html.nova-forum .nova-forum-outils { display: flex; flex-wrap: wrap; align-items: center; gap: var(--nova-e2); justify-content: flex-start; margin: var(--nova-e3) 0; }
+.nova-forum-seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--nova-bord-fort); border-radius: var(--nova-rayon); overflow: hidden; background: var(--nova-surface); }
+.nova-forum-seg > a, .nova-forum-seg > span { padding: .5em .85em; min-height: 40px; display: inline-flex; align-items: center; font-weight: 600; font-size: .95rem; color: var(--nova-texte); text-decoration: none; }
+.nova-forum-seg > * + * { border-inline-start: 1px solid var(--nova-bord); }
+.nova-forum-seg > a:hover { background: var(--nova-surface-2); }
+.nova-forum-seg > [aria-current="page"] { background: var(--nova-accent-doux); color: var(--nova-accent); }
+html.nova-forum .wimsbody a.wims_button.nova-forum-nouveau { margin-inline-start: auto; }
+/* Listes en cartes. */
+html.nova-forum ul.nova-forum-cartes { list-style: none; margin: var(--nova-e3) 0; padding: 0; border: 0; }
+html.nova-forum ul.nova-forum-cartes ul.nova-forum-cartes { margin: var(--nova-e2) 0 0 var(--nova-e5); }
+html.nova-forum li.nova-forum-li { margin: 0 0 var(--nova-e2); padding: 0; border: 0; list-style: none; }
+.nova-forum-carte { position: relative; display: flex; gap: var(--nova-e3); align-items: flex-start; padding: var(--nova-e3) var(--nova-e4); padding-inline-end: 2rem;
+  background: var(--nova-surface); border: 1px solid var(--nova-bord); border-radius: var(--nova-rayon-carte); }
+.nova-forum-carte.nova-forum-nonlu { border-inline-start: 4px solid var(--nova-accent); }
+.nova-forum-texte { min-width: 0; flex: 1 1 auto; }
+html.nova-forum a.nova-forum-sujet { display: block; font-weight: 700; line-height: 1.3; color: var(--nova-texte); text-decoration: none; overflow-wrap: anywhere; }
+html.nova-forum a.nova-forum-sujet:hover { color: var(--nova-accent); text-decoration: underline; }
+html.nova-forum a.nova-forum-sujet::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+html.nova-forum a.nova-forum-sujet:focus-visible { outline: none; }
+html.nova-forum a.nova-forum-sujet:focus-visible::after { outline: 3px solid var(--nova-accent); outline-offset: 2px; }
+.nova-forum-meta { display: block; margin-top: 2px; font-size: var(--nova-petit); color: var(--nova-texte-2); }
+html.nova-forum .nova-forum-meta a.nova-forum-reponses { position: relative; z-index: 1; color: var(--nova-lien); }
+.nova-forum-tag { display: inline-block; margin-inline-end: .4em; padding: 0 .55em; border-radius: 99px; background: var(--nova-accent-doux); color: var(--nova-accent);
+  font-size: .78rem; font-weight: 700; vertical-align: .1em; }
+.nova-forum-point { position: absolute; top: var(--nova-e3); right: var(--nova-e3); width: 10px; height: 10px; border-radius: 50%; background: var(--nova-accent); }
+/* Pastille de l'auteur : initiales (six teintes, accent pour l'enseignant), ou avatar montré à la classe. */
+.nova-forum-ini { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; overflow: hidden; color: #fff; font-weight: 700; font-size: .85rem; letter-spacing: .02em; }
+.nova-forum-ini-prof { background: var(--nova-accent); color: var(--nova-sur-accent); }
+.nova-forum-ini-0 { background: #2F7D6D; } .nova-forum-ini-1 { background: #3B5EA8; } .nova-forum-ini-2 { background: #9A4A1E; }
+.nova-forum-ini-3 { background: #6A4FA3; } .nova-forum-ini-4 { background: #1F6E8C; } .nova-forum-ini-5 { background: #8A3A55; }
+.nova-forum-ini.nova-forum-ini-avatar { background: var(--nova-surface-2); }
+.nova-forum-ini img { width: 100%; height: 100%; display: block; }
+/* Page d'un message : pastilles de navigation, conversation. */
+.nova-forum-nav { display: flex; flex-wrap: wrap; gap: var(--nova-e2); margin: var(--nova-e3) 0; }
+html.nova-forum a.nova-forum-chip { display: inline-flex; align-items: center; min-height: 36px; padding: 0 .85em; border: 1px solid var(--nova-bord); border-radius: 99px;
+  background: var(--nova-surface); color: var(--nova-accent); font-weight: 600; font-size: .9rem; text-decoration: none; }
+html.nova-forum a.nova-forum-chip:hover { border-color: var(--nova-accent); }
+.nova-forum-titre { margin: var(--nova-e4) 0 var(--nova-e3); font-size: 1.3rem; line-height: 1.25; overflow-wrap: anywhere; }
+.nova-forum-bulle { margin: 0 0 var(--nova-e3); padding: var(--nova-e3) var(--nova-e4); background: var(--nova-surface); border: 1px solid var(--nova-bord); border-radius: 14px; }
+.nova-forum-bulle.nova-forum-prof { background: var(--nova-accent-doux); border-color: color-mix(in oklab, var(--nova-accent) 45%, transparent); }
+.nova-forum-bulle.nova-forum-courant { box-shadow: 0 0 0 2px var(--nova-accent); }
+.nova-forum-bulle.nova-forum-efface { background: transparent; border-style: dashed; }
+.nova-forum-tete { display: flex; align-items: center; gap: var(--nova-e2); margin-bottom: var(--nova-e2); }
+.nova-forum-tete .nova-forum-ini { width: 30px; height: 30px; font-size: .75rem; }
+.nova-forum-tete b { font-size: .95rem; }
+.nova-forum-tete .nova-forum-date { margin-inline-start: auto; font-size: var(--nova-petit); color: var(--nova-texte-2); white-space: nowrap; }
+.nova-forum-note { margin: 0 0 var(--nova-e2); font-size: var(--nova-petit); color: var(--nova-texte-2); font-style: italic; }
+html.nova-forum .nova-forum-corps.wims_forum_msg { margin: 0; padding: 0; border: 0; background: none; overflow-wrap: anywhere; }
+.nova-forum-corps > :first-child { margin-top: 0; } .nova-forum-corps > :last-child { margin-bottom: 0; }
+.nova-forum-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--nova-e2); margin-top: var(--nova-e3); }
+html.nova-forum .wimsbody a.wims_button.nova-forum-b { min-height: 36px; height: auto; padding: .35em .9em; font-size: .9rem; margin: 0; }
+.nova-forum-menu { position: relative; }
+html.nova-forum .wimsbody .nova-forum-menu > summary { margin: 0; padding: 0; min-height: 0; box-shadow: none; }
+.nova-forum-menu > summary { list-style: none; display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--nova-bord-fort); border-radius: var(--nova-rayon);
+  background: var(--nova-surface); cursor: pointer; font-weight: 700; color: var(--nova-texte); }
+.nova-forum-menu > summary::-webkit-details-marker { display: none; }
+.nova-forum-menu > summary:focus-visible { outline: 3px solid var(--nova-accent); outline-offset: 2px; }
+.nova-forum-menu-liste { position: absolute; z-index: 5; right: 0; bottom: calc(100% + 4px); min-width: 12rem; padding: var(--nova-e1); background: var(--nova-surface);
+  border: 1px solid var(--nova-bord); border-radius: var(--nova-rayon); box-shadow: var(--nova-ombre); }
+.nova-forum-menu-liste a { display: block; padding: .55em .8em; border-radius: var(--nova-rayon-petit); color: var(--nova-texte); text-decoration: none; }
+.nova-forum-menu-liste a:hover, .nova-forum-menu-liste a:focus-visible { background: var(--nova-surface-2); }
+.nova-forum-menu-liste a.nova-forum-effacer { color: var(--nova-erreur); }
+/* « Renverser l'ordre » : bouton discret (lien de WIMS dans le texte d'introduction). */
+html.nova-forum .wims_content > a.wims_button[href*="l_order"] { min-height: 32px; height: auto; padding: .25em .75em; font-size: .85rem;
+  background: var(--nova-surface); color: var(--nova-accent); border: 1px solid var(--nova-bord-fort); box-shadow: none; }
+/* Menu « ... » : un details, que la feuille de WIMS encadre (ombre, marges) et anime (div suivant le summary). */
+html.nova-forum details.nova-forum-menu { margin: 0; padding: 0; box-shadow: none; background: none; }
+html.nova-forum details.nova-forum-menu > summary ~ div { opacity: 1; transform: none; transition: none; }

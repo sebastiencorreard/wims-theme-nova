@@ -31,6 +31,10 @@
 .nova-avatar-petit { margin: 0; width: 100%; text-align: left; font-size: .88rem; color: var(--nova-texte-2); }
 .nova-avatar-prochain { font-weight: 700; }
 .nova-avatar-actions { display: flex; flex-wrap: wrap; gap: var(--nova-e2); justify-content: center; }
+/* Trois boutons sur une ligne, téléphone et colonne étroite de l'ordinateur (2026-12-08, utilisateur, variante A). */
+.wimsbody .nova-avatar-actions { flex-wrap: nowrap; gap: 6px; }
+.wimsbody .nova-avatar-actions > .wims_button { min-width: 0; margin: 0; padding-inline: 10px; font-size: .92rem; }
+.wimsbody .nova-avatar-actions > .wims_button svg { width: 16px; height: 16px; }
 .nova-avatar-message { min-height: 1.4em; margin: 0; font-weight: 700; color: var(--nova-lien); }
 .nova-avatar-choix { min-width: 0; }
 .nova-avatar-onglets { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: thin; }
@@ -238,8 +242,8 @@
 .nova-participant-avatar .nova-avatars-portrait { width: 100%; height: 100%; max-width: none; }
 
 /* ===== Partage, album et galerie (demande de l'utilisateur, maquette validée le 2026-12-08) ===== */
-.nova-avatar-photo { display: inline-flex; align-items: center; gap: 6px; }
-.nova-avatar-photo svg { width: 18px; height: 18px; flex: none; }
+.nova-avatar-photo, .nova-avatar-hasard { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.nova-avatar-photo svg, .nova-avatar-hasard svg { width: 18px; height: 18px; flex: none; }
 /* Cartes sous l'éditeur : « Montrer mon avatar à ma classe », puis l'album, replié par défaut. */
 .nova-avatar-partage, .nova-avatar-album { margin-top: var(--nova-e4); padding: var(--nova-e4) var(--nova-e5); background: var(--nova-surface);
   border: 1px solid var(--nova-bord); border-radius: 14px; }

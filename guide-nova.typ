@@ -1107,6 +1107,21 @@ Modèles : désactiver (`desactiver.phtml`), propager (`propager.phtml`), renum�
 + Dire à l'enseignant ce qui a été fait : `actionAccueil` lance l'action en arrière-plan, `messageReporte` affiche
   son message en tête de la page de retour (`00-commun.js`).
 
+=== Forum de la classe (mise en forme)
+
+Le forum (`adm/forum/mboard`) garde ses pages et ses liens ; `js/src/79-forum.js` (`forumNova`) les remet en forme, d'après
+les données de `_widgets/forum.phtml` (lu par `header.phtml`, utilisateur connecté) :
+- listes (par date, du mois, par sujet) : chaque `li` de `ul.wims_forum_list` devient une carte (pastille de l'auteur,
+  sujet sans « Re: », auteur et date relative, non lu, réponses du fil d'après `.threads` par `_procs/forum.sh fils`) ;
+- page d'un message (sauf « Source ») et « Tout le fil » : le widget relit chaque message du fil (`!read <message> header`
+  puis `html`, comme `read.phtml`) dans `#nova-forum-fil`, et relit À LA FIN l'en-tête du message de WIMS (`$msg`) :
+  `read.phtml` s'en sert après. nova.js en fait la conversation ; « Citer », « Répondre » (`job=compose&c_prec=`),
+  « Voir la source » et « Effacer » (`job=erase&r_msg=`, enseignant, avec confirmation) visent chaque message ;
+- pastille : initiales, ou avatar de l'élève qui le montre à sa classe (même calcul que la galerie : `avatars-galerie.sh`,
+  avatar et galerie proposés) ; les listes n'ont que le nom de l'auteur, rapproché du login par `forum.sh auteurs`.
+Réglage « Listes du thème standard » : rien de tout cela. Le contenu reste caché jusqu'au passage de nova.js
+(`html.nova-forum-page`, secours 3 s).
+
 === Donner un contenu à une page vide
 
 `pagesVides` pose une carte qui dit quoi faire sur une page sans ressource. Ajouter un cas : la condition qui
@@ -2207,7 +2222,7 @@ niveau, dans l'ordre. Une fonction s'ouvre dans les sources par `grep -n "functi
 #let js-fichiers = ("00-commun.js", "10-barre-menus.js", "20-composants.js", "30-examen.js", "40-feuilles-notes.js",
   "50-exercice.js", "60-eleve.js", "61-couleur.js", "62-avatar.js", "70-enseignant.js",
   "71-sequences.js", "72-travail-individualise.js", "73-examen-contenu.js", "74-feuille-contenu.js", "75-fiche-eleve.js", "76-plan-portail.js",
-  "77-configuration.js", "78-ressources.js", "80-reglages.js", "99-demarrage.js")
+  "77-configuration.js", "78-ressources.js", "79-forum.js", "80-reglages.js", "99-demarrage.js")
 #for f in js-fichiers {
   let src = read("/js/src/" + f)
   let m = src.match(regex("/\* ===== js/src/[^ ]+ : (.+?) ===== \*/"))
@@ -2310,6 +2325,7 @@ nouveau n'y figure pas (@annexe-maintenir).
   [`propager.phtml`, `ecarts-zones.phtml`, `participants-zones.phtml`], [zones dépendantes : propagation, écarts, listes après import],
   [`desactiver.phtml`, `desactivables.phtml`, `confirmations.phtml`, `statuts-ressources.phtml`, `fiche-ressource.phtml`], [ressources (feuilles, examens) : désactivation, désactivations refusées (liens retirés), confirmations, états, fiches],
   [`acces-classe.phtml`, `capacite.phtml`, `config-globale.phtml`, `sequences.phtml`], [configuration de la classe, séquences],
+  [`forum.phtml`], [forum de la classe (`adm/forum/mboard`) : auteurs, réponses par fil, avatars montrés à la classe, messages du fil lu, pour `forumNova`],
   [`restauration-partage.phtml`], [avertissement de « Sauvegarde et restauration » d'un cours qui reçoit des ressources en partage (enjeux, restaurer dans le programme) ; placé par `restaurationPartage`],
   [`notes-detail.phtml`], [détail des notes],
   [`eleves-liste.phtml`], [liste des élèves des pages à « Part. précédent / suivant » de l'enseignant (`elevesListe`)],
@@ -2333,6 +2349,7 @@ nouveau n'y figure pas (@annexe-maintenir).
   [`badges.awk`], [badges],
   [`activite.awk`, `vacances-zones.txt`], [« Mon activité », vacances des zones A, B, C],
   [`avatar.awk`, `avatar.proc`, `avatar-catalogue.txt`, `avatar-zones.sh`, `avatars-classe.sh`, `avatars-retour.sh`], [avatar],
+  [`forum.sh`], [forum : auteurs des messages (`login|nom`), nombre de réponses de chaque fil (lecture seule)],
   [`cadeau.sh`], [pièces offertes avec le message de la classe : écrit les pièces de chaque élève, historique, cadeau reçu par un élève],
   [`avatars-galerie.sh`], [galerie de l'élève : avatars portés des élèves de la zone qui les montrent, fragment écrit dans la session (`nova-galerie.phtml`)],
   [`propager.sh`, `desactiver.sh`, `desactivables.sh`, `sequences.sh`, `examen.sh`], [actions de l'enseignant (`desactivables.sh` : lecture seule, refus de WIMS recalculés)],

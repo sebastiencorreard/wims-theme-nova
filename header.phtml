@@ -100,6 +100,10 @@
     !read themes/$wims_theme/_widgets/cadeau.phtml
   !endif
 !endif
+!! Forum facon Nova (adm/forum/mboard ; 2026-12-08, utilisateur ; nova.js forumNova).
+!if $module=adm/forum/mboard and $wims_user!=$empty
+  !read themes/$wims_theme/_widgets/forum.phtml
+!endif
 !! Liaison tableur (export des notes) : textes de nova.js exportTableur (audit C2, 2026-11-14).
 !if $module=adm/class/userscore and $job=csv and $wims_user=supervisor
   !read themes/$wims_theme/lang/enseignant-textes.phtml.$lang export

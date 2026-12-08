@@ -13,6 +13,8 @@ l'enseignant ou le site ne l'active pas (page « Réglages de Nova » de la conf
 - Réglages de Nova et pages Apparence (classe, site) : le bouton « Enregistrer » reste en bas de l'écran tant qu'on n'est pas arrivé en bas du formulaire, avec « Modifié : pensez à enregistrer » dès qu'un réglage a changé.
 
 ### Élèves
+- **Forum de la classe** remis en forme : messages en cartes (initiales de l'auteur, ou son avatar s'il le montre à sa classe ; « Réponse » au lieu de « Re: » ; date « il y a 5 minutes » ; messages non lus marqués ; nombre de réponses d'un sujet), « Par sujet / Par date / Messages du mois » en interrupteur et « Nouveau message » en bouton ; un message s'ouvre avec tout son fil en conversation, « Citer » et « Répondre » sous chaque message, ceux de l'enseignant en couleur. Enseignants : « Effacer » demande confirmation, dans le menu « ⋯ » avec « Voir la source ».
+- Mon avatar : « Enregistrer », « Hasard » et « Photo » sur une seule ligne, aussi au téléphone.
 - Avatar : des **pièces offertes par le professeur** peuvent accompagner le message de la classe : « +3 pièces offertes par ton professeur » sous le message, et le compteur de la barre s'anime.
 - Avatar : **album** de « Mon avatar » (replié) : « Prendre une photo » range l'avatar du moment, qu'on peut porter de nouveau, renommer, supprimer ou **télécharger en image PNG** avec son fond ; 3 places offertes, les suivantes à 4, 5 puis 6 pièces. Un élément de saison d'une photo est « rangé » hors saison.
 - Avatar : si la classe le propose, chaque élève peut **montrer son avatar à sa classe** (non au départ) et voir la page « Avatars de ma classe » : l'avatar porté de ceux qui le montrent, avec leur prénom et l'initiale du nom ; rien d'autre n'est montré.

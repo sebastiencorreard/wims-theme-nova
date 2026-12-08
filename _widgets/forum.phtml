@@ -1,0 +1,103 @@
+!! Nova : forum facon Nova (adm/forum/mboard ; 2026-12-08, utilisateur, maquette avatar-forum-2026-12-08 : cartes, fil en
+!! conversation, initiales ou avatar montre a la classe, dates relatives). Lu par header.phtml (utilisateur connecte). Donnees
+!! pour nova.js forumNova ; les pages restent celles de WIMS (rien n'est ecrit ici).
+!! - #nova-forum : page (job, readtype), message lu, enseignant ou non, textes (lang/name-textes, etiquette forum) ;
+!! - #nova-forum-auteurs : "login|nom" des auteurs (_procs/forum.sh auteurs) ; #nova-forum-fils : reponses par fil ;
+!! - #nova-forum-avatars : avatars portes des eleves qui les montrent (_procs/avatars-galerie.sh, si avatar et galerie
+!!   sont proposes, classe ou cours) ;
+!! - #nova-forum-fil (job=read hors source, job=thread) : tous les messages du fil, en-tete et texte (comme read.phtml).
+!! Lit les en-tetes des messages (m_from, m_date...) : celui du message lu par WIMS ($msg) est relu a la fin.
+!! Variables : nova_fd dossier du forum (chemin complet) ; nova_fo message d'origine du fil ; nova_ft fil (.threads) ;
+!!   nova_fl lignes "message parent" ; nova_fn nombre ; nova_fi indice ; nova_fx ligne ; nova_fm message ; nova_fp parent ;
+!!   nova_fq nom de l'auteur pour un attribut ; nova_fpr oui pour l'enseignant ; nova_fg avatar et galerie proposes ;
+!!   nova_fk racine ; nova_fs session filtree ; nova_fz type de zone ; nova_fj reglage galerie puis date AAAAMMJJ ;
+!!   nova_fv message a montrer (yes ; efface : enseignant seulement).
+!if $error=$empty and $cmd!=help and $forumdir!=$empty
+<script>document.documentElement.classList.add('nova-forum-page');setTimeout(function(){document.documentElement.classList.add('nova-forum-pret');},3000);</script>
+  !set nova_fd=!replace internal wimshome/ by $wims_home/ in $forumdir
+  !set nova_fd=!text select abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/_.- in $nova_fd
+  !set nova_fpr=non
+  !if $forumuser=supervisor
+    !set nova_fpr=oui
+  !endif
+  !read themes/$wims_theme/lang/name-textes.phtml.$lang forum
+<div id="nova-forum-auteurs" hidden>
+  !sh sh $wims_home/public_html/themes/$wims_theme/_procs/forum.sh auteurs "$nova_fd"
+</div>
+<div id="nova-forum-fils" hidden>
+  !sh sh $wims_home/public_html/themes/$wims_theme/_procs/forum.sh fils "$nova_fd"
+</div>
+  !! Avatars montres a la classe (meme calcul que la galerie "Avatars de ma classe").
+  !if $wims_class!=$empty
+    !set nova_fg=!sh cat $wims_home/log/nova.conf $wims_home/log/classes/$wims_superclass/css $wims_home/log/classes/$wims_class/css 2>/dev/null | tr ';{}' '\n\n\n' | grep -o -- '--nova-avatar[[:space:]]*:[[:space:]]*[a-z]*' | tail -n 1 | sed 's/.*://' | tr -cd 'a-z'
+    !set nova_fj=!sh cat $wims_home/log/nova.conf $wims_home/log/classes/$wims_superclass/css $wims_home/log/classes/$wims_class/css 2>/dev/null | tr ';{}' '\n\n\n' | grep -o -- '--nova-avatar-galerie[[:space:]]*:[[:space:]]*[a-z]*' | tail -n 1 | sed 's/.*://' | tr -cd 'a-z'
+    !set nova_fg=$nova_fg$nova_fj
+    !set nova_fj=!char 1 to 8 of $wims_now
+    !set nova_fz=!defof class_typename in wimshome/log/classes/$wims_class/.def
+    !default nova_fz=class
+    !set nova_fs=!text select abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_ in $wims_session
+    !if $nova_fg=ouioui and $nova_fz isitemof class,course and $nova_fs=$wims_session
+      !set nova_fk=$wims_superclass
+      !default nova_fk=!word 1 of $wims_class
+      !set nova_fk=!replace internal / by , in $nova_fk
+      !set nova_fk=$(nova_fk[1])
+      !sh sh $wims_home/public_html/themes/$wims_theme/_procs/avatars-galerie.sh $wims_home $wims_theme $nova_fk $wims_class $nova_fj $nova_fs
+<ul id="nova-forum-avatars" hidden data-script="themes/$wims_theme/js/avatar.js">
+      !read wimshome/sessions/$nova_fs/nova-galerie.phtml
+</ul>
+    !endif
+  !endif
+  !! Fil du message lu, ou du fil demande (Tout le fil).
+  !set nova_fo=
+  !if $job=read and $readtype!=source
+    !set nova_fo=$r_orig
+  !endif
+  !if $job=thread
+    !set nova_fo=!translate _ to / in $th_orig
+  !endif
+  !set nova_fo=!text select 0123456789/ in $nova_fo
+  !if $nova_fo!=$empty
+    !set nova_ft=!translate / to _ in $nova_fo
+    !set nova_ft=!record 0 of $forumdir/.threads/$nova_ft
+    !set nova_fl=$nova_fo -
+    !set nova_fn=!linecnt $nova_ft
+    !for nova_fi=1 to $nova_fn
+      !set nova_fx=!line $nova_fi of $nova_ft
+      !set nova_fl=!append line $nova_fx to $nova_fl
+    !next nova_fi
+    !set nova_fn=!linecnt $nova_fl
+<div id="nova-forum-fil" hidden>
+    !for nova_fi=1 to $nova_fn
+      !set nova_fx=!line $nova_fi of $nova_fl
+      !set nova_fm=!word 1 of $nova_fx
+      !set nova_fp=!word 2 of $nova_fx
+      !set nova_fm=!text select 0123456789/ in $nova_fm
+      !set nova_fp=!text select 0123456789/ in $nova_fp
+      !reset m_exists m_from m_sender_id m_date m_time m_subject
+      !if $nova_fm!=$empty
+        !read $forumdir/$nova_fm header
+      !endif
+      !set nova_fq=!replace internal " by &quot; in $m_from
+      !set nova_fq=!replace internal < by &lt; in $nova_fq
+      !set nova_fv=$m_exists
+      !if $m_exists=erased and $nova_fpr=oui
+        !set nova_fv=yes
+      !endif
+      !if $nova_fv=yes
+<article class="nova-forum-source" data-id="$nova_fm" data-parent="$nova_fp" data-de="$nova_fq" data-login="$m_sender_id" data-date="$m_date $m_time" data-etat="$m_exists">
+        !read $forumdir/$nova_fm html
+</article>
+      !else
+        !if $m_exists=erased
+<article class="nova-forum-source" data-id="$nova_fm" data-parent="$nova_fp" data-etat="erased"></article>
+        !endif
+      !endif
+    !next nova_fi
+</div>
+    !reset m_exists m_from m_sender_id m_date m_time m_subject
+    !if $msg!=$empty
+      !read $msg header
+    !endif
+  !endif
+!endif
+!reset nova_fd nova_fo nova_ft nova_fl nova_fn nova_fi nova_fx nova_fm nova_fp nova_fq nova_fpr nova_fg nova_fk nova_fs nova_fz nova_fj nova_fv

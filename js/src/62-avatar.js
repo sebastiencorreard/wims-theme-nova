@@ -165,6 +165,8 @@
     img.onerror = svg;
     img.src = uri;
   }
+  // De a cinq points (Lucide dice-5) : bouton « Hasard » de Mon avatar (2026-12-08, utilisateur, variante A).
+  var ICONE_DE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M16 8h.01"/><path d="M8 8h.01"/><path d="M8 16h.01"/><path d="M16 16h.01"/><path d="M12 12h.01"/></svg>';
   var ICONE_PHOTO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>';
   var ICONE_CADENAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
   var ICONE_FLOCON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h20M12 2v20m8-17L4 19M4 5l16 14"/></svg>';
@@ -383,8 +385,13 @@
     var actions = el('div', 'nova-avatar-actions');
     var boutonEnr = el('button', 'wims_button nova-avatar-enregistrer', t('enregistrer'));
     boutonEnr.type = 'button';
-    var boutonHasard = el('button', 'wims_button wims_secondary_button nova-avatar-hasard', t('hasard'));
+    // Libelles courts « Hasard », « Photo » avec icone, les trois boutons sur une ligne au telephone (2026-12-08,
+    // utilisateur, variante A) ; nom complet en info-bulle et pour les lecteurs d'ecran.
+    var boutonHasard = el('button', 'wims_button wims_secondary_button nova-avatar-hasard');
     boutonHasard.type = 'button';
+    boutonHasard.innerHTML = ICONE_DE;
+    boutonHasard.appendChild(document.createTextNode(t('hasard')));
+    if (t('hasard-nom')) { boutonHasard.title = t('hasard-nom'); boutonHasard.setAttribute('aria-label', t('hasard-nom')); }
     actions.appendChild(boutonEnr);
     actions.appendChild(boutonHasard);
     // « Prendre une photo » (2026-12-08) : l'aperçu courant (éléments débloqués seulement) rangé dans l'album.
@@ -392,6 +399,7 @@
     boutonPhoto.type = 'button';
     boutonPhoto.innerHTML = ICONE_PHOTO;
     boutonPhoto.appendChild(document.createTextNode(t('photo')));
+    if (t('photo-nom')) { boutonPhoto.title = t('photo-nom'); boutonPhoto.setAttribute('aria-label', t('photo-nom')); }
     if (avecAlbum) actions.appendChild(boutonPhoto);
     cote.appendChild(actions);
     var message = el('p', 'nova-avatar-message');

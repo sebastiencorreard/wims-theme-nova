@@ -49,3 +49,8 @@
 !! _widgets/session.phtml
 <span id="nova-session" hidden data-delai="$wims_idletime" data-lang="$lang" data-role="prof" data-bientot="Senza attività, verrà disconnesso tra %1." data-rester="Resti connesso" data-reste="Fatto: resta connesso." data-echec="Il server non risponde: non è stato possibile prolungare la sua sessione." data-titre="Sessione scaduta" data-expiree="Non ha fatto nulla da %1: WIMS l'ha disconnessa. Quanto salverebbe ora andrebbe perso." data-page="Resti sulla pagina" data-reconnecter="Si riconnetta"></span>
 !exit
+
+:forum
+!! _widgets/forum.phtml (adm/forum/mboard, nova.js forumNova, 2026-12-08)
+<template id="nova-forum" data-job="$job" data-readtype="$readtype" data-courant="$r_msg" data-prof="$nova_fpr" data-t-nouveau="Nuovo messaggio" data-t-reponse="Risposta" data-t-repondre="Rispondi" data-t-citer="Cita" data-t-plus="Altre azioni" data-t-source="Vedi il sorgente" data-t-effacer="Cancella" data-t-effacer-q="Cancellare questo messaggio?" data-t-effacer-aide="I partecipanti non lo vedranno più." data-t-annuler="Annulla" data-t-efface="Messaggio cancellato." data-t-efface-prof="Cancellato: lo vede solo lei." data-t-repond-a="In risposta a %n" data-t-non-lu="Non letto" data-t-reponses="%n risposte" data-t-reponses1="1 risposta" data-t-fil="Conversazione" data-t-precedent="Messaggio precedente" data-t-suivant="Messaggio successivo"></template>
+!exit

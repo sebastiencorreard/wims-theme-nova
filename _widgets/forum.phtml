@@ -11,11 +11,15 @@
 !!   nova_fl lignes "message parent" ; nova_fn nombre ; nova_fi indice ; nova_fx ligne ; nova_fm message ; nova_fp parent ;
 !!   nova_fq nom de l'auteur pour un attribut ; nova_fpr oui pour l'enseignant ; nova_fg avatar et galerie proposes ;
 !!   nova_fk racine ; nova_fs session filtree ; nova_fz type de zone ; nova_fj reglage galerie puis date AAAAMMJJ ;
-!!   nova_fv message a montrer (yes ; efface : enseignant seulement).
+!!   nova_fv message a montrer (yes ; efface : enseignant seulement) ; nova_fu login du lecteur (forumrealuser, filtre) ;
+!!   nova_fw messages deja lus (.users/<login>).
+!! Ouvrir un message ou Tout le fil marque comme lus tous les messages du fil montres (2026-12-08, utilisateur) : lignes
+!! ajoutees a .users/<login>, comme le fait WIMS pour le message ouvert (var.proc.read).
 !if $error=$empty and $cmd!=help and $forumdir!=$empty
 <script>document.documentElement.classList.add('nova-forum-page');setTimeout(function(){document.documentElement.classList.add('nova-forum-pret');},3000);</script>
   !set nova_fd=!replace internal wimshome/ by $wims_home/ in $forumdir
   !set nova_fd=!text select abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/_.- in $nova_fd
+  !set nova_fu=!text select abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_.@- in $forumrealuser
   !set nova_fpr=non
   !if $forumuser=supervisor
     !set nova_fpr=oui
@@ -25,7 +29,7 @@
   !sh sh $wims_home/public_html/themes/$wims_theme/_procs/forum.sh auteurs "$nova_fd"
 </div>
 <div id="nova-forum-fils" hidden>
-  !sh sh $wims_home/public_html/themes/$wims_theme/_procs/forum.sh fils "$nova_fd"
+  !sh sh $wims_home/public_html/themes/$wims_theme/_procs/forum.sh fils "$nova_fd" "$nova_fu"
 </div>
   !! Avatars montres a la classe (meme calcul que la galerie "Avatars de ma classe").
   !if $wims_class!=$empty
@@ -66,6 +70,10 @@
       !set nova_fl=!append line $nova_fx to $nova_fl
     !next nova_fi
     !set nova_fn=!linecnt $nova_fl
+    !set nova_fw=
+    !if $nova_fu!=$empty and $nova_fu=$forumrealuser
+      !set nova_fw=!record 0 of $forumdir/.users/$nova_fu
+    !endif
 <div id="nova-forum-fil" hidden>
     !for nova_fi=1 to $nova_fn
       !set nova_fx=!line $nova_fi of $nova_fl
@@ -84,6 +92,9 @@
         !set nova_fv=yes
       !endif
       !if $nova_fv=yes
+        !if $m_exists=yes and $nova_fu!=$empty and $nova_fu=$forumrealuser and $nova_fm notlineof $nova_fw
+          !appendfile $forumdir/.users/$nova_fu $nova_fm
+        !endif
 <article class="nova-forum-source" data-id="$nova_fm" data-parent="$nova_fp" data-de="$nova_fq" data-login="$m_sender_id" data-date="$m_date $m_time" data-etat="$m_exists">
         !read $forumdir/$nova_fm html
 </article>
@@ -100,4 +111,4 @@
     !endif
   !endif
 !endif
-!reset nova_fd nova_fo nova_ft nova_fl nova_fn nova_fi nova_fx nova_fm nova_fp nova_fq nova_fpr nova_fg nova_fk nova_fs nova_fz nova_fj nova_fv
+!reset nova_fd nova_fo nova_ft nova_fl nova_fn nova_fi nova_fx nova_fm nova_fp nova_fq nova_fpr nova_fg nova_fk nova_fs nova_fz nova_fj nova_fv nova_fu nova_fw

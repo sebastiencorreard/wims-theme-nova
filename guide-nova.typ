@@ -1113,9 +1113,13 @@ Le forum (`adm/forum/mboard`) garde ses pages et ses liens ; `js/src/79-forum.js
 les données de `_widgets/forum.phtml` (lu par `header.phtml`, utilisateur connecté) :
 - listes (par date, du mois, par sujet) : chaque `li` de `ul.wims_forum_list` devient une carte (pastille de l'auteur,
   sujet sans « Re: », auteur et date relative, non lu, réponses du fil d'après `.threads` par `_procs/forum.sh fils`) ;
+  liste par sujet : sujets rangés par date du dernier message, « N nouveaux » = messages du fil absents de
+  `.users/<login>` du forum (liste des messages lus de WIMS) et écrits par un autre ; WIMS, lui, ne regarde que le premier
+  message et range les sujets par date de création ;
 - page d'un message (sauf « Source ») et « Tout le fil » : le widget relit chaque message du fil (`!read <message> header`
   puis `html`, comme `read.phtml`) dans `#nova-forum-fil`, et relit À LA FIN l'en-tête du message de WIMS (`$msg`) :
-  `read.phtml` s'en sert après. nova.js en fait la conversation ; « Citer », « Répondre » (`job=compose&c_prec=`),
+  `read.phtml` s'en sert après. Les messages montrés sont ajoutés à `.users/<login>` (lus), comme WIMS le fait pour le
+  seul message ouvert. nova.js en fait la conversation ; « Citer », « Répondre » (`job=compose&c_prec=`),
   « Voir la source » et « Effacer » (`job=erase&r_msg=`, enseignant, avec confirmation) visent chaque message ;
 - pastille : initiales, ou avatar de l'élève qui le montre à sa classe (même calcul que la galerie : `avatars-galerie.sh`,
   avatar et galerie proposés) ; les listes n'ont que le nom de l'auteur, rapproché du login par `forum.sh auteurs`.
@@ -2362,7 +2366,7 @@ nouveau n'y figure pas (@annexe-maintenir).
   [`badges.awk`], [badges],
   [`activite.awk`, `vacances-zones.txt`], [« Mon activité », vacances des zones A, B, C],
   [`avatar.awk`, `avatar.proc`, `avatar-catalogue.txt`, `avatar-zones.sh`, `avatars-classe.sh`, `avatars-retour.sh`], [avatar],
-  [`forum.sh`], [forum : auteurs des messages (`login|nom`), nombre de réponses de chaque fil (lecture seule)],
+  [`forum.sh`], [forum : auteurs des messages (`login|nom`) ; par fil : réponses, date du dernier message, non lus du lecteur (lecture seule)],
   [`cadeau.sh`], [pièces offertes avec le message de la classe : écrit les pièces de chaque élève, historique, cadeau reçu par un élève],
   [`avatars-galerie.sh`], [galerie de l'élève : avatars portés des élèves de la zone qui les montrent, fragment écrit dans la session (`nova-galerie.phtml`)],
   [`propager.sh`, `desactiver.sh`, `desactivables.sh`, `sequences.sh`, `examen.sh`], [actions de l'enseignant (`desactivables.sh` : lecture seule, refus de WIMS recalculés)],

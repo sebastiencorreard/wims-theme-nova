@@ -36,10 +36,12 @@
     });
     var listeAv = document.getElementById('nova-forum-avatars');
     if (listeAv) [].forEach.call(listeAv.querySelectorAll('[data-login][data-choix]'), function (f) { avatars[f.getAttribute('data-login')] = f.getAttribute('data-choix'); });
+    // Fils (_procs/forum.sh fils) : « <origine> <réponses> <AAAAMMJJ> <hh:mm:ss> <non lus> ».
     ((document.getElementById('nova-forum-fils') || {}).textContent || '').split('\n').forEach(function (l) {
-      var m = /^\s*(\d+_\d+):(\d+)/.exec(l);
-      if (m) fils[m[1]] = +m[2];
+      var m = /^\s*(\d+_\d+)\s+(\d+)\s+(\S+)\s+(\S+)\s+(\d+)/.exec(l);
+      if (m) fils[m[1]] = { n: +m[2], d: lireDate(m[3] + ' ' + m[4]), k: +m[5] };
     });
+    var parSujet = tx.getAttribute('data-job') === 'threadlist';
     var aDessiner = [];
 
     function initiales(nom) {
@@ -67,6 +69,7 @@
       var jour0 = new Date(maintenant.getFullYear(), maintenant.getMonth(), maintenant.getDate());
       var jours = Math.round((jour0 - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 86400000);
       var rtf = window.Intl && Intl.RelativeTimeFormat ? new Intl.RelativeTimeFormat(lang, { numeric: 'auto' }) : null;
+      if (rtf && s >= -60 && s < 60) return rtf.format(0, 'second');
       if (rtf && s >= -60 && s < 3600) return rtf.format(-Math.max(0, Math.floor(s / 60)), 'minute');
       if (rtf && jours === 0 && s >= 0) return rtf.format(-Math.floor(s / 3600), 'hour');
       if (rtf && jours === 1) return rtf.format(-1, 'day') + ', ' + heure;
@@ -136,18 +139,34 @@
         texte.appendChild(lien);
         var meta = el('span', 'nova-forum-meta');
         meta.appendChild(document.createTextNode(nom));
-        if (d) { meta.appendChild(document.createTextNode(' \u00b7 ')); meta.appendChild(quand(d, petit.textContent)); }
         var mFil = tout && /th_orig=(\d+_\d+)/.exec(tout.getAttribute('href'));
-        if (mFil && fils[mFil[1]]) {
+        var f = mFil && fils[mFil[1]];
+        // Liste par sujet, fil avec réponses : seulement la date du dernier message (ligne courte au téléphone).
+        if (d && !(parSujet && f && f.n && f.d)) { meta.appendChild(document.createTextNode(' \u00b7 ')); meta.appendChild(quand(d, petit.textContent)); }
+        if (f && f.n) {
           meta.appendChild(document.createTextNode(' \u00b7 '));
-          var n = fils[mFil[1]];
-          var r = el('a', 'nova-forum-reponses', (n === 1 ? t('reponses1') : t('reponses')).replace('%n', n));
+          var r = el('a', 'nova-forum-reponses', (f.n === 1 ? t('reponses1') : t('reponses')).replace('%n', f.n));
           r.href = tout.href;
           meta.appendChild(r);
+          // Liste par sujet (2026-12-08, utilisateur) : date du dernier message du fil.
+          if (parSujet && f.d) {
+            meta.appendChild(document.createTextNode(' \u00b7 ' + t('dernier') + ' '));
+            meta.appendChild(quand(f.d, ''));
+          }
         }
         texte.appendChild(meta);
         carte.appendChild(texte);
-        if (li.classList.contains('wims_forum_item_toread')) {
+        // Liste par sujet : sujets rangés du plus récemment actif au plus ancien ; non lu = un message du fil non lu
+        // (WIMS ne regarde que le premier), avec leur nombre.
+        li.novaActivite = ((parSujet && f && f.d) || d || new Date(0)).getTime();
+        var moi = tx.getAttribute('data-moi') || '';
+        // Message écrit par le lecteur : WIMS le dit non lu (il ne marque pas lus les messages de leur auteur).
+        var nonLu = parSujet && f ? f.k > 0 : li.classList.contains('wims_forum_item_toread') && !(moi && logins[nom] === moi);
+        if (parSujet && f && f.k > 0) {
+          var nv = el('span', 'nova-forum-nouveaux', (f.k === 1 ? t('nouveaux1') : t('nouveaux')).replace('%n', f.k));
+          meta.insertBefore(nv, meta.firstChild);
+        }
+        if (nonLu) {
           carte.classList.add('nova-forum-nonlu');
           var pt = el('span', 'nova-forum-point');
           pt.title = t('non-lu');
@@ -161,6 +180,11 @@
         li.insertBefore(carte, li.firstChild);
         li.classList.add('nova-forum-li');
       });
+      if (parSujet) {
+        [].slice.call(ul.querySelectorAll(':scope > li.nova-forum-li'))
+          .sort(function (a, b) { return b.novaActivite - a.novaActivite; })
+          .forEach(function (li) { ul.appendChild(li); });
+      }
     });
 
     // Conversation : page d'un message (sauf source) et « Tout le fil ».

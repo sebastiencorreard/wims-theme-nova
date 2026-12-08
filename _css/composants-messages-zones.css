@@ -224,6 +224,9 @@ html.nova-forum a.nova-forum-sujet:focus-visible::after { outline: 3px solid var
 html.nova-forum .nova-forum-meta a.nova-forum-reponses { position: relative; z-index: 1; color: var(--nova-lien); }
 .nova-forum-tag { display: inline-block; margin-inline-end: .4em; padding: 0 .55em; border-radius: 99px; background: var(--nova-accent-doux); color: var(--nova-accent);
   font-size: .78rem; font-weight: 700; vertical-align: .1em; }
+/* Liste par sujet : nombre de messages non lus du fil (2026-12-08, utilisateur) ; remplace le point. */
+.nova-forum-nouveaux { display: inline-block; margin-inline-end: .5em; padding: 0 .55em; border-radius: 99px; background: var(--nova-accent); color: var(--nova-sur-accent);
+  font-size: .78rem; font-weight: 700; white-space: nowrap; vertical-align: .05em; }
 .nova-forum-point { position: absolute; top: var(--nova-e3); right: var(--nova-e3); width: 10px; height: 10px; border-radius: 50%; background: var(--nova-accent); }
 /* Pastille de l'auteur : initiales (six teintes, accent pour l'enseignant), ou avatar montré à la classe. */
 .nova-forum-ini { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; overflow: hidden; color: #fff; font-weight: 700; font-size: .85rem; letter-spacing: .02em; }

@@ -4,7 +4,7 @@
 // verifier.sh le recompile dans guide-nova.pdf (dans le dépôt, à commiter avec ce source) et contrôle qu'il nomme
 // chaque fichier ; livrer.sh en met une copie datée dans l'archive (si typst est installé).
 //
-// revue de structure : 2026-11-25 (recettes à jour ; 70-enseignant.js à 2 800 lignes, à découper au-delà de 3 000 ; tests de WIMS surveillés par ORIGINES). Changer cette ligne à chaque revue (@annexe-maintenir) :
+// revue de structure : 2026-12-08 (70-enseignant.js découpé en 70-enseignant, 77-configuration, 78-ressources ; recettes et pièges relus ; plus gros fichier : 50-exercice.js, 1 400 lignes). Changer cette ligne à chaque revue (@annexe-maintenir) :
 // verifier.sh compte les commits depuis la dernière modification de cette ligne.
 
 #let version = read("/VERSION").split("\n").at(0)
@@ -349,8 +349,8 @@ passe sous `html:not(.nova-sans-animation)` (elles sont coupées par défaut).
 
 #ou[le fichier de `js/src/` du domaine (@annexe-js), puis `./construire-js.sh` et `./verifier.sh`.]
 
-+ Écrire une fonction dans le fichier du domaine (`40-feuilles-notes.js` pour une feuille, `70-enseignant.js` pour
-  une page de l'enseignant…). Elle commence par vérifier que la page la concerne et s'arrête sinon :
++ Écrire une fonction dans le fichier du domaine (`40-feuilles-notes.js` pour une feuille, `70-enseignant.js`,
+  `77-configuration.js` ou `78-ressources.js` pour une page de l'enseignant…). Elle commence par vérifier que la page la concerne et s'arrête sinon :
   ```js
   function maFonction() {
     var tx = document.getElementById('nova-ma-fonction-textes');   // textes posés par le gabarit
@@ -710,7 +710,7 @@ pendant un examen (le chronomètre prend de la place) ; jeu Font_Awesome inject�
   [Accueil], [Fichiers],
   [Site (visiteur)], [`visitor.phtml` (barre : marque, boutons Élève et Enseignant, logo de l'établissement ; tiroir ☰ à toutes les largeurs, `html.nova-accueil-visiteur` ; bandeau « Bienvenue sur WIMS » `.nova-accueil-bandeau` en tête de page, caché sous `nova-std-menus`), `_widgets/front.phtml`, `infos.phtml` (message, actualité, exemples, repliables), `search_classe.phtml`, `taxo-glossaire.phtml` (`<details>` repliable, localStorage `nova-accueil-taxo`), `logo-site.phtml` (logo clair à fond transparent : `logoSite`, classe `nova-logo-clair`, sans plaque blanche) ; textes `lang/accueil.phtml.<l>` ; `_css/accueil.css` (grilles `.nova-accueil-infos`, `.nova-accueil-recherches` : cartes d'une même ligne à la même hauteur) ; `_widgets/visiteur-barre.phtml` (boutons Élève et Enseignant, sélecteur de zone, logo, noms des zones « Accès élèves »… : `wims_name_n_<type>` posés là car `html/name.phtml` est relu après les textes du module ; aussi lu par `header.phtml` sur les pages `adm/class/classes` d'un visiteur) ; `10-barre-menus.js` (`accueilVisiteur` : « Administration du site » en tête du tiroir, la langue à droite du fil d'Ariane (`.nova-langue-ariane`, menu déroulant) ; `codesLangues` : code de la langue au lieu des drapeaux, partout ; `languesDisponibles` : seulement fr, en, es, it (`LANGUES_NOVA`, traduites en entier), plus la langue actuelle ; « À propos » et Aide en bas, posés après l'accordéon de WIMS ; un lien `role="button"` du tiroir, comme la langue, ne le referme pas)],
   [Élève], [`user.phtml` (badges, avatar, couleur, cours unique) ; `_widgets/classtitle.phtml` ; `js/src/60-eleve.js` (dont `zoneInscrire` : bouton « S'inscrire dans une zone de travail » d'un groupement ou d'un portail, réglage `liens`)],
-  [Enseignant], [`supervisor.phtml` ; `_widgets/statuts-ressources.phtml`, `sequences.phtml`, `replis-classes.phtml` ; `70-enseignant.js` (`accueilEnseignantCartes`, `colonneSequences` : infobulle de la colonne des séquences, `etatsRessources` ; `triNumeros` : colonne « No » triée en nombres (`data-sort` sur 8 chiffres, lu par Tablesort de WIMS), sens du tri retenu (`nova_tri_no`, remis au `load`) ; `choixMultiples` : page Notes, « Cocher / Décocher les examens » et « les feuilles » ; menu d'une pastille : `etatMenu`, repris par la page d'une feuille ou d'un examen, `fichePastille`), `71-sequences.js` (`sequencesEnseignant` ; après un déplacement ou un réglage d'affichage, `seqRemplacer` met la page renvoyée par WIMS à la place de la liste, sans rechargement, puis relance `sequencesEnseignant`, `sequencesNumero`, `legendeTypes` ; pause `seqPauseFin` de 1,5 s depuis l'envoi) ; contenu d'une feuille, page d'une série, paramètres OEF : `74-feuille-contenu.js` (`feuilleContenu`, `serieModifier`, `serieEditeur` : paramètres enregistrés par la requête `job=chseries` de WIMS après le formulaire de la page, `aidesOef`) ; fiche d'un élève (Propriétés du compte) et inscription dans une classe depuis la racine d'une structure : `75-fiche-eleve.js` (`ficheEleve`), `_widgets/inscription-classes.phtml` ; plan du portail (première page de Gestion de structure) : `76-plan-portail.js` (`planPortail`, `planPortailSuite`), `_widgets/plan-portail.phtml`, `_procs/plan-portail.sh`],
+  [Enseignant], [`supervisor.phtml` ; `_widgets/statuts-ressources.phtml`, `sequences.phtml`, `replis-classes.phtml` ; `70-enseignant.js` (`accueilEnseignantCartes`) ; `78-ressources.js` (`colonneSequences` : infobulle de la colonne des séquences, `etatsRessources` ; `triNumeros` : colonne « No » triée en nombres (`data-sort` sur 8 chiffres, lu par Tablesort de WIMS), sens du tri retenu (`nova_tri_no`, remis au `load`) ; `choixMultiples` : page Notes, « Cocher / Décocher les examens » et « les feuilles » ; menu d'une pastille : `etatMenu`, repris par la page d'une feuille ou d'un examen, `fichePastille`), `71-sequences.js` (`sequencesEnseignant` ; après un déplacement ou un réglage d'affichage, `seqRemplacer` met la page renvoyée par WIMS à la place de la liste, sans rechargement, puis relance `sequencesEnseignant`, `sequencesNumero`, `legendeTypes` ; pause `seqPauseFin` de 1,5 s depuis l'envoi) ; contenu d'une feuille, page d'une série, paramètres OEF : `74-feuille-contenu.js` (`feuilleContenu`, `serieModifier`, `serieEditeur` : paramètres enregistrés par la requête `job=chseries` de WIMS après le formulaire de la page, `aidesOef`) ; fiche d'un élève (Propriétés du compte) et inscription dans une classe depuis la racine d'une structure : `75-fiche-eleve.js` (`ficheEleve`), `_widgets/inscription-classes.phtml` ; plan du portail (première page de Gestion de structure) : `76-plan-portail.js` (`planPortail`, `planPortailSuite`), `_widgets/plan-portail.phtml`, `_procs/plan-portail.sh`],
 )
 Ces trois gabarits sont des copies de ceux du thème standard : WIMS y écrit la page de haut en bas, et l'ordre des
 `!read` est l'ordre des blocs à l'écran.
@@ -922,7 +922,8 @@ classe et sur le détail d'un élève ; à 390 px, les tableaux défilent sans �
   [Mon activité], [`_procs/activite.awk`, `_widgets/activite.phtml`, `activite-entree.phtml`, `_css/activite.css` ; vacances : `_procs/vacances-zones.txt`, mis à jour par `maj-vacances.py`],
 )
 Un nouveau badge ou un nouvel élément d'avatar commence par une *maquette* validée (@choix). Les scripts `awk`
-tournent sous mawk 1.3.4 : pas de `{n}` dans les expressions régulières, pas de `mktime`.
+tournent sous mawk 1.3.4 : pas de `{n}` dans les expressions régulières, pas de `mktime`. Leurs variables sont
+globales : `avatar.awk` emploie déjà `np`, `pc`, `r`… ; une variable ajoutée porte un préfixe (`alN`, `alC` pour l'album).
 
 Les fichiers de l'élève (`score/<login>.nova_badges`, `.nova_avatar`, `.nova_couleur`) ont changé de nom et de place
 une fois ; le bouton « Préparer le retour » du trombinoscope en découle. Avant de toucher à ces fichiers, lire
@@ -1001,7 +1002,7 @@ C'est le changement le plus large du thème : une vingtaine de fichiers. Suivre 
 + *Réglages de Nova* : les champs dans `_widgets/apparence-classe.phtml`, leur enregistrement dans
   `80-reglages.js` (@reglage).
 + *Ce qui dépend des badges* : `_procs/avatar.awk` (pièces et éléments débloqués, trombinoscope), le catalogue de
-  l'avatar (`<clé>:<niveau>`), `61-couleur.js` (badge qui débloque « Ma couleur »), `70-enseignant.js`.
+  l'avatar (`<clé>:<niveau>`), `61-couleur.js` (badge qui débloque « Ma couleur »), `77-configuration.js` (réglages des badges).
 + *Retour à une version antérieure* : le stock garde une ligne par badge. Essayer la version précédente sur un
   élève qui a la nouvelle ligne : elle doit l'ignorer sans rien perdre (@compatibilite).
 + `LISEZMOI.md` et `CHANGELOG.md`.
@@ -1033,8 +1034,9 @@ s'affiche ; élément de saison hors de son mois.]
 
 == Ajouter un bouton ou une action à une page de l'enseignant <enseignant>
 
-#ou[`js/src/70-enseignant.js` (le plus gros fichier : configuration, fiches de feuille et d'examen, confirmations,
-export…), `71-sequences.js` (séquences pédagogiques : liste, page Modifier), `72-travail-individualise.js`, `73-examen-contenu.js`
+#ou[`js/src/70-enseignant.js` (accueil, listes, export, participants), `77-configuration.js` (pages de la configuration,
+restriction d'accès, liens de connexion, zones dépendantes), `78-ressources.js` (fiches de feuille et d'examen, pastilles d'état,
+confirmations, DM noté, « Désactiver quand même »), `71-sequences.js` (séquences pédagogiques : liste, page Modifier), `72-travail-individualise.js`, `73-examen-contenu.js`
 (contenu d'un examen en deux listes, aperçu d'un exercice), `_css/composants-enseignant.css`, widgets de textes (`fiche-ressource.phtml`,
 `config-globale.phtml`, `capacite.phtml`, `acces-classe.phtml`, `confirmations.phtml`) et d'action
 (`desactiver.phtml` + `_procs/desactiver.sh`, `propager.phtml` + `_procs/propager.sh`, `ecarts-zones.phtml`,
@@ -1056,7 +1058,7 @@ premier changement d'un champ.]
   !endif
   ```
   Si le serveur doit aussi fournir des données, écrire un widget à la place (@serveur).
-+ *Fonction* dans `70-enseignant.js`. Elle commence par chercher l'élément de textes et s'arrête s'il manque : c'est
++ *Fonction* dans le fichier du domaine (`70-enseignant.js`, `77-configuration.js`, `78-ressources.js`). Elle commence par chercher l'élément de textes et s'arrête s'il manque : c'est
   lui qui dit que la page est la bonne.
 + L'appeler dans `demarrage()` ; styles dans `composants-enseignant.css`.
 + `./construire-js.sh`, `./construire-css.sh`, `./verifier.sh`.
@@ -2187,7 +2189,8 @@ niveau, dans l'ordre. Une fonction s'ouvre dans les sources par `grep -n "functi
 
 #let js-fichiers = ("00-commun.js", "10-barre-menus.js", "20-composants.js", "30-examen.js", "40-feuilles-notes.js",
   "50-exercice.js", "60-eleve.js", "61-couleur.js", "62-avatar.js", "70-enseignant.js",
-  "71-sequences.js", "72-travail-individualise.js", "73-examen-contenu.js", "74-feuille-contenu.js", "75-fiche-eleve.js", "76-plan-portail.js", "80-reglages.js", "99-demarrage.js")
+  "71-sequences.js", "72-travail-individualise.js", "73-examen-contenu.js", "74-feuille-contenu.js", "75-fiche-eleve.js", "76-plan-portail.js",
+  "77-configuration.js", "78-ressources.js", "80-reglages.js", "99-demarrage.js")
 #for f in js-fichiers {
   let src = read("/js/src/" + f)
   let m = src.match(regex("/\* ===== js/src/[^ ]+ : (.+?) ===== \*/"))

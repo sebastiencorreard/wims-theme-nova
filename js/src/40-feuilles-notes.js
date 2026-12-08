@@ -329,6 +329,15 @@
     });
   }
 
+  /* Page « Notes » de l'enseignant (adm/class/userscore, main.phtml, tableau #TABLE_userlist ; demande de
+   * l'utilisateur, 2026-11-08).
+   * (a) Case « Masquer la moyenne », décochée par défaut, dans le cadre du choix des colonnes ; choix gardé par le
+   *     navigateur (localStorage nova-notes-sans-moyenne). Colonne repérée par th.average (affichage « notes », sans
+   *     notes manuelles) : la cellule de même rang de chaque ligne, pied du tableau compris, est cachée.
+   * (b) En-têtes « Examen k » et « Feuille k » : titre, lu dans la liste de choix de la page ; « Examen k : titre » en
+   *     info-bulle. Une case par type (« Afficher le titre au lieu du numéro », 2026-11-09, utilisateur), cochée par
+   *     défaut (décochée avec le réglage « Textes du thème standard »), gardée par le navigateur
+   *     (localStorage nova-titres-examens, nova-titres-feuilles : 1 ou 0). */
   function notesColonnes() {
     var mm = document.querySelector('meta[name="nova-module"]');
     var table = document.getElementById('TABLE_userlist');

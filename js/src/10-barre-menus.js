@@ -617,6 +617,10 @@
     }, true);
   }
 
+  /* Retour en haut : la pastille (cadre.css) n'apparaît qu'après une demi-hauteur d'écran de
+   * défilement. WIMS ne pose son widget (_widgets/topback.phtml) que dans tail, doctail et user : pas
+   * sur l'accueil enseignant d'une classe ni sur celui du site, pourtant longs. Nova le crée alors,
+   * pour que la règle soit la même partout. Le lien vide de WIMS reçoit un nom accessible. */
   function retourEnHaut() {
     var lien = document.getElementById('back-to-top');
     if (!lien) {

@@ -143,7 +143,8 @@ body.main_body { max-width: none; margin: 0; padding: 0; }
  * que cela (contenu qui deborde : nova.js largeurPage pose nova-page-large), tableau d'au moins 10 colonnes (notes de
  * l'enseignant : il se tasserait sans deborder) et image a zones (usemap, zones non mises a l'echelle si elle est reduite). */
 .wimsbody { box-sizing: border-box; max-width: 70rem; margin-inline: auto; }
-.wimsbody:is(.nova-page-large, :has(img[usemap], table tr > :nth-child(10))) { max-width: none; }
+/* Tableaux de WIMS gardés cachés sous les cartes de Nova (contenu d'une feuille, d'une séquence) : pas comptés (2026-12-09). */
+.wimsbody:is(.nova-page-large, :has(img[usemap], table:not(:is(.nova-fc-masque, .nova-seq-masque) table) tr > :nth-child(10))) { max-width: none; }
 
 /* ---------- Menu latéral ---------- */
 /* Marges à gauche réduites (2026-11-11, utilisateur) : icône à 16 px du bord (24 avant), pour que les entrées

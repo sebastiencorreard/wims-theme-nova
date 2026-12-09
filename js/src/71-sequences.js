@@ -1190,7 +1190,7 @@
     if (document.getElementById('nova-seq-sans-numero')) return 'aucun';
     return document.getElementById('nova-seq-numero') ? 'seul' : 'mot';
   }
-  // Commande à trois choix (page Séquences et page Configurer) : { bloc, champ, radios, valeur() } ; valeur = non|oui|aucun.
+  // Commande à trois choix, sans aperçu (2026-12-09, utilisateur) (page Séquences et page Configurer) : { bloc, champ, radios, valeur() } ; valeur = non|oui|aucun.
   function choixNumerotation(t, mot, idChamp, champExistant) {
     var mode = seqNumerotation();
     var bloc = document.createElement('div');
@@ -1223,33 +1223,13 @@
       champ.setAttribute('aria-label', t('mot'));
       bloc.appendChild(champ);
     }
-    var apercu = document.createElement('p');
-    apercu.className = 'nova-seq-apercu';
-    bloc.appendChild(apercu);
-    // Aperçu : la première séquence de la page, sinon « 3 » et sans titre.
-    var s1 = document.querySelector('.wimsbody .wims_seq');
-    var n1 = s1 && /(\d+)$/.exec(s1.id || '') ? /(\d+)$/.exec(s1.id)[1] : '3';
-    var ti = s1 && s1.querySelector('.wims_title_item') ? s1.querySelector('.wims_title_item').textContent.trim() : '';
     var choisi = function () { var r = radios.filter(function (x) { return x.checked; })[0]; return r ? r.getAttribute('data-mode') : 'mot'; };
     var suivre = function () {
       var m = choisi();
       champ.hidden = m !== 'mot';
       if (champExistant) { champ.readOnly = m !== 'mot'; champ.classList.toggle('nova-seq-mot-inutile', m !== 'mot'); }
-      apercu.textContent = '';
-      apercu.appendChild(document.createTextNode(t('apercu') + ' '));
-      var h = document.createElement('span');
-      h.className = 'nova-seq-apercu-tete';
-      var id = document.createElement('span');
-      // Classes propres à l'aperçu : sequencesNumero transforme tout .wims_seq_id de la page.
-      if (m === 'mot') { id.className = 'nova-seq-apercu-mot'; id.textContent = (champ.value.trim() || mot) + ' ' + n1; }
-      else if (m === 'seul') { id.className = 'nova-seq-apercu-num'; id.textContent = n1; }
-      else if (!ti) { id.className = 'nova-seq-apercu-mot'; id.textContent = t('seq-n', n1); }
-      if (id.textContent) h.appendChild(id);
-      if (ti) h.appendChild(document.createTextNode(' ' + ti));
-      apercu.appendChild(h);
     };
     radios.forEach(function (r) { r.addEventListener('change', suivre); });
-    champ.addEventListener('input', suivre);
     suivre();
     return { bloc: bloc, champ: champ, radios: radios, valeur: function () { var r = radios.filter(function (x) { return x.checked; })[0]; return r ? r.value : 'non'; } };
   }
@@ -1290,7 +1270,7 @@
     aide.className = 'nova-seq-numero-aide';
     aide.textContent = t('numerotation-aide');
     champ.parentNode.insertBefore(num.bloc, champ);
-    num.bloc.insertBefore(champ, num.bloc.querySelector('.nova-seq-apercu'));
+    num.bloc.appendChild(champ);
     num.bloc.parentNode.insertBefore(aide, num.bloc.nextSibling);
     // Paramètre inconnu du module : passé dans l'adresse du formulaire (lu par le widget dans QUERY_STRING).
     form.addEventListener('submit', function (ev) {

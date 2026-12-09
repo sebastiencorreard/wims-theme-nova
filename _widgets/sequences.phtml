@@ -3,7 +3,8 @@
 !!   _procs/sequences.sh deplacer ; le gabarit relit les sequences apres ce widget), option " numero seul " envoyee par
 !!   la page Configurer (nova_seq_numero=oui|non dans l'adresse du formulaire), textes de nova.js (sequencesEnseignant),
 !!   fenetre de confirmation d'" Effacer " (WIMS efface sans demander).
-!! - Tous : #nova-seq-numero si la classe a choisi le numero seul (ligne sequence_nova_numero de seq/.def).
+!! - Tous : #nova-seq-numero si la classe a choisi le numero seul, #nova-seq-sans-numero si aucun numero (ligne
+!!   sequence_nova_numero de seq/.def : yes, aucun ; no ou absente = mot et numero).
 !! - Enseignant, adm/class/sequence (2026-11-19, utilisateur) : plage d'affichage d'une sequence (nova_seq_plage=N,
 !!   nova_seq_mode=tous|cachee|plage, nova_seq_debut, nova_seq_fin = AAAAMMJJHHMM ; _procs/sequences.sh plage) ; sur
 !!   job=show, #nova-seq-reglages : plages de toutes les sequences, heure du serveur, dates de la classe, presentation en
@@ -36,7 +37,7 @@
 <span id="nova-seq-fait" hidden data-resultat="$nova_sr"></span>
   !endif
   !set nova_sn=!getopt nova_seq_numero in $nova_q
-  !if $nova_sn isitemof oui,non
+  !if $nova_sn isitemof oui,non,aucun
     !set nova_sr=!sh sh $wims_home/public_html/themes/$wims_theme/_procs/sequences.sh "$wims_home" "$wims_class" numero "$nova_sn"
   !endif
   !set nova_sp=!getopt nova_seq_plage in $nova_q
@@ -125,5 +126,10 @@
 !set nova_sn=!defof sequence_nova_numero in wimshome/log/classes/$wims_class/seq/.def
 !if $nova_sn=yes
 <span id="nova-seq-numero" hidden></span>
+!endif
+!! Aucun numero (2026-12-09, utilisateur) : titre seul pour les eleves, petit numero gris pour l'enseignant (liste des
+!! sequences), "Sequence 3" pour une sequence sans titre (texte du repere, lang/eleve-textes).
+!if $nova_sn=aucun
+  !read themes/$wims_theme/lang/eleve-textes.phtml.$lang seq-aucun
 !endif
 !reset nova_q nova_sd nova_sv nova_sr nova_sn nova_sp nova_sm nova_s1 nova_s2 nova_mo nova_ov nova_ct nova_sq

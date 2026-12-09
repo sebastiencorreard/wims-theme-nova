@@ -7,6 +7,7 @@ l'enseignant ou le site ne l'active pas (page « Réglages de Nova » de la conf
 ## 1.6 — en préparation
 
 ### Enseignants
+- Séquences : nouvelle **numérotation** à trois choix, « Mot + numéro » (Chapitre 3), « Numéro » (3) ou « Aucune » (le titre seul pour les élèves, un petit numéro gris reste dans votre liste ; une séquence sans titre s'appelle « Séquence 3 »), avec un aperçu ; sur la page Séquences et dans Configurer, à la place de « Mot générique » et de la case « numéro seul ».
 - Avatar : **offrir des pièces** à tous les élèves de la classe en écrivant le message de la classe (page « Message d'accueil », bouton « Modifier ») : choisir de 1 à 20 pièces sous le message, confirmer ; les élèves inscrits à ce moment les reçoivent (une seule fois, sans retour possible) et voient « +3 pièces offertes par ton professeur » sous le message. La page liste les pièces déjà offertes. Dans un portail ou un groupement, les pièces comptent dans toutes les zones de l'élève.
 - Avatar : nouveau réglage « Galerie Avatars de ma classe » (carte « Avatar des élèves », désactivé par défaut) ; la page « Trombinoscope » dit qui montre son avatar et montre l'album de chaque élève (clic sur une photo : en grand).
 - Avatar : l'onglet « Marques » n'est proposé aux élèves que si la classe l'active (réglage caché de la carte « Avatar des élèves », désactivé par défaut) ; un logo déjà acheté est gardé.

@@ -168,13 +168,15 @@
       // Libellés coupés (« … », contenu.css : une seule ligne) : le texte entier en info-bulle.
       Array.prototype.forEach.call(ancres, function (a) { if (!a.title) a.title = a.textContent.trim(); });
       if (ancres.length <= 3) return;
+      var sansNumero = !!(document.getElementById('nova-seq-sans-numero') && nav.matches('#wims_seq_summary, :has(#wims_seq_summary)'));
       var liste = document.createElement('select');
       liste.className = 'nova-onglets-liste';
       liste.setAttribute('aria-label', document.documentElement.lang === 'en' ? 'Tabs' : 'Onglets');
       Array.prototype.forEach.call(ancres, function (a, i) {
         var o = document.createElement('option');
         o.value = i;
-        o.textContent = (i + 1) + ' \u00B7 ' + a.textContent.trim();
+        // Séquences sans numéro (2026-12-09, utilisateur) : pas de rang devant le titre.
+        o.textContent = (sansNumero ? '' : (i + 1) + ' \u00B7 ') + a.textContent.trim();
         liste.appendChild(o);
       });
       var synchroniser = function () {

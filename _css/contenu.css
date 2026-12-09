@@ -1357,6 +1357,10 @@ html.nova-js.nova-role-prof:not(.nova-std-notes-enseignant) .wimsbody p.exampart
 /* Séquences : option « numéro seul » de la classe (nova.js sequencesNumero, 2026-11-12) : le numéro en pastille. Masqué
  * jusqu'au passage de nova.js (pas de « Chapitre 3 » qui clignote). */
 html.nova-js:has(#nova-seq-numero) .wimsbody .wims_seq_id:not(.nova-seq-num) { visibility: hidden; animation: nova-revele 0s 3s forwards; }
+html.nova-js:has(#nova-seq-sans-numero) .wimsbody .wims_seq_id:not(.nova-seq-traite) { visibility: hidden; animation: nova-revele 0s 3s forwards; }
+.wimsbody .wims_seq_id[hidden] { display: none; }
+/* Séquence sans titre, aucun numéro : « Séquence 3 » seul, sans le trait qui le sépare du titre. */
+.wimsbody .wims_seq_id.nova-seq-defaut { border: 0; padding-inline-end: 0; margin-inline-end: 0; }
 .wimsbody .wims_seq_id.nova-seq-num { display: inline-flex; align-items: center; justify-content: center; align-self: center; min-width: 1.9em; height: 1.9em; padding: 0 .45em; box-sizing: border-box; border: 0; border-radius: 9px; background: var(--nova-accent); color: var(--nova-sur-accent); font-size: 1rem; font-weight: 700; letter-spacing: 0; text-transform: none; }
 
 /* Titres de page (audit C1, 2026-11-14, utilisateur, maquette A + ligne du haut de B) : un seul modèle, centré.

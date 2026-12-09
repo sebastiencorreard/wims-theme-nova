@@ -17,7 +17,7 @@
    * (1,5 s après l'envoi), même dans la liste remise en forme (html.nova-occupe : flèches, glisser, menus, liens). */
   var seqPauseFin = 0;
   // Page de la liste renvoyée par WIMS après un enregistrement (texte déjà décodé en windows-1252) : sa zone .wimsbody et les
-  // données de Nova (#nova-seq-reglages, #nova-seq-numero, hors de .wimsbody) remplacent celles de la page, puis la liste est
+  // données de Nova (#nova-seq-reglages, #nova-seq-numero, #nova-seq-sans-numero, hors de .wimsbody) remplacent celles de la page, puis la liste est
   // remise en forme par sequencesEnseignant et sequencesNumero. Faux si la page reçue n'a pas la liste : l'appelant recharge.
   function seqRemplacer(texte) {
     if (!window.DOMParser) return false;
@@ -27,10 +27,11 @@
     document.dispatchEvent(new Event('nova-fermer-menus'));
     // Menus des pastilles (rangés dans <body> par menusEtat) et fenêtre d'affichage de l'ancienne liste.
     Array.prototype.forEach.call(document.querySelectorAll('body > .nova-etat-menu[id^="nova-seq-menu-"], dialog.nova-seq-plage'), function (x) { x.parentNode.removeChild(x); });
-    ['nova-seq-reglages', 'nova-seq-numero'].forEach(function (id) {
+    ['nova-seq-reglages', 'nova-seq-numero', 'nova-seq-sans-numero'].forEach(function (id) {
       var a = document.getElementById(id), b = doc.getElementById(id);
       if (a && b) a.parentNode.replaceChild(document.importNode(b, true), a);
       else if (a) a.parentNode.removeChild(a);
+      else if (b) document.body.appendChild(document.importNode(b, true));
     });
     // Zone entière remplacée (élément neuf) : les écouteurs posés sur l'ancienne par d'autres fonctions (legendeTypes) partent avec.
     var zone = document.importNode(neuf, true);
@@ -463,7 +464,7 @@
       if (!items.length) return;
       // Autres séquences de chaque ressource.
       var sc = document.getElementById('nova-seq-contenus'), autres = {};
-      var mot = sc ? (sc.getAttribute('data-mot') || '').trim() : '', numSeul = !!document.getElementById('nova-seq-numero');
+      var mot = sc ? (sc.getAttribute('data-mot') || '').trim() : '', numSeul = seqNumerotation() !== 'mot';
       if (sc) (sc.getAttribute('data-contenus') || '').split(';').forEach(function (l) {
         var p = l.split('|');
         if (p.length < 3 || p[0] === String(numeroSeq)) return;
@@ -715,7 +716,7 @@
         });
     }
 
-    // Barre de réglages au-dessus de la liste (variante A) : présentation en séquences, mot générique, numéro seul,
+    // Barre de réglages au-dessus de la liste (variante A) : présentation en séquences, numérotation (2026-12-09),
     // Ajouter une séquence. Enregistrement : formulaire Configurer de WIMS lu en arrière-plan, recopié ici, envoyé.
     function barreReglages(avant) {
       var corps = document.querySelector('.wimsbody');
@@ -728,21 +729,10 @@
       inter.appendChild(c);
       inter.appendChild(el('span', '', t('ouvert')));
       barre.appendChild(inter);
-      var mot = el('span', 'nova-seq-mot');
-      var lm = el('label', '', t('mot'));
-      lm.htmlFor = 'nova-seq-mot';
-      var champ = el('input');
-      champ.type = 'text'; champ.id = 'nova-seq-mot'; champ.maxLength = 50;
-      champ.value = rg.getAttribute('data-mot') || '';
-      var seul = !!document.getElementById('nova-seq-numero');
-      var ln = el('label', 'nova-seq-num-choix');
-      var cn = el('input');
-      cn.type = 'checkbox'; cn.id = 'nova-seq-num-seul'; cn.checked = seul;
-      ln.appendChild(cn);
-      ln.appendChild(document.createTextNode(' ' + t('numero-court')));
-      champ.readOnly = seul;
-      mot.appendChild(lm); mot.appendChild(champ); mot.appendChild(ln);
-      barre.appendChild(mot);
+      // Numérotation (2026-12-09, utilisateur, maquette A) : Mot + numéro / Numéro / Aucune, mot seulement pour le premier.
+      var num = choixNumerotation(t, rg.getAttribute('data-mot') || '', 'nova-seq-mot');
+      var champ = num.champ;
+      barre.appendChild(num.bloc);
       var lienAjout = document.querySelector('#wimsmenumodubox a[href*="job=addseq"]');
       var ajout = el('a', 'wims_button nova-seq-ajouter', t('ajouter'));
       ajout.href = lienAjout ? lienAjout.href : lienSession('&cmd=renew&module=adm%2Fclass%2Fsequence&job=addseq');
@@ -772,7 +762,7 @@
       function envoyer() {
         if (envoi || !window.fetch || !window.TextDecoder || !window.DOMParser) return;
         envoi = true;
-        [c, champ, cn].forEach(function (x) { x.disabled = true; });
+        [c, champ].concat(num.radios).forEach(function (x) { x.disabled = true; });
         annoncer(etat, t('enregistrement'), true);
         var debut = Date.now();
         var echec = function () {
@@ -800,7 +790,7 @@
             ajouter('seq_open', c.checked ? 'yes' : 'no');
             ajouter('seq_Title', champ.value.trim() || (rg.getAttribute('data-mot') || ''));
             ajouter('seq_set', '1');
-            ajouter('nova_seq_numero', cn.checked ? 'oui' : 'non');
+            ajouter('nova_seq_numero', num.valeur());
             // WIMS répond par la page Configurer : envoi dans un cadre caché, puis la liste est relue.
             var cadre = document.createElement('iframe');
             cadre.name = 'nova-seq-cadre';
@@ -822,7 +812,7 @@
       c.addEventListener('change', function () { suivre(); envoyer(); });
       champ.addEventListener('change', envoyer);
       champ.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); champ.blur(); } });
-      cn.addEventListener('change', function () { champ.readOnly = cn.checked; envoyer(); });
+      num.radios.forEach(function (r) { r.addEventListener('change', envoyer); });
     }
 
     function plier(d, oui) {
@@ -1192,50 +1182,128 @@
     });
   }
 
-  /* Option « numéro seul, sans mot générique » des séquences (2026-11-12, utilisateur) : choisie par l'enseignant
-   * (page Configurer, case de Nova ; enregistrée dans seq/.def par _widgets/sequences.phtml), montrée à tous : en-tête
-   * « 3 » en pastille au lieu de « Chapitre 3 ». Option de la classe, pas une transformation par défaut : hors réglages std. */
+  /* Numérotation des séquences, choisie par l'enseignant pour la classe (ligne sequence_nova_numero de seq/.def,
+   * _widgets/sequences.phtml) : « mot » (Chapitre 3, WIMS), « seul » (3 en pastille, 2026-11-12), « aucun » (2026-12-09,
+   * utilisateur : titre seul pour les élèves, petit numéro gris dans la liste de l'enseignant, « Séquence 3 » pour une
+   * séquence sans titre). Option de la classe, pas une transformation par défaut : hors réglages std. */
+  function seqNumerotation() {
+    if (document.getElementById('nova-seq-sans-numero')) return 'aucun';
+    return document.getElementById('nova-seq-numero') ? 'seul' : 'mot';
+  }
+  // Commande à trois choix (page Séquences et page Configurer) : { bloc, champ, radios, valeur() } ; valeur = non|oui|aucun.
+  function choixNumerotation(t, mot, idChamp, champExistant) {
+    var mode = seqNumerotation();
+    var bloc = document.createElement('div');
+    bloc.className = 'nova-seq-numerotation';
+    var titre = document.createElement('span');
+    titre.className = 'nova-seq-numerotation-titre';
+    titre.id = idChamp + '-titre';
+    titre.textContent = t('numerotation');
+    bloc.appendChild(titre);
+    var seg = document.createElement('span');
+    seg.className = 'nova-seq-seg';
+    seg.setAttribute('role', 'radiogroup');
+    seg.setAttribute('aria-labelledby', titre.id);
+    var radios = [];
+    [['mot', 'non', 'num-mot'], ['seul', 'oui', 'num-seul'], ['aucun', 'aucun', 'num-aucune']].forEach(function (x) {
+      var lab = document.createElement('label');
+      var r = document.createElement('input');
+      r.type = 'radio'; r.name = idChamp + '-mode'; r.value = x[1]; r.checked = mode === x[0];
+      r.setAttribute('data-mode', x[0]);
+      lab.appendChild(r);
+      lab.appendChild(document.createTextNode(t(x[2])));
+      seg.appendChild(lab);
+      radios.push(r);
+    });
+    bloc.appendChild(seg);
+    var champ = champExistant;
+    if (!champ) {
+      champ = document.createElement('input');
+      champ.type = 'text'; champ.id = idChamp; champ.maxLength = 50; champ.value = mot;
+      champ.setAttribute('aria-label', t('mot'));
+      bloc.appendChild(champ);
+    }
+    var apercu = document.createElement('p');
+    apercu.className = 'nova-seq-apercu';
+    bloc.appendChild(apercu);
+    // Aperçu : la première séquence de la page, sinon « 3 » et sans titre.
+    var s1 = document.querySelector('.wimsbody .wims_seq');
+    var n1 = s1 && /(\d+)$/.exec(s1.id || '') ? /(\d+)$/.exec(s1.id)[1] : '3';
+    var ti = s1 && s1.querySelector('.wims_title_item') ? s1.querySelector('.wims_title_item').textContent.trim() : '';
+    var choisi = function () { var r = radios.filter(function (x) { return x.checked; })[0]; return r ? r.getAttribute('data-mode') : 'mot'; };
+    var suivre = function () {
+      var m = choisi();
+      champ.hidden = m !== 'mot';
+      if (champExistant) { champ.readOnly = m !== 'mot'; champ.classList.toggle('nova-seq-mot-inutile', m !== 'mot'); }
+      apercu.textContent = '';
+      apercu.appendChild(document.createTextNode(t('apercu') + ' '));
+      var h = document.createElement('span');
+      h.className = 'nova-seq-apercu-tete';
+      var id = document.createElement('span');
+      // Classes propres à l'aperçu : sequencesNumero transforme tout .wims_seq_id de la page.
+      if (m === 'mot') { id.className = 'nova-seq-apercu-mot'; id.textContent = (champ.value.trim() || mot) + ' ' + n1; }
+      else if (m === 'seul') { id.className = 'nova-seq-apercu-num'; id.textContent = n1; }
+      else if (!ti) { id.className = 'nova-seq-apercu-mot'; id.textContent = t('seq-n', n1); }
+      if (id.textContent) h.appendChild(id);
+      if (ti) h.appendChild(document.createTextNode(' ' + ti));
+      apercu.appendChild(h);
+    };
+    radios.forEach(function (r) { r.addEventListener('change', suivre); });
+    champ.addEventListener('input', suivre);
+    suivre();
+    return { bloc: bloc, champ: champ, radios: radios, valeur: function () { var r = radios.filter(function (x) { return x.checked; })[0]; return r ? r.value : 'non'; } };
+  }
   function sequencesNumero() {
-    var seul = !!document.getElementById('nova-seq-numero');
-    if (seul) {
+    var mode = seqNumerotation();
+    var repere = document.getElementById('nova-seq-sans-numero');
+    var mod = document.querySelector('meta[name="nova-module"]');
+    var listeProf = mod && mod.getAttribute('content') === 'adm/class/sequence';
+    var defaut = function (n) { return ((repere && repere.getAttribute('data-seq-n')) || 'Sequence %1').replace('%1', n); };
+    if (mode !== 'mot') {
       Array.prototype.forEach.call(document.querySelectorAll('.wimsbody .wims_seq_id'), function (s) {
+        if (s.classList.contains('nova-seq-traite')) return;
         var m = /(\d+)\s*$/.exec(s.textContent);
-        if (m) s.textContent = m[1];
-        s.classList.add('nova-seq-num');
+        s.classList.add('nova-seq-traite');
+        if (!m) return;
+        if (mode === 'seul') { s.textContent = m[1]; s.classList.add('nova-seq-num'); return; }
+        var h = s.closest('.wims_title_seq'), ti = h && h.querySelector('.wims_title_item');
+        if (listeProf) { s.textContent = m[1]; s.classList.add('nova-seq-num-gris'); }
+        else if (ti && ti.textContent.trim()) s.hidden = true;
+        else { s.textContent = defaut(m[1]); s.classList.add('nova-seq-defaut'); if (ti) ti.hidden = true; }
+      });
+      // Onglets de l'accueil de l'élève : WIMS y met « Chapitre 3 » pour une séquence sans titre.
+      if (mode === 'aucun') Array.prototype.forEach.call(document.querySelectorAll('#wims_seq_summary a[href^="#wims_seq_"]'), function (a) {
+        var n = /(\d+)$/.exec(a.getAttribute('href')), p = n && document.getElementById('wims_seq_' + n[1]);
+        var ti = p && p.querySelector('.wims_title_item');
+        if (n && ti && !ti.textContent.trim()) a.textContent = defaut(n[1]);
       });
     }
     var tx = document.getElementById('nova-seq-textes'), champ = document.querySelector('.wimsbody input#seq_Title');
     var form = champ && champ.form;
-    if (!tx || !form) return;
-    var cle = 'nova-seq-numero-case';
-    var lab = document.createElement('label');
-    lab.className = 'nova-seq-numero-choix';
-    var c = document.createElement('input');
-    c.type = 'checkbox';
-    c.id = cle;
-    c.checked = seul;
-    lab.appendChild(c);
-    lab.appendChild(document.createTextNode(' ' + tx.getAttribute('data-numero')));
+    if (!tx || !form || form.querySelector('.nova-seq-numerotation')) return;
+    var t = function (k, n) { return (tx.getAttribute('data-' + k) || '').replace('%1', n == null ? '' : n); };
+    var num = choixNumerotation(t, champ.value, 'seq_Title', champ);
+    // Libellé de WIMS (« Mot générique pour "Séquence" ») : la commande le remplace ; son texte nomme le champ du mot.
+    var labWims = form.querySelector('label[for="seq_Title"]');
+    if (labWims) { champ.setAttribute('aria-label', labWims.textContent.trim()); labWims.style.display = 'none'; }
     var aide = document.createElement('p');
     aide.className = 'nova-seq-numero-aide';
-    aide.textContent = tx.getAttribute('data-numero-aide');
-    champ.parentNode.appendChild(lab);
-    champ.parentNode.appendChild(aide);
-    var suivre = function () { champ.readOnly = c.checked; champ.classList.toggle('nova-seq-mot-inutile', c.checked); };
-    c.addEventListener('change', suivre);
-    suivre();
+    aide.textContent = t('numerotation-aide');
+    champ.parentNode.insertBefore(num.bloc, champ);
+    num.bloc.insertBefore(champ, num.bloc.querySelector('.nova-seq-apercu'));
+    num.bloc.parentNode.insertBefore(aide, num.bloc.nextSibling);
     // Paramètre inconnu du module : passé dans l'adresse du formulaire (lu par le widget dans QUERY_STRING).
     form.addEventListener('submit', function (ev) {
       var b = ev.submitter;
       if (b && b.name !== 'seq_set') return;
-      var v = 'nova_seq_numero=' + (c.checked ? 'oui' : 'non');
+      var v = num.valeur();
       if ((form.getAttribute('method') || 'get').toLowerCase() === 'get') {
         var h = form.querySelector('input[name="nova_seq_numero"]') || document.createElement('input');
-        h.type = 'hidden'; h.name = 'nova_seq_numero'; h.value = c.checked ? 'oui' : 'non';
+        h.type = 'hidden'; h.name = 'nova_seq_numero'; h.value = v;
         form.appendChild(h);
       } else {
         var act = (form.getAttribute('action') || 'wims.cgi').replace(/[?&]nova_seq_numero=[a-z]*/, '');
-        form.setAttribute('action', act + (act.indexOf('?') >= 0 ? '&' : '?') + v);
+        form.setAttribute('action', act + (act.indexOf('?') >= 0 ? '&' : '?') + 'nova_seq_numero=' + v);
       }
     });
   }

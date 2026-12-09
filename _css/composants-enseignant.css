@@ -620,12 +620,25 @@ html.nova-seq-glisse, html.nova-seq-glisse * { cursor: grabbing !important; user
 .wimsbody :is(.nova-seq-inter, .nova-logo-inter) input:checked::after { left: 19px; }
 .wimsbody :is(.nova-seq-inter, .nova-logo-inter) input:focus-visible { outline: 2px solid var(--nova-accent); outline-offset: 2px; }
 html.nova-sans-animation .wimsbody :is(.nova-seq-inter, .nova-logo-inter) input, html.nova-sans-animation .wimsbody :is(.nova-seq-inter, .nova-logo-inter) input::after { transition: none; }
-.wimsbody .nova-seq-mot { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; color: var(--nova-texte-2); }
-.wimsbody .nova-seq-mot label { margin: 0; font-weight: 400; }
-.wimsbody .nova-seq-mot input[type='text'] { width: 6.5rem; min-height: 36px; margin: 0; }
-.wimsbody .nova-seq-mot input[readonly] { background: var(--nova-surface-2); color: var(--nova-texte-2); }
-.wimsbody label.nova-seq-num-choix { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; color: var(--nova-texte); cursor: pointer; }
-.wimsbody .nova-seq-num-choix input { margin: 0; }
+/* Numérotation des séquences (2026-12-09, utilisateur, maquette A) : Mot + numéro / Numéro / Aucune, mot pour le premier
+   choix seulement, aperçu de l'en-tête ; page Séquences (barre) et page Configurer. */
+.wimsbody .nova-seq-numerotation { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; color: var(--nova-texte-2); }
+.wimsbody .nova-seq-numerotation-titre { color: var(--nova-texte-2); }
+.wimsbody .nova-seq-seg { display: inline-flex; border: 1px solid var(--nova-bord); border-radius: 10px; overflow: hidden; background: var(--nova-surface); }
+.wimsbody .nova-seq-seg label { position: relative; display: inline-flex; align-items: center; min-height: 36px; margin: 0; padding: 0 12px;
+  border-inline-start: 1px solid var(--nova-bord); color: var(--nova-texte); font-weight: 600; cursor: pointer; white-space: nowrap; }
+.wimsbody .nova-seq-seg label:first-child { border-inline-start: 0; }
+.wimsbody .nova-seq-seg input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
+.wimsbody .nova-seq-seg label:has(input:checked) { background: var(--nova-accent-doux); color: var(--nova-accent); }
+.wimsbody .nova-seq-seg label:has(input:focus-visible) { outline: 3px solid var(--nova-accent); outline-offset: -3px; }
+.wimsbody .nova-seq-numerotation input[type='text'] { width: 7.5rem; min-height: 36px; margin: 0; }
+.wimsbody .nova-seq-numerotation input[type='text'][hidden] { display: none; }
+.wimsbody .nova-seq-apercu { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; font-size: .875rem; color: var(--nova-texte-2); }
+.wimsbody .nova-seq-apercu-tete { display: inline-flex; align-items: center; gap: 8px; color: var(--nova-texte); font-weight: 700; }
+.wimsbody .nova-seq-apercu-mot { color: var(--nova-lien); font-size: .8125rem; letter-spacing: .06em; text-transform: uppercase; }
+.wimsbody .nova-seq-apercu-num { display: inline-grid; place-items: center; min-width: 1.9em; height: 1.9em; padding: 0 .45em; border-radius: 9px; background: var(--nova-accent); color: var(--nova-sur-accent); }
+/* Aucun numéro : petit numéro gris dans la liste de l'enseignant. */
+.wimsbody .wims_seq_id.nova-seq-num-gris, .wimsbody .nova-seq-tete .wims_seq_id.nova-seq-num-gris { padding: 0; border: 0; color: var(--nova-texte-2); font-size: .8125rem; font-weight: 600; letter-spacing: 0; text-transform: none; }
 .wimsbody a.nova-seq-ajouter { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 0 auto; padding-inline: 12px; }
 .wimsbody a.nova-seq-ajouter::before { content: none; }
 .wimsbody .nova-seq-reglages-envoi { margin: 0 0 var(--nova-e2); color: var(--nova-lien); font-weight: 700; }
@@ -683,7 +696,6 @@ html.nova-sans-animation .wimsbody .nova-en-cours::before { animation-duration: 
 html:not(.nova-std-listes) .wimsbody .field:has(input[name='seq_reverse']) { display: none; }
 
 /* Page Configurer des séquences : case « Numéro seul » (nova.js sequencesNumero). */
-.wimsbody label.nova-seq-numero-choix { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 4px 0 0; font-weight: 400; }
 .wimsbody .nova-seq-numero-aide { margin: 0; color: var(--nova-texte-2); font-size: .8125rem; }
 .wimsbody input.nova-seq-mot-inutile { background: var(--nova-surface-2); color: var(--nova-texte-2); }
 

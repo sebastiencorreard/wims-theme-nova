@@ -76,3 +76,8 @@
 !! _widgets/cadeau-recu.phtml (accueil de l'eleve, nova.js cadeauRecu, 2026-12-08)
 <template id="nova-cadeau-recu" data-n="$nova_cr" data-texte="+%n pièces offertes par ton professeur" data-texte1="+1 pièce offerte par ton professeur"></template>
 !exit
+
+:seq-aucun
+!! _widgets/sequences.phtml (aucun numero de sequence ; nova.js sequencesNumero, 2026-12-09) : sequence sans titre.
+<span id="nova-seq-sans-numero" hidden data-seq-n="Séquence %1"></span>
+!exit

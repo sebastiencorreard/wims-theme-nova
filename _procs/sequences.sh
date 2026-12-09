@@ -5,8 +5,9 @@
 #     d'un cran (moveup.proc) : memes fichiers, permutes en rotation : seq/.sequenceN et .SN (conditions d'acces).
 #     Index seq/.sequences et seq/.seqinverse renumerotes aussi (WIMS les refait a l'affichage suivant : sheetindex).
 #     Les plages (.SN) des classes en partage des sequences suivent aussi (2026-11-19).
-#   sequences.sh <wims_home> <classe> numero oui|non
-#     Option « numero seul, sans mot generique » : ligne sequence_nova_numero du fichier seq/.def.
+#   sequences.sh <wims_home> <classe> numero oui|non|aucun
+#     Numerotation des sequences, ligne sequence_nova_numero du fichier seq/.def : yes = numero seul, no = mot et numero,
+#     aucun = titre seul pour les eleves (2026-12-09, utilisateur ; valeur ajoutee, une version plus ancienne montre le mot).
 #   sequences.sh <wims_home> <classe> plages
 #     Plage d'affichage de chaque sequence (fichier .SN de la classe, ecrit par WIMS : vide = pour tous, « none » = cachee,
 #     sinon >AAAAMMJJ.HH:MM (debut), <AAAAMMJJ.HH:MM (fin) et adresses IP ; « \nom » = variable technique), sur une ligne :
@@ -74,7 +75,7 @@ if [ "$action" = copier ]; then
 fi
 
 if [ "$action" = numero ]; then
-  case "$4" in oui) v=yes;; non) v=no;; *) echo valeur; exit 0;; esac
+  case "$4" in oui) v=yes;; non) v=no;; aucun) v=aucun;; *) echo valeur; exit 0;; esac
   if [ -f seq/.def ] && grep -aq '^!set sequence_nova_numero=' seq/.def; then
     sed -i "s/^!set sequence_nova_numero=.*/!set sequence_nova_numero=$v/" seq/.def
   else

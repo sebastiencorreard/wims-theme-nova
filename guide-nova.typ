@@ -2755,7 +2755,7 @@ action, pour qu'un rechargement ne la rejoue pas.
   [`nova_replis=<…>`], [enregistre les classes repliées sur l'accueil d'une structure], [`replis-classes.phtml`],
   [`nova_propager=<quoi>`], [recopie des réglages vers les zones dépendantes], [`propager.phtml`],
   [`nova_desactiver=<type>…`], [désactive une ressource malgré un refus de WIMS], [`desactiver.phtml`],
-  [`nova_seq_de`, `nova_seq_vers`, `nova_seq_numero`], [déplace une séquence (chiffres) ; choisit d'afficher le numéro seul (`oui`, `non`)], [`sequences.phtml`],
+  [`nova_seq_de`, `nova_seq_vers`, `nova_seq_numero`], [déplace une séquence (chiffres) ; choisit la numérotation : `non` mot et numéro, `oui` numéro seul, `aucun` titre seul pour les élèves], [`sequences.phtml`],
   [`nova_seq_plage`, `nova_seq_mode`, `nova_seq_debut`, `nova_seq_fin`], [plage d'affichage d'une séquence : numéro, `tous`, `cachee` ou `plage`, dates `AAAAMMJJHHMM` (chiffres)], [`sequences.phtml`],
   [`nova_ex_n`, `nova_ex_contenu`], [contenu d'un examen en préparation : numéro (chiffres), contenu entier en octets latin-1 écrits en hexadécimal (enregistrements séparés par 1e, champs par 1f ; `_procs/examen.sh ecrire`)], [`examen-contenu.phtml`],
   [`nova_seq_partage=1`], [la même plage aussi dans les classes qui partagent les séquences (adresse de la liste, ou champ du formulaire de la page Modifier)], [`sequences.phtml`],
@@ -2777,7 +2777,7 @@ action, pour qu'un rechargement ne la rejoue pas.
   [`classes/<c>/.nova_cadeaux`], [pièces offertes depuis cette classe ou zone : lignes `cadeau <id> <AAAAMMJJ> <n> <élèves>` et `message <id> <AAAAMMJJ>` (message enregistré sans cadeau) ; non sauvegardé],
   [`classes/<c>/.nova_menu_<login>`, `.nova_menu_modtool_<login>`, `.nova_menu_p_<module>_<login>`], [choix de menu de l'enseignant : accueil, modtool, une page donnée],
   [`classes/<c>/.nova_replis_<login>`], [classes repliées par l'enseignant sur l'accueil d'une structure],
-  [`classes/<c>/seq/.def`], [ligne `sequence_nova_numero` ajoutée par Nova (la classe affiche le numéro seul des séquences)],
+  [`classes/<c>/seq/.def`], [ligne `sequence_nova_numero` ajoutée par Nova : `yes` numéro seul, `aucun` (2026-12-09) titre seul pour les élèves, petit numéro gris pour l'enseignant, « Séquence 3 » si pas de titre ; `no` ou absente : mot et numéro de WIMS. Une version plus ancienne de Nova lit `aucun` comme `no`],
   [`classes/<c>/.S<n>`], [plage d'affichage de la séquence `n` (fichier de WIMS, même format) : Nova l'écrit aussi, depuis la fenêtre « Affichage aux élèves » de la page des séquences],
 )
 Les fichiers de `score/` sont sauvegardés, restaurés et effacés par WIMS avec les notes de l'élève. Ceux de la racine

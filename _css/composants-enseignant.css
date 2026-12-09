@@ -640,6 +640,9 @@ html.nova-sans-animation .wimsbody :is(.nova-seq-inter, .nova-logo-inter) input,
 /* Aucun numéro : petit numéro gris dans la liste de l'enseignant. */
 .wimsbody .wims_seq_id.nova-seq-num-gris, .wimsbody .nova-seq-tete .wims_seq_id.nova-seq-num-gris { padding: 0; border: 0; color: var(--nova-texte-2); font-size: .8125rem; font-weight: 600; letter-spacing: 0; text-transform: none; }
 .wimsbody a.nova-seq-ajouter { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 0 auto; padding-inline: 12px; }
+/* Ligne 1 : interrupteur, « Ajouter une séquence » à droite ; ligne 2 : numérotation (2026-12-09, utilisateur). */
+.wimsbody .nova-seq-reglages > a.nova-seq-ajouter { order: 1; }
+.wimsbody .nova-seq-reglages > .nova-seq-numerotation { order: 2; flex-basis: 100%; }
 .wimsbody a.nova-seq-ajouter::before { content: none; }
 .wimsbody .nova-seq-reglages-envoi { margin: 0 0 var(--nova-e2); color: var(--nova-lien); font-weight: 700; }
 .wimsbody .nova-seq-reglages-envoi:empty { display: none; }

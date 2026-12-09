@@ -21,17 +21,15 @@ l'enseignant ou le site ne l'active pas (page « Réglages de Nova » de la conf
 - Avatar : si la classe le propose, chaque élève peut **montrer son avatar à sa classe** (non au départ) et voir la page « Avatars de ma classe » : l'avatar porté de ceux qui le montrent, avec leur prénom et l'initiale du nom ; rien d'autre n'est montré.
 - Examens et feuilles : quand l'enseignant a fermé les exercices pour un moment (restriction d'accès), ils sont grisés et non cliquables, avec un message qui dit jusqu'à quand ; les cartes de l'accueil portent « Fermé pour le moment ». Ouvrir un exercice d'examen à ce moment-là coûtait un essai sans pouvoir répondre.
 - Avatar : nouvel onglet **Marques** avec un premier objet, la **bulle C.P. Company**, posée à droite de la poitrine, et les logos **Carhartt, Le Coq Sportif, Puma, Adidas, Nike, On, Stüssy et Subdued**, au centre sous le col (à droite sur un tee-shirt à motif ou une veste) ; 4 pièces chacun ; logos en blanc, en noir sur un vêtement blanc ou jaune.
-- Mes notes : chaque feuille porte le titre de sa séquence au lieu de « Séq. 7 » (séquences ouvertes ; aussi dans le détail d'un élève vu par l'enseignant).
 
 ### Corrections
 - Message de la classe, titre ou commentaire d'un DM, message du forum… : un « :) », un intervalle « [0 ; 1[ » ou une parenthèse restée ouverte ne provoque plus la page d'erreur « parenthèses mal fermées » de WIMS ; le texte s'affiche tel qu'il a été tapé.
 - Exercices à étiquettes à déplacer : quand la page bouge après son affichage, les étiquettes se réalignent d'elles-mêmes sur les cases (avant : une étiquette déposée tombait à côté de sa case jusqu'à un zoom).
-- Page Notes : une feuille placée dans deux séquences n'apparaît plus qu'une fois dans la liste des feuilles (« 4, 8/18 : … »).
-- Mes notes (et détail d'un élève vu par l'enseignant) : une feuille placée dans deux séquences n'a plus qu'une carte (« Chapitre 4, 8 »).
 
-## 1.5 — 28 novembre 2026
+## 1.5 — 1er décembre 2026 (commit 96c2bb5)
 
 ### Élèves
+- Mes notes : chaque feuille porte le titre de sa séquence au lieu de « Séq. 7 » (séquences ouvertes ; aussi dans le détail d'un élève vu par l'enseignant).
 - Mes notes : plus de ligne de la classe ni d'identifiant, haut de page resserré (plus de notes à l'écran).
 - Mes notes : « Revoir mes réponses » dans chaque examen passé et bouton « Détail des examens » en tête de la section (quand la classe le permet).
 - Choix de la langue : seulement les langues que Nova traduit en entier (français, anglais, espagnol, italien).
@@ -89,6 +87,8 @@ l'enseignant ou le site ne l'active pas (page « Réglages de Nova » de la conf
 - « Désactiver malgré le partage » : un Oui enregistré avec une version précédente compte comme expiré ; le réactiver au besoin (valable 24 h).
 
 ### Corrections
+- Page Notes : une feuille placée dans deux séquences n'apparaît plus qu'une fois dans la liste des feuilles (« 4, 8/18 : … »).
+- Mes notes (et détail d'un élève vu par l'enseignant) : une feuille placée dans deux séquences n'a plus qu'une carte (« Chapitre 4, 8 »).
 - Accueil de l'enseignant : la colonne « No » des documents, feuilles et examens se trie dans l'ordre des nombres (2 avant 11).
 - Réponse d'un exercice : les questions écrites en formule (fractions) gardent leur forme dans le tableau « n réponses justes sur N », et un exercice qui ne montre pas les réponses n'affiche plus de cases vides.
 - Exercice chronométré à plusieurs questions : le bandeau « Temps écoulé » reste affiché aux questions suivantes, jusqu'à la fin de l'exercice.

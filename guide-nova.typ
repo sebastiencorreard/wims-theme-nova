@@ -1974,6 +1974,17 @@ découlent de l'ordre dans lequel WIMS assemble une page : relire le @assemblage
   écrire.
 ]
 
+#piege[Texte coupé dans un tableau de la fenêtre « À propos »][
+  Dans la fenêtre « À propos » d'un exercice, les adresses et le code d'intégration s'arrêtent au bord du tableau.
+][
+  Un tableau de WIMS est dans un `div.table-scroll` (défilement horizontal). Une adresse d'un seul tenant fixe la
+  largeur minimale de sa colonne : le tableau dépasse sa boîte, la suite est cachée.
+][
+  `overflow-wrap: anywhere` sur les `td` (pas `break-word`, qui ne réduit pas la largeur minimale d'une cellule), jamais
+  sur les `th` : les intitulés se couperaient au milieu des mots (« Solutio n »). Règle de `_css/contenu.css`, limitée à
+  `#wimsmhelp`.
+]
+
 #piege[L'ancien aspect après une mise à jour][
   Après le dépôt d'une nouvelle version, un utilisateur voit encore l'ancien aspect, parfois des jours.
 ][

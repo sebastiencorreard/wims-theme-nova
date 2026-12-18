@@ -353,6 +353,10 @@ html.nova-loupe-ouverte { overflow: hidden; }
 .wimsbody .tox .tox-toolbar__group { flex-wrap: wrap; }
 /* Code : revient à la ligne partout, fenêtres d'aide (#wimsmhelp) comprises. */
 pre, pre .tt, .wimsbody .tt { white-space: pre-wrap; overflow-wrap: anywhere; }
+/* Fenêtres d'aide (« À propos » d'un exercice, 2026-12-18) : adresses et code d'intégration d'un seul tenant ; sans coupure,
+ * le tableau dépassait sa boîte .table-scroll et le texte paraissait tronqué. */
+#wimsmhelp .wimsbody table.wimstable :is(td, caption) { overflow-wrap: anywhere; }
+#wimsmhelp .wimsbody table.wimstable textarea { max-width: 100%; box-sizing: border-box; }
 
 /* ---------- Téléphone et tablette ---------- */
 @media (max-width: 1023.98px) {

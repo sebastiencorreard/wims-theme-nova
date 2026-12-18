@@ -136,6 +136,19 @@ span.tooltip { color: var(--nova-lien); }
 :where(html:not(.nova-std-listes)) .wims_subclasses li:has(> .wims_classes_direct_program) { display: flex; flex-wrap: wrap; align-items: center; gap: var(--nova-e2); }
 :where(html:not(.nova-std-listes)) .wims_subclasses li:has(> .wims_classes_direct_program) > ul { display: contents; }
 :where(html:not(.nova-std-listes)) .wims_subclasses li:has(> .wims_classes_direct_program) > ul > li { padding: 0; }
+/* Types de zones affichés (2026-12-19, utilisateur ; nova.js zonesTypes) : cases en tête du bloc, pastilles de la légende ;
+   types décochés masqués (classe nova-zones-sans-<c|p|o> du bloc) ; niveau sans zone visible masqué. Cours d'un programme
+   (sur sa ligne) jamais masqués par « Cours ». */
+.nova-zones-filtre { display: flex; flex-wrap: wrap; align-items: center; gap: var(--nova-e2) var(--nova-e3); margin: 0 0 var(--nova-e3); font-size: var(--nova-petit); color: var(--nova-texte-2); }
+.nova-zones-filtre .nova-zones-choix { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: inherit; font-weight: 400; cursor: pointer; }
+.nova-zones-filtre .nova-zones-choix > input { flex: none; width: 16px; height: 16px; margin: 0; }
+.nova-zones-filtre .nova-zones-choix > input:disabled + span { opacity: .85; }
+.nova-zones-filtre .nova-zones-choix > input:not(:checked) + span { opacity: .55; }
+.nova-zones-sans-c .wims_subclasses li:has(> .wims_classes_direct_class),
+.nova-zones-sans-p .wims_subclasses li:has(> .wims_classes_direct_program),
+.nova-zones-sans-o .wims_subclasses li:has(> .wims_classes_direct_course):not(li:has(> .wims_classes_direct_program) > ul > li),
+.wims_subclasses li.nova-zones-vide,
+.nova-zones-sans-c .wims_subclasses .nova-replis-bouton { display: none; }
 /* Titre d'une zone : la pastille, en plus grand, sans cadre. */
 h1.wims_title [class^="wims_classes_direct_"] { padding: .05em .45em .1em .35em; border-radius: var(--nova-rayon-carte); }
 /* Légende : les mêmes pastilles, en petit, alignées. */

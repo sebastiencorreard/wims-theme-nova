@@ -94,6 +94,117 @@
     });
   }
 
+  /* Zones de travail de l'accueil d'une structure, enseignant (2026-12-19, utilisateur) : (1) les cours remontent au niveau des
+   * classes (WIMS les met sous leur classe) ; chaque niveau range ses zones : classes, programmes, cours (ordre de WIMS dans
+   * chaque type) ; (2) ligne « Afficher : Classes, Programmes, Cours » (cases, pastilles de la légende) en tête du bloc, choix
+   * gardé sur le serveur pour l'enseignant (#nova-replis data-zones : « z » + types masqués c/p/o ; envoi nova_zones= à
+   * l'accueil, 1,2 s après le dernier clic, comme replisClasses). Un niveau sans zone visible est masqué ; la dernière case
+   * cochée ne se décoche pas. Cases seulement s'il y a au moins deux types. Après coursProgramme (noms des classes lus dans
+   * l'arbre de WIMS). Réglage « Feuilles et examens en liste » : rien. */
+  function zonesTypes() {
+    var source = document.getElementById('nova-replis');
+    var regle = document.getElementById('nova-zones-style');
+    if (!source || standard('listes')) { if (regle && standard('listes')) regle.remove(); return; }
+    var TYPES = ['c', 'p', 'o'], NOMS = { c: 'class', p: 'program', o: 'course' };
+    var typeDe = function (li) {
+      for (var k = 0; k < TYPES.length; k++) if (li.querySelector(':scope > .wims_classes_direct_' + NOMS[TYPES[k]])) return TYPES[k];
+      return '';
+    };
+    var arbres = Array.prototype.filter.call(document.querySelectorAll('.wimsbody ul.wims_subclasses'), function (u) { return !u.parentNode.closest('ul.wims_subclasses'); });
+    if (!arbres.length) { if (regle) regle.remove(); return; }
+    var presents = {};
+    arbres.forEach(function (arbre) {
+      // (1) Cours d'une classe : à côté d'elle (pas ceux d'un programme, montrés sur sa ligne).
+      Array.prototype.forEach.call(arbre.querySelectorAll('li'), function (li) {
+        if (typeDe(li) !== 'c') return;
+        var sous = li.querySelector(':scope > ul');
+        if (!sous) return;
+        var cours = Array.prototype.filter.call(sous.children, function (x) { return typeDe(x) === 'o'; });
+        cours.forEach(function (x) { x.classList.remove('inline'); li.parentNode.appendChild(x); });
+        if (!sous.children.length) sous.remove();
+      });
+      // Ordre dans chaque liste : classes, programmes, cours, puis le reste (niveaux...).
+      [arbre].concat(Array.prototype.slice.call(arbre.querySelectorAll('ul.wims_subclasses'))).forEach(function (u) {
+        var rangs = Array.prototype.slice.call(u.children);
+        var ordre = function (li) { var t = typeDe(li); return t ? TYPES.indexOf(t) : 3; };
+        rangs.forEach(function (li, i) { li.novaRang = i; var t = typeDe(li); if (t) presents[t] = true; });
+        rangs.sort(function (x, y) { return (ordre(x) - ordre(y)) || (x.novaRang - y.novaRang); });
+        if (rangs.some(function (li, i) { return li !== u.children[i]; })) rangs.forEach(function (li) { u.appendChild(li); });
+      });
+    });
+    var types = TYPES.filter(function (t) { return presents[t]; });
+    var masques = (source.getAttribute('data-zones') || '').replace(/^z/, '').split('').filter(function (t) { return types.indexOf(t) >= 0; });
+    if (types.length < 2) masques = [];
+    if (masques.length >= types.length) masques = [];
+    var appliquer = function () {
+      arbres.forEach(function (arbre) {
+        var boite = arbre.closest('details') || arbre.parentNode;
+        TYPES.forEach(function (t) { boite.classList.toggle('nova-zones-sans-' + t, masques.indexOf(t) >= 0); });
+        // Niveau sans zone visible : masqué.
+        Array.prototype.forEach.call(arbre.querySelectorAll('li'), function (li) {
+          if (!li.querySelector(':scope > .wims_classes_direct_level')) return;
+          var vu = Array.prototype.some.call(li.querySelectorAll(':scope > ul > li'), function (x) { var t = typeDe(x); return !t || masques.indexOf(t) < 0; });
+          li.classList.toggle('nova-zones-vide', !vu);
+        });
+      });
+    };
+    appliquer();
+    if (regle) regle.remove();
+    if (types.length < 2) return;
+    var attente = null;
+    var envoyer = function (garder) {
+      if (attente) { clearTimeout(attente); attente = null; }
+      if (!window.fetch) return;
+      fetch(lienAccueil('&nova_zones=z' + masques.join('')), { credentials: 'same-origin', keepalive: !!garder }).catch(function () { /* choix perdu */ });
+    };
+    window.addEventListener('pagehide', function () { if (attente) envoyer(true); });
+    arbres.forEach(function (arbre) {
+      var ligne = document.createElement('div');
+      ligne.className = 'nova-zones-filtre';
+      ligne.setAttribute('role', 'group');
+      var titre = document.createElement('span');
+      titre.className = 'nova-zones-filtre-titre';
+      titre.textContent = source.getAttribute('data-zones-afficher') || 'Show:';
+      ligne.appendChild(titre);
+      ligne.setAttribute('aria-label', titre.textContent.replace(/\s*:\s*$/, ''));
+      var cases = [];
+      types.forEach(function (t) {
+        var l = document.createElement('label');
+        l.className = 'nova-zones-choix';
+        var c = document.createElement('input');
+        c.type = 'checkbox';
+        c.checked = masques.indexOf(t) < 0;
+        var pastille = document.createElement('span');
+        pastille.className = 'wims_classes_direct_' + NOMS[t];
+        pastille.textContent = source.getAttribute('data-zones-' + t) || NOMS[t];
+        l.appendChild(c);
+        l.appendChild(pastille);
+        ligne.appendChild(l);
+        cases.push([c, t]);
+        c.addEventListener('change', function () {
+          masques = masques.filter(function (x) { return x !== t; });
+          if (!c.checked) masques.push(t);
+          document.querySelectorAll('.nova-zones-filtre').forEach(function (f) { f.novaSync(); });
+          appliquer();
+          if (attente) clearTimeout(attente);
+          attente = setTimeout(function () { envoyer(false); }, 1200);
+        });
+      });
+      // Cases de toutes les lignes alignées sur le choix ; la dernière cochée reste cochée.
+      ligne.novaSync = function () {
+        var restantes = types.length - masques.length;
+        cases.forEach(function (x) { x[0].checked = masques.indexOf(x[1]) < 0; x[0].disabled = x[0].checked && restantes === 1; });
+      };
+      ligne.novaSync();
+      var boite = arbre.closest('details');
+      var sommaire = boite && boite.querySelector(':scope > summary');
+      // Aligné sur l'arbre (marge intérieure de la liste de WIMS, 18 px au banc).
+      try { ligne.style.paddingLeft = getComputedStyle(arbre).paddingLeft; } catch (e) { /* sans alignement */ }
+      if (sommaire) sommaire.insertAdjacentElement('afterend', ligne);
+      else arbre.parentNode.insertBefore(ligne, arbre);
+    });
+  }
+
   // Accueil de l'enseignant en cartes (audit D4, 2026-11-14, utilisateur, maquette B) : bienvenue, échéance, Guide,
   // participants connectés et lien des séquences rangés dans une carte, avant celle des onglets (CSS). Cartes : aspect
   // seul, pas de réglage « thème standard ». Masqués avant son passage (contenu.css) : nova-cartes-pretes les révèle.

@@ -10,7 +10,7 @@
 !if nova_replis isin $nova_q
   !set nova_q=!replace internal & by $ $ in $nova_q
   !set nova_rv=!getopt nova_replis in $nova_q
-  !set nova_rt=!text select char n0123456789. in $nova_rv
+  !set nova_rt=!text select n0123456789. in $nova_rv
   !set nova_r1=!char 1 of $nova_rv
   !if $nova_rv!=$empty and $nova_rt=$nova_rv and $nova_r1=n
     !writefile wimshome/log/classes/$nova_mk/.nova_replis_$wims_user $nova_rv
@@ -24,8 +24,37 @@
     !set nova_rs=!append item html.nova-js .wims_subclasses > li:has(> .wims_classes_direct_level):has(a[href*="class=$nova_mk%2F$nova_r1%2F"]) > ul > li:has(> .wims_classes_direct_class) to $nova_rs
   !endif
 !next nova_r1
+!! Types de zones affiches (2026-12-19, utilisateur) : cases Classes, Programmes, Cours (nova.js zonesTypes), choix garde
+!! pour l'enseignant dans log/classes/<structure>/.nova_zones_<login> : << z >> puis les types MASQUES (c classes,
+!! p programmes, o cours), envoye a l'accueil avec nova_zones=. Regle #nova-zones-style servie avec la page (pas de
+!! clignotement), retiree par nova.js. Variables : nova_zv valeur (recue, puis gardee), nova_zt la meme filtree, nova_z1
+!! son premier caractere ; nova_zs selecteurs CSS des types masques.
+!if nova_zones isin $nova_q
+  !set nova_q=!replace internal & by $ $ in $nova_q
+  !set nova_zv=!getopt nova_zones in $nova_q
+  !set nova_zv=!char 1 to 8 of $nova_zv
+  !set nova_zt=!text select zcpo in $nova_zv
+  !set nova_z1=!char 1 of $nova_zv
+  !if $nova_zv!=$empty and $nova_zt=$nova_zv and $nova_z1=z
+    !writefile wimshome/log/classes/$nova_mk/.nova_zones_$wims_user $nova_zv
+  !endif
+!endif
+!set nova_zv=!sh cat $wims_home/log/classes/$nova_mk/.nova_zones_$wims_user 2>/dev/null | tr -cd 'zcpo' | head -c 8
+!reset nova_zs
+!if c isin $nova_zv
+  !set nova_zs=!append item html.nova-js .wimsbody .wims_subclasses li:has(> .wims_classes_direct_class) to $nova_zs
+!endif
+!if p isin $nova_zv
+  !set nova_zs=!append item html.nova-js .wimsbody .wims_subclasses li:has(> .wims_classes_direct_program) to $nova_zs
+!endif
+!if o isin $nova_zv
+  !set nova_zs=!append item html.nova-js .wimsbody .wims_subclasses li:has(> .wims_classes_direct_course):not(li:has(> .wims_classes_direct_program) > ul > li) to $nova_zs
+!endif
+!if $nova_zs!=$empty
+<style id="nova-zones-style">$nova_zs { display: none; }</style>
+!endif
 !read themes/$wims_theme/lang/name-textes.phtml.$lang replis_classes
 !if $nova_rs!=$empty
 <style id="nova-replis-style">$nova_rs { display: none; }</style>
 !endif
-!reset nova_rv nova_rt nova_r1 nova_rl nova_rs
+!reset nova_rv nova_rt nova_r1 nova_rl nova_rs nova_zv nova_zt nova_z1 nova_zs

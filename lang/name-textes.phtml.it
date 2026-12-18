@@ -32,7 +32,7 @@
 
 :replis_classes
 !! _widgets/replis-classes.phtml
-<span id="nova-replis" hidden data-valeur="$nova_rv" data-replier="Comprimi le %1 classi" data-replier1="Comprimi la classe" data-afficher="Mostra le %1 classi" data-afficher1="Mostra la classe"></span>
+<span id="nova-replis" hidden data-valeur="$nova_rv" data-zones="$nova_zv" data-zones-afficher="Mostra:" data-zones-c="Classi" data-zones-p="Programmi" data-zones-o="Corsi" data-replier="Comprimi le %1 classi" data-replier1="Comprimi la classe" data-afficher="Mostra le %1 classi" data-afficher1="Mostra la classe"></span>
 !exit
 
 :header

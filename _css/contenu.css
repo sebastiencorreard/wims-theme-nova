@@ -1160,6 +1160,9 @@ html.nova-qn-page .wimsbody #TABLE_userlist :is(tbody, tfoot) td:not(:first-chil
 .nova-qn-liste { flex: 1; min-height: 0; overflow-y: auto; margin: 0 10px; border: 1px solid var(--nova-bord); border-radius: var(--nova-rayon); }
 .nova-qn-groupe { padding: 6px 8px 2px; border-top: 1px solid var(--nova-bord); font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--nova-texte-2); }
 .nova-qn-groupe:first-child { border-top: 0; }
+/* Intitulé = case « tout cocher » du groupe (2026-12-18, utilisateur). */
+.nova-qn label.nova-qn-groupe { display: flex; align-items: center; gap: 8px; margin: 0; padding: 6px 8px 4px; font-size: 11px; font-weight: 700; line-height: 1.25; cursor: pointer; }
+.nova-qn label.nova-qn-groupe > input { flex: none; width: 15px; height: 15px; min-width: 0; margin: 0; }
 .nova-qn .nova-qn-option { display: flex; align-items: center; gap: 8px; min-height: 26px; margin: 0; padding: 2px 8px; font-size: 12.5px; font-weight: 400; line-height: 1.25; cursor: pointer; }
 .nova-qn .nova-qn-option + .nova-qn-option { border-top: 1px solid var(--nova-bord); }
 .nova-qn .nova-qn-option:hover { background: var(--nova-surface-2); }

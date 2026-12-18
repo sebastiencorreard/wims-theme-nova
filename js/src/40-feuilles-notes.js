@@ -569,7 +569,7 @@
     // liste, sans toucher au choix (localStorage nova_notes_masques : « feuilles », « examens », séparés par une virgule).
     var opts = Array.prototype.slice.call(choix.options);
     var estEx = function (o) { return /^E\d+$/.test(o.value); };
-    var cases = [];
+    var cases = [], groupesCases = [];
     var r1 = el('div', 'nova-qn-rang');
     r1.setAttribute('role', 'group');
     var masques = (lire('nova_notes_masques') || '').split(',');
@@ -655,9 +655,16 @@
       var dans = opts.filter(g[2]);
       if (!dans.length) return;
       var nomG = g[2] === estEx ? 'examens' : 'feuilles';
-      var tg = el('div', 'nova-qn-groupe', g[0]);
+      // Intitule du groupe = case « tout cocher » du groupe (2026-12-18, utilisateur) ; partielle si une partie seulement.
+      var tg = el('label', 'nova-qn-groupe');
       tg.setAttribute('data-groupe', nomG);
+      var cg = el('input');
+      cg.type = 'checkbox';
+      cg.addEventListener('change', function () { dans.forEach(function (o) { o.selected = cg.checked; }); maj(); });
+      tg.appendChild(cg);
+      tg.appendChild(document.createTextNode(g[0]));
       liste.appendChild(tg);
+      groupesCases.push([cg, dans]);
       var titres = dans.map(titreDe), p = prefixe(titres);
       dans.forEach(function (o, k) {
         var l = el('label', 'nova-qn-option');
@@ -685,6 +692,11 @@
 
     function maj() {
       cases.forEach(function (x) { x[0].checked = x[1].selected; });
+      groupesCases.forEach(function (x) {
+        var n = x[1].filter(function (o) { return o.selected; }).length;
+        x[0].checked = n === x[1].length;
+        x[0].indeterminate = n > 0 && n < x[1].length;
+      });
       choix.dispatchEvent(new Event('change', { bubbles: true }));
     }
     // Groupes masques de la liste (rangee 1) : bouton enfonce = groupe montre.

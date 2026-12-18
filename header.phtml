@@ -85,6 +85,28 @@
 !if ($module=adm/class/sheet or $module=adm/class/exam) and $wims_user=supervisor and $wims_class!=$empty
   !read themes/$wims_theme/_widgets/dupliquer.phtml
 !endif
+!! Fil d'Ariane de la page d'une feuille ou d'un examen = son titre (2026-12-18, utilisateur) : << Page de preparation >> /
+!! << Page de gestion >> de WIMS remplace pour une feuille, ajoute pour un examen (WIMS n'en met pas). nova_titre_0/1 : textes
+!! des surcharges lang/adm_class_sheet|exam_lang_names (absents avec le reglage std-textes : rien ne change).
+!! Variables : nova_fil texte de l'entree ; nova_fn nombre de lignes du fil ; nova_fd sa derniere ligne, puis les autres.
+!if ($module=adm/class/sheet or $module=adm/class/exam) and $wims_user=supervisor and $nova_titre_0!=$empty and $nova_titre_1!=$empty
+  !set nova_fil=$(nova_titre_$[min(max($activetest,0),1)])
+  !set nova_fil=!translate internal , to $ $ in $nova_fil
+  !set nova_fn=!linecnt $wims_ariane
+  !set nova_fd=!line $nova_fn of $wims_ariane
+  !if $module=adm/class/sheet and $nova_fn>0 and $nova_fd=sheetadmin,8
+    !if $nova_fn>1
+      !set nova_fd=!line 1 to $[$nova_fn-1] of $wims_ariane
+      !set wims_ariane=!append line "$nova_fil",8, to $nova_fd
+    !else
+      !set wims_ariane="$nova_fil",8,
+    !endif
+  !endif
+  !if $module=adm/class/exam and $exam>0 and ($job=$empty or $job=activate)
+    !set wims_ariane=!append line "$nova_fil $exam",8, to $wims_ariane
+  !endif
+  !reset nova_fil nova_fn nova_fd
+!endif
 !! Preparation d'une feuille ou d'un examen : bandeau d'etat et reglages en tuiles (js/nova.js, ficheRessource ; 2026-11-12).
 !if ($module=adm/class/sheet or $module=adm/class/exam) and $wims_user!=$empty
   !read themes/$wims_theme/_widgets/fiche-ressource.phtml

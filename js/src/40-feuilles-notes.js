@@ -968,11 +968,12 @@
         bloc.appendChild(teteE);
       } else bloc.appendChild(titreE);
       var carteE = el('div', 'nova-nd-carte'), restants = [];
-      // Sessions de chaque examen : mots "examen:commencees:permises" (_widgets/notes-detail.phtml).
-      var sessions = {}, srcS = document.getElementById('nova-notes-sessions');
+      // Sessions de chaque examen : mots "examen:commencees:permises:derniere date" (_widgets/notes-detail.phtml ; date en
+      // secondes, absente d'une page plus ancienne).
+      var sessions = {}, srcS = document.getElementById('nova-notes-sessions'), passes = [];
       ((srcS && srcS.getAttribute('data-sessions')) || '').trim().split(/\s+/).forEach(function (mot) {
-        var ms = /^(\d+):(\d+):(\d+)$/.exec(mot);
-        if (ms) sessions[ms[1]] = { faites: +ms[2], permises: +ms[3] };
+        var ms = /^(\d+):(\d+):(\d+)(?::(\d+))?$/.exec(mot);
+        if (ms) sessions[ms[1]] = { faites: +ms[2], permises: +ms[3], quand: ms[4] ? +ms[4] : 0 };
       });
       Array.prototype.forEach.call(examens.querySelectorAll('tbody > tr'), function (tr) {
         var td = tr.cells;
@@ -1001,8 +1002,11 @@
           det.appendChild(rev);
         }
         rang.appendChild(det);
-        carteE.appendChild(rang);
+        passes.push({ rang: rang, quand: se ? se.quand : 0, i: passes.length });
       });
+      // Examens passes du plus recent au plus ancien (2026-12-18, utilisateur) ; date inconnue : a la fin, ordre de WIMS.
+      passes.sort(function (a, b) { return (b.quand - a.quand) || (a.i - b.i); });
+      passes.forEach(function (x) { carteE.appendChild(x.rang); });
       if (restants.length) {
         var rep = el('details', 'nova-nd-restants');
         rep.appendChild(el('summary', '', pluriel(restants.length, texte('examen-restant', '%1 exam not taken yet'), texte('examens-restants', '%1 exams not taken yet'))));

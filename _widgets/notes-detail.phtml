@@ -11,7 +11,8 @@
 !! notesDetail). Lues dans score/<eleve>.exam (ligne << n 00 ... >> = debut de session, releve permanent) et exams/.exams
 !! (3e ligne d'un enregistrement = << duree essais >>). La note de chaque session n'est pas calculee ici (WIMS : Details des examens).
 !! Variables : nova_nu l'eleve (celui de la session, ou getuser de l'adresse, filtre : lettres, chiffres, _ - . @) ;
-!!   nova_ns mots "examen:sessions commencees:essais permis".
+!!   nova_ns mots "examen:sessions commencees:essais permis:derniere date" (date = plus grand 4e champ des lignes de
+!!   l'examen dans score/<eleve>.exam, secondes depuis 1970 ; ordre antichronologique de Mes notes, 2026-12-18, utilisateur).
 !if $job=getuser
 !! Haut de page allege (2026-11-28, utilisateur) : html.nova-nd-page (contenu.css) masque la ligne de la classe, le bloc
 !! nom + identifiant de WIMS et les espaces ; nova.js notesDetail met le nom (lien vers la fiche) dans le titre (enseignant).
@@ -25,7 +26,7 @@
   !endif
   !reset nova_ns
   !if $nova_nu!=$empty
-    !set nova_ns=!sh c="$wims_home/log/classes/$wims_class"; [ -f "$$c/score/$nova_nu.exam" ] && awk 'FNR==1 {f++} f==1 { if (substr($$0,1,1)==":") {n++; k=0} else {k++; if (k==2) t[n]=$$2} } f==2 && $$2=="00" {s[$$1]++} END { for (i=1;i<=n;i++) if (s[i]) printf "%d:%d:%d ", i, s[i], t[i] }' "$$c/exams/.exams" "$$c/score/$nova_nu.exam" 2>/dev/null
+    !set nova_ns=!sh c="$wims_home/log/classes/$wims_class"; [ -f "$$c/score/$nova_nu.exam" ] && awk 'FNR==1 {f++} f==1 { if (substr($$0,1,1)==":") {n++; k=0} else {k++; if (k==2) t[n]=$$2} } f==2 && $$2=="00" {s[$$1]++} f==2 && $$4+0 > d[$$1]+0 {d[$$1]=$$4+0} END { for (i=1;i<=n;i++) if (s[i]) printf "%d:%d:%d:%d ", i, s[i], t[i], d[i] }' "$$c/exams/.exams" "$$c/score/$nova_nu.exam" 2>/dev/null
   !endif
 !! Indicateur du bareme de chaque feuille (2026-11-22, utilisateur : la ligne d'un exercice montre l'indicateur qui compte
 !! pour la note) : 3e mot de la ligne <feuille+1> de sheets/.severity (0 cumul, 1 reussite, 2 acquis) ; absent ou

@@ -99,6 +99,47 @@
   // Lien de la session vers un autre module (cmd=new : valable depuis n'importe quelle page ; 2026-11-09).
   function lienSession(suite) { return lienAccueil('').replace('&module=home', '') + suite; }
 
+  /* Defilement de la page pendant un glisser natif (2026-12-19, utilisateur) : listes reordonnables de l'enseignant (contenu
+   * d'une feuille, d'un examen, d'une sequence). Chrome ne defile qu'au bord de la fenetre, cache par la barre et le fil
+   * d'Ariane fixes : remonter une carte bloquait. Pres du haut de la zone visible (sous ces barres) ou du bas, la page defile,
+   * plus vite pres du bord. Pose une fois (demarrer), enseignant seulement. */
+  function defilementGlisser() {
+    if (window.novaDefilementGlisser || !document.documentElement.classList.contains('nova-role-prof')) return;
+    window.novaDefilementGlisser = true;
+    // Vitesse en px par seconde, comptee en temps ecoule : pendant un glisser, certains navigateurs appellent rarement
+    // requestAnimationFrame ; chaque dragover fait aussi avancer.
+    var ZONE = 80, VITESSE = 1100, y = -1, haut = 0, boucle = 0, avant = 0;
+    function arreter() { y = -1; if (boucle) cancelAnimationFrame(boucle); boucle = 0; }
+    function avancer() {
+      var t = Date.now(), dt = Math.min(100, t - avant);
+      avant = t;
+      if (y < 0) return;
+      var bas = window.innerHeight, v = 0;
+      if (y < haut + ZONE) v = -VITESSE * Math.min(1, (haut + ZONE - y) / ZONE);
+      else if (y > bas - ZONE) v = VITESSE * Math.min(1, (y - (bas - ZONE)) / ZONE);
+      if (v) window.scrollBy(0, Math.round(v * dt / 1000));
+    }
+    function pas() { boucle = 0; if (y < 0) return; avancer(); boucle = requestAnimationFrame(pas); }
+    document.addEventListener('dragstart', function (ev) {
+      var t = ev.target;
+      if (!t || !t.closest || !t.closest('.wimsbody [draggable="true"]')) return;
+      // Bas des barres collees en haut (barre de WIMS, fil d'Ariane), mesure une fois au debut du glisser.
+      haut = 0;
+      ['#wimstopbox', 'body > nav:has(> .breadcrumbs)'].forEach(function (sel) {
+        var e = document.querySelector(sel);
+        if (!e) return;
+        var pos = getComputedStyle(e).position, r = e.getBoundingClientRect();
+        if ((pos === 'fixed' || pos === 'sticky') && r.top < 10 && r.bottom > haut) haut = r.bottom;
+      });
+      y = ev.clientY;
+      avant = Date.now();
+      if (!boucle) boucle = requestAnimationFrame(pas);
+    }, true);   // capture : le contenu d'un examen arrete la propagation (pastilles dans les cartes)
+    document.addEventListener('dragover', function (ev) { if (y >= 0 && ev.clientY > 0) { y = ev.clientY; avancer(); } }, true);
+    document.addEventListener('dragend', arreter, true);
+    document.addEventListener('drop', arreter, true);
+  }
+
   /* Actions portees par l'adresse (nova_desactiver, nova_propager, nova_couleur, achat ou choix de l'avatar, reglages du
    * site) : retirees de la barre d'adresse une fois la page lue, pour qu'Actualiser ou Precedent ne rejoue pas l'action
    * (audit du 2026-11-12). Appelee en dernier par demarrer(). */

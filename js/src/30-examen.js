@@ -719,6 +719,16 @@
    * (fenetre wims_check, pagesExamen). Liste des eleves : elevesListe (toutes les pages a « Part. suivant »).
    * Reglage notes-enseignant : tableau de WIMS et ses signes (signesExamens). Avant nova.js, le tableau est cache
    * (contenu.css, secours 3 s). */
+  // Date d'une session de WIMS (jj/mm/aaaa, aaaa-mm-jj ou aaaammjj, puis hh:mm) en cle triable aaaammjjhhmm ; '' si illisible.
+  function cleDate(t) {
+    var d = /(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(t), j, m, a;
+    if (d) { j = d[1]; m = d[2]; a = d[3]; }
+    else if ((d = /(\d{4})-?(\d{2})-?(\d{2})/.exec(t))) { a = d[1]; m = d[2]; j = d[3]; }
+    else return '';
+    var h = /(\d{1,2}):(\d{2})/.exec(t.slice(d.index + d[0].length));
+    var deux = function (x) { return ('0' + x).slice(-2); };
+    return a + deux(m) + deux(j) + (h ? deux(h[1]) + h[2] : '0000');
+  }
   function examensDetail() {
     var intro = document.querySelector('.wimsbody p.exampart');
     if (!intro) { examensAucun(); return; }
@@ -770,6 +780,7 @@
       if (!examens[num]) { examens[num] = { titre: m[2], lignes: [] }; ordre.push(num); }
       nbSessions++;
       var code = propre(c[0].textContent);
+      var cle = cleDate(c[3 + maxexo].textContent);
       var date = propre(c[3 + maxexo].textContent).replace(/\s*-\s*(\d\d?:\d\d)(:\d\d)?$/, POINT + '$1');
       var duree = propre(c[4 + maxexo].textContent).replace(/^(\d+) (\S+) (\d+)$/, '$1 $2 $3 s');
       var finie = !!duree;
@@ -848,10 +859,16 @@
         while (cb.firstChild) zone.appendChild(cb.firstChild);
       }
       ligne.appendChild(zone);
-      examens[num].lignes.push(ligne);
+      examens[num].lignes.push({ ligne: ligne, cle: cle, i: examens[num].lignes.length });
     });
     if (!ordre.length) { cadre.setAttribute('data-nova-detail', 'std'); return; }
-    ordre.sort(function (x, y) { return x - y; });
+    // Examens passes du plus recent au plus ancien, sessions de meme (2026-12-18, utilisateur) ; date illisible : ordre de WIMS.
+    var recent = function (num) { return examens[num].lignes.reduce(function (m, l) { return l.cle > m ? l.cle : m; }, ''); };
+    ordre.forEach(function (num) {
+      examens[num].lignes.sort(function (a, b) { return a.cle === b.cle ? a.i - b.i : (a.cle < b.cle ? 1 : -1); });
+      examens[num].recent = recent(num);
+    });
+    ordre.sort(function (x, y) { var a = examens[x].recent, b = examens[y].recent; return a === b ? x - y : (a < b ? 1 : -1); });
     var tout = el('div', 'nova-xd');
     var cartes = el('div', 'nova-xd-cartes');
     var resume = el('p', 'nova-xd-resume', compte(ordre.length, texte('examen-1', '%1 exam'), texte('examen-n', '%1 exams')) + POINT +
@@ -867,7 +884,7 @@
       tete.appendChild(h);
       tete.appendChild(el('span', 'nova-xd-compte', compte(ex.lignes.length, texte('session-1', '%1 session'), texte('session-n', '%1 sessions'))));
       carte.appendChild(tete);
-      ex.lignes.forEach(function (l) { carte.appendChild(l); });
+      ex.lignes.forEach(function (l) { carte.appendChild(l.ligne); });
       cartes.appendChild(carte);
     });
     // Legende des icones presentes.

@@ -7,6 +7,7 @@ l'enseignant ou le site ne l'active pas (page « Réglages de Nova » de la conf
 ## 1.6 — en préparation
 
 ### Enseignants
+- Détail des examens d'un élève : l'examen passé le plus récemment en premier, et ses sessions de la plus récente à la plus ancienne.
 - Page Notes, panneau « Quelles notes ? » : « Tout » retiré ; « Feuilles » et « Examens » masquent ou montrent leur groupe dans la liste ; la case de l'intitulé du groupe coche ou décoche tout le groupe.
 - Fil d'Ariane de la page d'une feuille ou d'un examen : son titre (« Contenu de la feuille 3 », « Modification de l'examen 2 »…), aussi sur ses sous-pages (série d'exercices, source) ; l'examen n'y apparaissait pas. Un exercice ouvert depuis la page de la feuille y ramène (avant : vue élève de la feuille).
 - Page d'un examen : le « Mode d'affichage » est parmi les réglages de base, plus dans « Options avancées ».

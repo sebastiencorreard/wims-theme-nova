@@ -198,6 +198,7 @@
           var n = Math.round(10 * r);   // note /10 arrondie, comme les couleurs de WIMS (scripts/adm/class/colors)
           li.setAttribute('data-niveau', n <= 0 ? 'zero' : n <= 3 ? 'rouge' : n <= 6 ? 'orange' : n <= 8 ? 'jaune' : 'vert');
           li.classList.add('nova-note');
+          noteMarquee(li, n);
           if (a) a.textContent = m[1] + '/' + m[2];
           notes++;
         }
@@ -1089,7 +1090,7 @@
         // Valeur et couleur de la ligne : indicateur (pourcentage ramene sur 10 pour la couleur), sinon qualite.
         var iVal = iInd >= 0 ? iInd : iQual;
         var v = fait ? nombre(td[iVal].textContent) : NaN;
-        var niv = niveau(Math.ceil(iVal === iInd && ind !== 2 ? v / 10 : v));
+        var note10 = Math.ceil(iVal === iInd && ind !== 2 ? v / 10 : v), niv = niveau(note10);
         var infos = [];
         var essais = null, phraseEssais = '';
         if (fait) {
@@ -1123,18 +1124,19 @@
                 var v = parseFloat(g.getAttribute('title'));
                 var c2 = el('i', 'nova-nd-n-' + (isNaN(v) ? 'np' : niveau(Math.round(v))));
                 c2.title = g.getAttribute('title') || '';
+                noteMarquee(c2, isNaN(v) ? NaN : Math.round(v));
                 essais.appendChild(c2);
               });
             }
           });
         }
-        lignes.push({ td: td, fait: fait, qual: qual, iVal: iVal, niv: niv, infos: infos, essais: essais, phraseEssais: phraseEssais });
+        lignes.push({ td: td, fait: fait, qual: qual, iVal: iVal, niv: niv, note10: note10, infos: infos, essais: essais, phraseEssais: phraseEssais });
       });
       var pNote = bloc1.querySelector('.nova-nd-pastille');
       if (pNote && lignes.length && !faits) pNote.classList.add('nova-nd-vide');   // rien de commencé : grise (maquette A)
       var seg = el('div', 'nova-nd-segments');
       seg.setAttribute('aria-hidden', 'true');
-      lignes.forEach(function (l) { seg.appendChild(el('i', 'nova-nd-n-' + l.niv)); });
+      lignes.forEach(function (l) { seg.appendChild(noteMarquee(el('i', 'nova-nd-n-' + l.niv), l.note10)); });
       if (lignes.length) resume.appendChild(seg);
       var bas = indicateurs.slice();
       if (lignes.length) bas.push(faits ? pluriel(faits, texte('commence', '%1 of %2 exercises started'), texte('commences', '%1 of %2 exercises started'), lignes.length) : texte('pas-commence', 'Not started yet'));
@@ -1144,7 +1146,7 @@
         var tete = el(l.fait ? 'summary' : 'div', 'nova-nd-ligne' + (l.fait ? '' : ' nova-nd-pas-fait'));
         tete.appendChild(el('span', 'nova-nd-num', propre(l.td[0].textContent)));
         tete.appendChild(el('span', 'nova-nd-nom', propre(l.td[1].textContent)));
-        var q = el('span', 'nova-nd-qualite nova-nd-n-' + l.niv, l.fait ? valeur(l.iVal, l.td[l.iVal]) : TIRET);
+        var q = noteMarquee(el('span', 'nova-nd-qualite nova-nd-n-' + l.niv, l.fait ? valeur(l.iVal, l.td[l.iVal]) : TIRET), l.note10);
         if (noms[l.iVal]) q.title = l.fait ? noms[l.iVal] : texte('pas-fait', 'Not done yet');
         tete.appendChild(q);
         if (!l.fait) { carte.appendChild(tete); return; }

@@ -37,6 +37,12 @@
    * recalculé ici, une fois les réglages du site et de la structure posés (reglagesStructure). */
   var CLES_STANDARD = ['menus', 'navigation', 'reponse', 'examens', 'textes', 'listes', 'menu-complet', 'dominos', 'tableaux', 'notes-eleve', 'notes-enseignant', 'liens'];
   function standard(k) { return document.documentElement.classList.contains('nova-std-' + k); }
+  // Note sur 10 d'un element colore par Nova (data-nova-note : 0 a 10, ou np) : la palette personnelle d'une classe
+  // (_widgets/couleurs-notes.phtml, 2026-12-18) colore par cet attribut ; sans elle, les classes de niveau Nova restent.
+  function noteMarquee(e, n) {
+    e.setAttribute('data-nova-note', isNaN(n) ? 'np' : String(Math.max(0, Math.min(10, n))));
+    return e;
+  }
   // Visiteur entre en anonyme dans une classe ouverte (header.phtml, 2026-11-27) : rien de personnel.
   function anonyme() { return document.documentElement.classList.contains('nova-anonyme'); }
 

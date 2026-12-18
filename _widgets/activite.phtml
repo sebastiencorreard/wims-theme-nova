@@ -190,7 +190,7 @@
     !ifval $nova_nv<1
       !set nova_cn=zero
     !endif
-  <li class="nova-activite-note"><span class="nova-activite-carre nova-activite-n-$nova_cn">$nova_ns</span><span class="nova-activite-exo"><strong>$nova_tt</strong><small>$nova_q</small></span></li>
+  <li class="nova-activite-note"><span class="nova-activite-carre nova-activite-n-$nova_cn" data-nova-note="$nova_nv">$nova_ns</span><span class="nova-activite-exo"><strong>$nova_tt</strong><small>$nova_q</small></span></li>
   !next nova_i
 </ul>
 !endif

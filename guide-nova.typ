@@ -900,6 +900,11 @@ confirme « Terminer » : elle n'a aucun menu latéral, donc ni bouton ☰ ni ch
   `_widgets/couleurs-notes.phtml` pour les tableaux de WIMS (une règle écrite par couleur de la classe), et à
   deux endroits de `40-feuilles-notes.js` pour ce que Nova dessine (chercher `'rouge'`) : les changer ensemble.
 + Vérifier le contraste du texte posé sur chaque couleur.
++ *Palette de la classe* : quand les couleurs des notes de la classe (Configuration › Apparence) ne sont pas une
+  palette par défaut de WIMS (liste dans `couleurs-notes.phtml`), le widget garde les couleurs de la classe : tableaux
+  de WIMS, graines `.wims_seed_item`, et tout élément que Nova colore et marque par `noteMarquee(e, note sur 10)`
+  (`00-commun.js`, attribut `data-nova-note`). Un nouvel élément coloré par niveau de note doit appeler `noteMarquee`.
+  Texte noir ou blanc selon la clarté du fond (`oklch(from …)`). Widget lu sur les pages `adm/` et l'accueil seulement.
 
 === Modifier un tableau de notes
 
@@ -1983,6 +1988,15 @@ découlent de l'ordre dans lequel WIMS assemble une page : relire le @assemblage
   `overflow-wrap: anywhere` sur les `td` (pas `break-word`, qui ne réduit pas la largeur minimale d'une cellule), jamais
   sur les `th` : les intitulés se couperaient au milieu des mots (« Solutio n »). Règle de `_css/contenu.css`, limitée à
   `#wimsmhelp`.
+]
+
+#piege[Une règle CSS d'un gabarit qui disparaît][
+  Une règle écrite dans un `<style>` d'un gabarit (`_widgets/…phtml`) est absente de la page, sans erreur.
+][
+  WIMS lit une ligne qui commence par « : » comme une étiquette de `!goto` : `:is(…) { … }` ou `:root { … }` en début
+  de ligne ne sont pas envoyés.
+][
+  Ne jamais commencer une ligne de CSS par « : » dans un gabarit : préfixer (`html :is(…)`, `html:root`).
 ]
 
 #piege[L'ancien aspect après une mise à jour][

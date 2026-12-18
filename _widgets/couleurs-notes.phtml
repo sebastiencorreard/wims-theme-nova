@@ -3,13 +3,18 @@
 !! d'apres la palette de la classe, une regle par couleur qui la remplace par le niveau Nova de la note
 !! (jetons --nova-note-*, palette A) : 0 blanc, 1-3 rouge, 4-6 orange, 7-8 jaune, 9-10 vert, non passe gris.
 !! Une couleur partagee par plusieurs notes prend le niveau de la plus haute (regle ecrite en dernier).
-!! Sans JavaScript, donc sans changement de couleur au chargement. Pages adm/ seulement (droits de lecture).
-!if $wims_class=$empty or adm/ notin $module
+!! Sans JavaScript, donc sans changement de couleur au chargement. Pages adm/ et accueil (home) seulement (droits de lecture).
+!! Palette personnelle de la classe (pas une palette par defaut de WIMS, 2026-12-18, utilisateur) : couleurs de WIMS gardees,
+!! texte noir ou blanc selon la clarte du fond (L d'OKLCH < 0,57 : blanc ; croisement des contrastes vers 0,56).
+!! Cote eleve : graines de WIMS (.wims_seed_item, couleur en ligne) et elements colores par nova.js (data-nova-note = note
+!! sur 10, ou np ; fonction noteMarquee) prennent la couleur de la classe ; contour fin pour qu'un fond blanc se voie.
+!if $wims_class=$empty or (adm/ notin $module and $module!=home)
   !exit
 !endif
 !! Variables (non effacees) : nova_sc palette de la classe (12 couleurs : notes 0 a 10, puis non passe), nova_np la
 !! couleur "non passe" ; nova_i rang, nova_c couleur, nova_n note, nova_l niveau Nova (zero, rouge, orange, jaune, vert),
-!! nova_b jeton de la bordure ; livret : nova_lo options, nova_lc palette.
+!! nova_b jeton de la bordure ; livret : nova_lo options, nova_lc palette ; nova_pc palette comparee, nova_perso yes/no
+!! (palette personnelle : couleurs de WIMS gardees).
 !set nova_sc=!defof class_scorecolor in wimshome/log/classes/$wims_class/.def
 !set nova_sc=!nonempty items $nova_sc
 !default nova_sc=#FF0000,#FF0000,#FF0000,#FF9922,#FF9922,#FF9922,#FFE338,#FFE338,#00B000,#008F00,#008F00,#FFFFFF
@@ -20,7 +25,31 @@
 !set nova_sc=!replace internal green  by #008F00 in $nova_sc
 !set nova_np=!item 12 of $nova_sc
 !default nova_np=#D3D3D3
+!! Palette choisie par l'enseignant (2026-12-18, utilisateur) : si les couleurs des notes 0 a 10 ne sont pas une palette par
+!! defaut de WIMS (scripts/adm/class/colors, scripts/adm/class/addclass, avec ou sans noms de couleurs), Nova garde les
+!! couleurs de la classe et ne pose que la couleur du texte (blanc sur fond fonce, sinon noir). nova_pc : 11 premieres
+!! couleurs en minuscules sans espaces ; nova_perso : yes si la palette est personnelle.
+!set nova_pc=!item 1 to 11 of $nova_sc
+!set nova_pc=!lower $nova_pc
+!set nova_pc=!nospace $nova_pc
+!set nova_perso=yes
+!if $nova_pc=#ff0000,#ff0000,#ff0000,#ff9922,#ff9922,#ff9922,#ffe338,#ffe338,#00b000,#008f00,#008f00 or $nova_pc=#ffffff,#ff0000,#ff0000,#ff0000,#ffa500,#ffa500,#ffa500,#ffff00,#ffff00,#00ff00,#00ff00 or $nova_pc=#ff0000,#ff0000,#ff0000,#ff0000,#ff9922,#ff9922,#ff9922,#ffe338,#ffe338,#008f00,#008f00
+  !set nova_perso=no
+!endif
 <style id="nova-couleurs-notes">
+!if $nova_perso=yes
+  !for nova_i=1 to 12
+    !set nova_c=!item $nova_i of $nova_sc
+    !if $nova_c!=$empty
+    !set nova_n=$[$nova_i-1]
+    !if $nova_i=12
+      !set nova_n=np
+    !endif
+td.wims_sheet_score[style*="background-color:$nova_c;"], .wims_score_bar_legend li[style$$="background-color:$nova_c"] { background: $nova_c !important; color: var(--nova-texte) !important; color: oklch(from $nova_c clamp(0, (0.57 - l) * 1000, 1) 0 0) !important; font-weight: 600; }
+html body :is(.wims_seed_item, #nova-specificite)[style$$="background-color:$nova_c"], html body :is([data-nova-note="$nova_n"], #nova-specificite) { background: $nova_c !important; box-shadow: inset 0 0 0 1px var(--nova-note-contour) !important; color: var(--nova-texte) !important; color: oklch(from $nova_c clamp(0, (0.57 - l) * 1000, 1) 0 0) !important; }
+    !endif
+  !next
+!else
 td.wims_sheet_score[style*="background-color:$nova_np;"], td.wims_sheet_score[style*="background-color:;"], .wims_score_bar_legend li[style$$="background-color:$nova_np"] { background: var(--nova-note-np) !important; }
 !for nova_i=1 to 11
   !set nova_c=!item $nova_i of $nova_sc
@@ -49,6 +78,7 @@ td.wims_sheet_score span[style$$="border-color:$nova_c"] { border-color: var(--n
   !endif
 !next
 td.wims_sheet_score[style*="background-color"], .wims_score_bar_legend li[style*="background-color"] { color: var(--nova-texte) !important; font-weight: 600; }
+!endif
 !if $module=adm/class/livret
 !! Livret de competences (modules/adm/class/livret, var.init) : palette du livret, ou de la classe ;
 !! style="background-color:X;" sur des td sans classe. Indice 1 = aucune note (non evalue) -> gris ;
@@ -61,6 +91,23 @@ td.wims_sheet_score[style*="background-color"], .wims_score_bar_legend li[style*
     !set nova_lc=!defof class_scorecolor in wimshome/log/classes/$wims_class/.def
   !endif
   !set nova_lc=!nonempty items $nova_lc
+  !! Palette personnelle : celle de la classe (option class), ou une palette du livret autre que celle par defaut.
+  !if class notin $nova_lo
+    !set nova_pc=!lower $nova_lc
+    !set nova_pc=!nospace $nova_pc
+    !set nova_perso=yes
+    !if $nova_pc=#9c9c9c,red,red,red,orange,orange,orange,yellow,yellow,green,green
+      !set nova_perso=no
+    !endif
+  !endif
+  !if $nova_perso=yes
+    !for nova_i=1 to 11
+      !set nova_c=!item $nova_i of $nova_lc
+      !if $nova_c!=$empty
+.wimsbody td[style*="background-color:$nova_c;"] { color: var(--nova-texte) !important; color: oklch(from $nova_c clamp(0, (0.57 - l) * 1000, 1) 0 0) !important; font-weight: 600; }
+      !endif
+    !next
+  !else
   !set nova_c=!item 1 of $nova_lc
 .wimsbody td[style*="background-color:$nova_c;"] { background: var(--nova-note-np) !important; color: var(--nova-texte) !important; }
   !for nova_i=2 to 11
@@ -80,5 +127,6 @@ td.wims_sheet_score[style*="background-color"], .wims_score_bar_legend li[style*
 .wimsbody td[style*="background-color:$nova_c;"] { background: var(--nova-note-$nova_l) !important; color: var(--nova-texte) !important; font-weight: 600; }
     !endif
   !next
+  !endif
 !endif
 </style>

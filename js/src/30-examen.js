@@ -812,6 +812,7 @@
           var v = nombre(s);
           val.textContent = s;
           val.classList.add('nova-nd-qualite', 'nova-nd-n-' + niveau(isNaN(v) ? NaN : Math.round(10 * v / max)));
+          noteMarquee(val, isNaN(v) ? NaN : Math.round(10 * v / max));
           a.title = texte('ouvrir', 'Exercise %1: %2').replace('%1', k + 1).replace('%2', s + '/' + max);
         }
         a.appendChild(val);

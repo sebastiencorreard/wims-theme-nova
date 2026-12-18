@@ -2833,6 +2833,7 @@ sans elles, la page prend ses valeurs par défaut.
   [`nova_menu_envoi`], [choix de menu en attente d'envoi au serveur, avec le prochain lien suivi],
   [`nova_menu_replie`], [groupes du menu repliés],
   [`nova_notes_panneau`], [page Notes : panneau « Quelles notes ? » ouvert (1) ou masqué (0), ordinateur seulement],
+  [`nova_notes_masques`], [page Notes : groupes masqués de la liste du panneau (« feuilles », « examens », séparés par une virgule)],
   [`nova_notes_menu`], [page Notes : menu de gauche montré (1) ou masqué (0)],
   [`nova_tri_no`], [accueil de l'enseignant : sens du tri de la colonne « No » par tableau (`{"wims_supervisor_sheet": "descending"}`), oublié par un tri sur une autre colonne],
   [`nova_menu_deplie`], [accueil du visiteur : groupes repliés par défaut (Documentation, Création de ressources) que l'on a dépliés],

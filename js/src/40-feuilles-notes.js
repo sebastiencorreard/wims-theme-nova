@@ -565,31 +565,34 @@
     fermer.setAttribute('aria-label', fermer.title);
     fermer.appendChild(ico('panneau-fermer'));
 
-    // Rangée 1 : Tout, Feuilles, Examens (un clic coche le groupe, un second le décoche).
+    // Rangée 1 : Feuilles, Examens (2026-12-18, utilisateur : plus de « Tout ») : un clic masque ou montre le groupe dans la
+    // liste, sans toucher au choix (localStorage nova_notes_masques : « feuilles », « examens », séparés par une virgule).
     var opts = Array.prototype.slice.call(choix.options);
     var estEx = function (o) { return /^E\d+$/.test(o.value); };
     var cases = [];
     var r1 = el('div', 'nova-qn-rang');
     r1.setAttribute('role', 'group');
-    var groupes = [['tout', t('tout-court', 'All'), function () { return true; }]];
+    var masques = (lire('nova_notes_masques') || '').split(',');
+    var groupes = [];
     if (opts.some(estEx) && opts.some(function (o) { return !estEx(o); })) {
-      groupes.push(['feuilles', t('feuilles-mot', 'Worksheets'), function (o) { return !estEx(o); }]);
-      groupes.push(['examens', t('examens-mot', 'Exams'), estEx]);
+      groupes.push(['feuilles', t('feuilles-mot', 'Worksheets')]);
+      groupes.push(['examens', t('examens-mot', 'Exams')]);
     }
     var puces = groupes.map(function (g) {
       var b = el('button', 'nova-qn-puce');
       b.type = 'button';
-      var i = ico('case');
+      var i = ico('oeil');
       b.appendChild(i);
       b.appendChild(document.createTextNode(g[1]));
+      var p = { b: b, i: i, nom: g[0], libelle: g[1] };
       b.addEventListener('click', function () {
-        var dans = opts.filter(g[2]);
-        var cocher = !dans.every(function (o) { return o.selected; });
-        dans.forEach(function (o) { o.selected = cocher; });
-        maj();
+        var k = masques.indexOf(g[0]);
+        if (k >= 0) masques.splice(k, 1); else masques.push(g[0]);
+        ecrire('nova_notes_masques', masques.filter(Boolean).join(','));
+        groupesVus();
       });
       r1.appendChild(b);
-      return { b: b, i: i, f: g[2] };
+      return p;
     });
     pan.appendChild(r1);
 
@@ -651,10 +654,14 @@
     [[t('feuilles-mot', 'Worksheets'), t('lettre-feuille', 'W'), function (o) { return !estEx(o); }], [t('examens-mot', 'Exams'), t('lettre-examen', 'E'), estEx]].forEach(function (g) {
       var dans = opts.filter(g[2]);
       if (!dans.length) return;
-      liste.appendChild(el('div', 'nova-qn-groupe', g[0]));
+      var nomG = g[2] === estEx ? 'examens' : 'feuilles';
+      var tg = el('div', 'nova-qn-groupe', g[0]);
+      tg.setAttribute('data-groupe', nomG);
+      liste.appendChild(tg);
       var titres = dans.map(titreDe), p = prefixe(titres);
       dans.forEach(function (o, k) {
         var l = el('label', 'nova-qn-option');
+        l.setAttribute('data-groupe', nomG);
         l.title = o.textContent.trim();
         var c = el('input');
         c.type = 'checkbox';
@@ -678,14 +685,20 @@
 
     function maj() {
       cases.forEach(function (x) { x[0].checked = x[1].selected; });
-      puces.forEach(function (p) {
-        var dans = opts.filter(p.f), plein = dans.length && dans.every(function (o) { return o.selected; });
-        p.b.setAttribute('aria-pressed', plein ? 'true' : 'false');
-        p.i.setAttribute('data-icone', plein ? 'case-cochee' : 'case');
-      });
       choix.dispatchEvent(new Event('change', { bubbles: true }));
     }
+    // Groupes masques de la liste (rangee 1) : bouton enfonce = groupe montre.
+    function groupesVus() {
+      puces.forEach(function (p) {
+        var vu = masques.indexOf(p.nom) < 0;
+        p.b.setAttribute('aria-pressed', vu ? 'true' : 'false');
+        p.i.setAttribute('data-icone', vu ? 'oeil' : 'oeil-barre');
+        p.b.title = t(vu ? 'qn-masquer' : 'qn-montrer', vu ? 'Hide from the list: %1' : 'Show in the list: %1').replace('%1', p.libelle);
+        Array.prototype.forEach.call(liste.querySelectorAll('[data-groupe="' + p.nom + '"]'), function (e) { e.style.display = vu ? '' : 'none'; });
+      });
+    }
     maj();
+    groupesVus();
 
     // Pilules au-dessus du tableau, avec les deux boutons de panneau ; cadre de WIMS caché (reste dans le formulaire).
     // Haut de page allégé (2026-11-28, utilisateur : « gagner de l'espace vertical ») : titre et ligne de la classe

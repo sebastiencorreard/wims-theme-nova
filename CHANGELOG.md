@@ -7,6 +7,7 @@ l'enseignant ou le site ne l'active pas (page « Réglages de Nova » de la conf
 ## 1.6 — en préparation
 
 ### Enseignants
+- Préparation d'un examen : « Informations générales » et « Contenu » s'enregistrent ensemble, comme pour les séquences : « Enregistrer » de l'un ou l'autre onglet garde les changements des deux (avant : le navigateur demandait de confirmer la sortie, et les changements de l'autre onglet étaient perdus) ; « Modifié : pensez à enregistrer » sur les deux onglets.
 - Couleurs des notes : une palette choisie par l'enseignant (Configuration › Apparence, « Dégradé de couleurs des scores ») est de nouveau respectée, dans les tableaux de notes comme chez l'élève (pastilles, barres, « Mes notes ») ; avec la palette par défaut de WIMS, Nova garde la sienne.
 - « Mes notes » et détail d'un élève : la carte « Moyenne globale » n'est plus affichée par défaut (elle compte aussi des feuilles et des examens auxquels l'élève n'a pas forcément accès) ; réglage « Moyenne globale sur Mes notes » à Oui pour la retrouver.
 - Séquences : nouvelle **numérotation** à trois choix, « Mot + numéro » (Chapitre 3), « Numéro » (3) ou « Aucune » (le titre seul pour les élèves, un petit numéro gris reste dans votre liste ; une séquence sans titre s'appelle « Séquence 3 ») ; sur la page Séquences (sur la même ligne que « Affichage en séquences » et « Ajouter une séquence » quand la place le permet) et dans Configurer, à la place de « Mot générique » et de la case « numéro seul ».

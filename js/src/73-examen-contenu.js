@@ -99,19 +99,54 @@
 
     // Bouton « Enregistrer » collant, sous les deux listes.
     var regler = function () {};
+    var envoi = false, infoTouche = false, formInfo = null;
     if (modifiable) {
       var pied = el('div', 'nova-ex-enreg');
       var bEnr = el('button', 'wims_button nova-ex-enregistrer', t('enregistrer'));
       bEnr.type = 'button';
       pied.appendChild(bEnr);
       panneau.appendChild(pied);
-      regler = barreEnregistrer(pied, zone, t('a-enregistrer'));
+      var reglerContenu = barreEnregistrer(pied, zone, t('a-enregistrer'));
       bEnr.addEventListener('click', enregistrer);
       window.addEventListener('beforeunload', function (e) { if (!envoi && etat() !== depart) { e.preventDefault(); e.returnValue = ''; } });
+      // Les deux onglets s'enregistrent ensemble (2026-12-18, utilisateur : « comme dans les sequences ») : un seul avis
+      // « Modifie » pour les deux, et l'un ou l'autre « Enregistrer » envoie le formulaire Informations generales de WIMS
+      // (GET, job=text) avec le contenu en champs caches nova_ex_n, nova_ex_contenu (lus par _widgets/examen-contenu.phtml,
+      // apres le traitement du formulaire par WIMS). Avant : enregistrer un onglet faisait perdre l'autre (alerte de sortie).
+      formInfo = document.querySelector('#examinfo form');
+      var saveInfo = formInfo && formInfo.querySelector('input[type="submit"][name="save"]');
+      var reglerInfo = function () {};
+      if (saveInfo) {
+        if (saveInfo.parentNode !== formInfo) reglerInfo = barreEnregistrer(saveInfo.parentNode, formInfo, t('a-enregistrer'));
+        var marquerInfo = function () { if (!infoTouche) { infoTouche = true; changer(); } };
+        formInfo.addEventListener('input', marquerInfo);
+        formInfo.addEventListener('change', marquerInfo);
+        var suivreEditeur = function (ed) {
+          if (!ed || (ed.id !== 'desc' && ed.id !== 'comment')) return;
+          ed.on('input change undo redo ExecCommand', function () { if (ed.isDirty()) marquerInfo(); });
+        };
+        if (window.tinymce && typeof window.tinymce.on === 'function') {
+          window.tinymce.on('AddEditor', function (e) { suivreEditeur(e.editor); });
+          if (window.tinymce.get) { suivreEditeur(window.tinymce.get('desc')); suivreEditeur(window.tinymce.get('comment')); }
+        }
+        // Envoi du formulaire (bouton de WIMS, touche Entree ou bouton du contenu) : contenu joint s'il a change.
+        formInfo.addEventListener('submit', function (e) {
+          if (e.submitter && e.submitter !== saveInfo) return;
+          Array.prototype.forEach.call(formInfo.querySelectorAll('input.nova-ex-joint'), function (x) { x.remove(); });
+          if (etat() !== depart) {
+            [['nova_ex_n', numero], ['nova_ex_contenu', contenuHex()]].forEach(function (c) {
+              var i = el('input', 'nova-ex-joint');
+              i.type = 'hidden'; i.name = c[0]; i.value = c[1];
+              formInfo.appendChild(i);
+            });
+          }
+          envoi = true;
+        });
+      }
+      regler = function (m) { reglerContenu(m); reglerInfo(m); };
     }
-    var envoi = false;
     function changer(texte) {
-      regler(etat() !== depart);
+      regler(infoTouche || etat() !== depart);
       if (texte) dire(texte);
     }
 
@@ -515,17 +550,34 @@
       }
       return o;
     };
+    function contenuHex() {
+      var rs = String.fromCharCode(30), us = String.fromCharCode(31);
+      return hex(cartes.filter(function (c) { return c.choix.length; }).map(function (c) {
+        return [String(c.poids).replace(',', '.'), c.choix.join(', '), c.titre, c.dep, c.opt, c.com].map(function (v) { return String(v).replace(/[\x1e\x1f\r\n]/g, ' '); }).join(us);
+      }).join(rs));
+    }
     function enregistrer() {
       if (envoi) return;
-      var rs = String.fromCharCode(30), us = String.fromCharCode(31);
-      var texte = cartes.filter(function (c) { return c.choix.length; }).map(function (c) {
-        return [String(c.poids).replace(',', '.'), c.choix.join(', '), c.titre, c.dep, c.opt, c.com].map(function (v) { return String(v).replace(/[\x1e\x1f\r\n]/g, ' '); }).join(us);
-      }).join(rs);
-      envoi = true;
       bEnr.disabled = true;
       bEnr.textContent = t('enregistrement');
       bEnr.classList.add('nova-en-cours');
-      location.href = lienSession('&cmd=new&module=adm%2Fclass%2Fexam&exam=' + encodeURIComponent(numero) + '&nova_ex_n=' + encodeURIComponent(numero) + '&nova_ex_contenu=' + hex(texte));
+      // Informations generales modifiees : leur formulaire part, avec le contenu (ecouteur « submit » ci-dessus).
+      var saveInfo = formInfo && formInfo.querySelector('input[type="submit"][name="save"]');
+      if (infoTouche && saveInfo) {
+        if (formInfo.requestSubmit) formInfo.requestSubmit(saveInfo); else saveInfo.click();
+        if (!envoi) {
+          // Formulaire refuse par le navigateur (champ invalide) : bouton rendu, onglet Informations generales montre.
+          bEnr.disabled = false;
+          bEnr.textContent = t('enregistrer');
+          bEnr.classList.remove('nova-en-cours');
+          var ongletInfo = document.querySelector('a[href="#examinfo"]');
+          if (ongletInfo) ongletInfo.click();
+          if (formInfo.reportValidity) formInfo.reportValidity();
+        }
+        return;
+      }
+      envoi = true;
+      location.href = lienSession('&cmd=new&module=adm%2Fclass%2Fexam&exam=' + encodeURIComponent(numero) + '&nova_ex_n=' + encodeURIComponent(numero) + '&nova_ex_contenu=' + contenuHex());
     }
     dessiner();
   }

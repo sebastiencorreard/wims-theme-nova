@@ -1670,6 +1670,18 @@ découlent de l'ordre dans lequel WIMS assemble une page : relire le @assemblage
   dans un fichier voisin puis `mv`. Au banc : empreinte (`md5sum`) des fichiers voisins avant et après l'essai.
 ]
 
+#piege[Enregistrer un onglet d'une page fait perdre l'autre][
+  Page d'un examen : enregistrer Informations générales après avoir modifié le Contenu déclenchait l'alerte de sortie du
+  navigateur, et le contenu était perdu (ou l'inverse).
+][
+  Les deux onglets ont deux envois distincts : le formulaire de WIMS (GET, `job=text`) et l'adresse du contenu lue par
+  `_widgets/examen-contenu.phtml`.
+][
+  Un seul envoi pour les deux : le formulaire de WIMS part, le contenu joint en champs cachés (le widget, lu après
+  `var.proc`, l'écrit après que WIMS a traité le formulaire) ; un avis « Modifié » commun (`73-examen-contenu.js`).
+  Faire de même pour toute page à onglets dont un onglet est enregistré par Nova.
+]
+
 #piege[Une page d'erreur de WIMS « résultat intermédiaire trop long »][
   La page entière est remplacée par l'erreur de WIMS dès qu'un widget lit beaucoup de données.
 ][
@@ -2782,7 +2794,7 @@ action, pour qu'un rechargement ne la rejoue pas.
   [`nova_desactiver=<type>…`], [désactive une ressource malgré un refus de WIMS], [`desactiver.phtml`],
   [`nova_seq_de`, `nova_seq_vers`, `nova_seq_numero`], [déplace une séquence (chiffres) ; choisit la numérotation : `non` mot et numéro, `oui` numéro seul, `aucun` titre seul pour les élèves], [`sequences.phtml`],
   [`nova_seq_plage`, `nova_seq_mode`, `nova_seq_debut`, `nova_seq_fin`], [plage d'affichage d'une séquence : numéro, `tous`, `cachee` ou `plage`, dates `AAAAMMJJHHMM` (chiffres)], [`sequences.phtml`],
-  [`nova_ex_n`, `nova_ex_contenu`], [contenu d'un examen en préparation : numéro (chiffres), contenu entier en octets latin-1 écrits en hexadécimal (enregistrements séparés par 1e, champs par 1f ; `_procs/examen.sh ecrire`)], [`examen-contenu.phtml`],
+  [`nova_ex_n`, `nova_ex_contenu`], [contenu d'un examen en préparation : numéro (chiffres), contenu entier en octets latin-1 écrits en hexadécimal (enregistrements séparés par 1e, champs par 1f ; `_procs/examen.sh ecrire`) ; dans l'adresse, ou en champs cachés du formulaire Informations générales quand les deux onglets s'enregistrent ensemble], [`examen-contenu.phtml`],
   [`nova_seq_partage=1`], [la même plage aussi dans les classes qui partagent les séquences (adresse de la liste, ou champ du formulaire de la page Modifier)], [`sequences.phtml`],
   [`nova_cadeau=<0 à 20>`, `nova_cadeau_id=<chiffres>`], [pièces offertes avec le message de la classe (`adm/class/motd`, formulaire « Modifier le message de la classe ») ; 0 : message sans cadeau ; un identifiant ne sert qu'une fois], [`cadeau.phtml`],
   [`nova_reglages=1` et un paramètre par réglage], [enregistre les réglages du site (formulaire de la page Apparence du gestionnaire)], [`reglages-site.phtml`],

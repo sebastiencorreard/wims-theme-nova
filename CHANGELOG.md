@@ -7,6 +7,7 @@ l'enseignant ou le site ne l'active pas (page « Réglages de Nova » de la conf
 ## 1.6 — en préparation
 
 ### Enseignants
+- Page d'un examen : le « Mode d'affichage » est parmi les réglages de base, plus dans « Options avancées ».
 - Dupliquer un examen ou une feuille : la copie s'appelle « <titre> (dupliqué) », puis « (dupliqué 2) », « (dupliqué 3) »… s'il y en a déjà, pour la distinguer de l'original.
 - Page d'une feuille ou d'un examen : titre « Modification de la feuille 3 » tant qu'elle est en préparation, « Contenu de la feuille 3 » une fois activée (contenu figé), au lieu de « Préparation de… ».
 - Séquence, page Modifier, « Dans la séquence » : un clic sur le titre d'une feuille ou d'un examen ouvre sa page, après un avertissement ; s'il y a des changements, « Enregistrer et ouvrir » les garde.

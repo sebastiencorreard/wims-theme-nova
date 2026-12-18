@@ -342,7 +342,8 @@
   var FICHE_ICONES = [
     ['expdate', 'calendrier', 1], ['weight', 'balance', 1], ['formulaA', 'calcul', 1], ['indivtechvar', 'engrenage', 1],
     ['exodescshow', 'oeil'], ['prpage', 'fichier'], ['allowtype', 'cadenas'], ['duration', 'chrono'], ['tries', 'repete'],
-    ['cutt', 'ciseaux', 1], ['exammode', 'ecran', 1]
+    // Mode d'affichage d'un examen : reglage de base (2026-12-18, utilisateur), plus dans les options avancees.
+    ['cutt', 'ciseaux', 1], ['exammode', 'ecran']
   ];
   function ficheRessource() {
     var tx = document.getElementById('nova-fiche-textes');

@@ -5,6 +5,9 @@
 !! formulaire de la page affiche (sinon un enregistrement remettrait l'ancien titre).
 !! Variables : nova_q requete ; nova_dj job demande ; nova_dq exam|sheet ; nova_dn numero de la copie ; nova_dt nouveau titre.
 !set nova_q=!sh printf '%s' "$$QUERY_STRING"
+!! Liens de WIMS en << &+job=duplicate >> (avec +, CLAUDE.md) : + retire avant !getopt (vecu le 2026-12-18 : seule
+!! l'adresse tapee marchait).
+!set nova_q=!replace internal &+ by & in $nova_q
 !set nova_q=!replace internal & by $ $ in $nova_q
 !set nova_dj=!getopt job in $nova_q
 !if $nova_dj=duplicate and $message!=$empty and $message=$name_duplicateok

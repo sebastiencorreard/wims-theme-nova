@@ -75,7 +75,7 @@
 
 :aide_moyenne
 !! _widgets/apparence-classe.phtml, apparence.phtml : aide repliee du reglage (2026-11-25)
-<details class="nova-app-detail nova-app-aide-detail" data-bouton="$wims_name_help" data-fermer="Close"><summary>$nova_std_changements</summary><ul><li>Yes (default): at the top of &quot;My scores&quot;, a card shows the student's average and, for the class, the minimum, average and maximum.</li><li>The same card appears in a student's detail seen by the teacher.</li><li>No: the card is removed; exam and sheet grades are still shown.</li></ul></details>
+<details class="nova-app-detail nova-app-aide-detail" data-bouton="$wims_name_help" data-fermer="Close"><summary>$nova_std_changements</summary><ul><li>Yes: at the top of &quot;My scores&quot;, a card shows the student's average and, for the class, the minimum, average and maximum.</li><li>The same card appears in a student's detail seen by the teacher.</li><li>No (default): the card is removed, since the average also counts sheets and exams the student may not have access to; exam and sheet grades are still shown.</li></ul></details>
 !exit
 
 :aide_seuil

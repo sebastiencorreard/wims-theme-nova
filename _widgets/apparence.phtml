@@ -62,10 +62,10 @@
   !set nova_fl=non
 !endif
 !set nova_checked_fil_$nova_fl=checked
-!! Carte de la moyenne globale de Mes notes (2026-11-16, utilisateur) : affichee par defaut.
-!set nova_nm=oui
-!if --nova-notes-moyenne: non isin $nova_f
-  !set nova_nm=non
+!! Carte de la moyenne globale de Mes notes (2026-11-16, utilisateur) : retiree par defaut (2026-12-18, utilisateur).
+!set nova_nm=non
+!if --nova-notes-moyenne: oui isin $nova_f
+  !set nova_nm=oui
 !endif
 !set nova_checked_nm_$nova_nm=checked
 !! Travail individualise (2026-11-18, utilisateur) : carte de la page de presentation, desactivee par defaut.

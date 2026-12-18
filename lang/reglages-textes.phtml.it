@@ -75,7 +75,7 @@
 
 :aide_moyenne
 !! _widgets/apparence-classe.phtml, apparence.phtml : aide repliee du reglage (2026-11-25)
-<details class="nova-app-detail nova-app-aide-detail" data-bouton="$wims_name_help" data-fermer="Chiudi"><summary>$nova_std_changements</summary><ul><li>Sì (predefinito): in cima a «I miei voti», una scheda mostra la media dello studente e, per la classe, il minimo, la media e il massimo.</li><li>La stessa scheda compare nel dettaglio di uno studente visto dal docente.</li><li>No: la scheda viene tolta; i voti di esami e fogli restano visibili.</li></ul></details>
+<details class="nova-app-detail nova-app-aide-detail" data-bouton="$wims_name_help" data-fermer="Chiudi"><summary>$nova_std_changements</summary><ul><li>Sì: in cima a «I miei voti», una scheda mostra la media dello studente e, per la classe, il minimo, la media e il massimo.</li><li>La stessa scheda compare nel dettaglio di uno studente visto dal docente.</li><li>No (predefinito): la scheda viene tolta, perché la media conta anche fogli ed esami a cui lo studente potrebbe non avere accesso; i voti di esami e fogli restano visibili.</li></ul></details>
 !exit
 
 :aide_seuil

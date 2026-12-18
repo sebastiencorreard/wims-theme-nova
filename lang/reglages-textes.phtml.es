@@ -75,7 +75,7 @@
 
 :aide_moyenne
 !! _widgets/apparence-classe.phtml, apparence.phtml : aide repliee du reglage (2026-11-25)
-<details class="nova-app-detail nova-app-aide-detail" data-bouton="$wims_name_help" data-fermer="Cerrar"><summary>$nova_std_changements</summary><ul><li>Sí (por defecto): al principio de «Mis notas», una tarjeta muestra la media del alumno y, para la clase, el mínimo, la media y el máximo.</li><li>La misma tarjeta aparece en el detalle de un alumno visto por el profesor.</li><li>No: se quita la tarjeta; las notas de exámenes y hojas siguen visibles.</li></ul></details>
+<details class="nova-app-detail nova-app-aide-detail" data-bouton="$wims_name_help" data-fermer="Cerrar"><summary>$nova_std_changements</summary><ul><li>Sí: al principio de «Mis notas», una tarjeta muestra la media del alumno y, para la clase, el mínimo, la media y el máximo.</li><li>La misma tarjeta aparece en el detalle de un alumno visto por el profesor.</li><li>No (por defecto): se quita la tarjeta, porque la media cuenta también hojas y exámenes a los que el alumno quizá no tiene acceso; las notas de exámenes y hojas siguen visibles.</li></ul></details>
 !exit
 
 :aide_seuil

@@ -2636,7 +2636,7 @@ listes séparées par des espaces.
     ("fil-fixe", [Fil d'Ariane de l'enseignant fixe sous la barre du haut, sur grand écran.]),
     ("decorations", [Décorations de saison de la barre.]),
     ("travail-individualise", [Carte « Travail individualisé » de l'onglet « Page de présentation » d'une feuille (`travailIndividualise`) ; `non` par défaut, `oui` la montre. Les pages déjà écrites restent affichées aux élèves.]),
-    ("notes-moyenne", [Carte « Moyenne globale » de « Mes notes » et du détail d'un élève vu par l'enseignant ; `non` la retire.]),
+    ("notes-moyenne", [Carte « Moyenne globale » de « Mes notes » et du détail d'un élève vu par l'enseignant ; `non` (défaut) la retire, `oui` l'affiche.]),
     ("seuil-reussi", [Exercice réussi (pastille verte) quand l'indicateur du barème dépasse ce pourcentage des points demandés, de 0 à 99 ; 90 par défaut (règle de WIMS). Accueil, séquences et page d'une feuille ; pas avec le réglage `listes`.]),
     ("desactivation-forcee", [Autorise « Désactiver quand même » une ressource partagée ou utilisée dans un examen, pendant 24 h (voir la ligne suivante). Vérifié aussi côté serveur.]),
     ("desactivation-forcee-fin", [Heure de fin (secondes depuis 1970) du « oui » précédent, écrite par la carte de la classe à l'activation (maintenant + 24 h, gardée tant qu'elle court). Un « oui » sans elle, ou dépassé, vaut « non » (nova.js `desactivationForceeActive`, `_procs/desactiver.sh`, `desactivables.sh`).]),

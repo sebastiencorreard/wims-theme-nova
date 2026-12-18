@@ -938,8 +938,9 @@
       if (petit) lib.appendChild(el('div', 'nova-nd-petit', propre(petit.textContent)));
       carteM.appendChild(lib);
       carteM.appendChild(pastille(b.textContent, max, 'nova-nd-pastille-grande'));
-      // Reglage --nova-notes-moyenne: non (classe, structure ou site) : ni carte, ni phrase de WIMS.
-      if (racineStyle().getPropertyValue('--nova-notes-moyenne').replace(/["']/g, '').trim() !== 'non') moy.parentNode.insertBefore(carteM, moy);
+      // Reglage --nova-notes-moyenne (classe, structure ou site ; non par defaut depuis le 2026-12-18, utilisateur : la moyenne
+      // compte aussi des feuilles et examens que l'eleve ne voit pas) : sans oui, ni carte, ni phrase de WIMS.
+      if (racineStyle().getPropertyValue('--nova-notes-moyenne').replace(/["']/g, '').trim() === 'oui') moy.parentNode.insertBefore(carteM, moy);
       moy.hidden = true;
     }
 

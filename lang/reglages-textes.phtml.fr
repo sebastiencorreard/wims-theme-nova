@@ -75,7 +75,7 @@
 
 :aide_moyenne
 !! _widgets/apparence-classe.phtml, apparence.phtml : aide repliee du reglage (2026-11-25)
-<details class="nova-app-detail nova-app-aide-detail" data-bouton="$wims_name_help" data-fermer="Fermer"><summary>$nova_std_changements</summary><ul><li>Oui (par défaut) : en tête de « Mes notes », une carte montre la moyenne de l'élève et, pour la classe, le minimum, la moyenne et le maximum.</li><li>La même carte apparaît dans le détail d'un élève vu par l'enseignant.</li><li>Non : la carte est retirée ; les notes des examens et des feuilles restent affichées.</li></ul></details>
+<details class="nova-app-detail nova-app-aide-detail" data-bouton="$wims_name_help" data-fermer="Fermer"><summary>$nova_std_changements</summary><ul><li>Oui : en tête de « Mes notes », une carte montre la moyenne de l'élève et, pour la classe, le minimum, la moyenne et le maximum.</li><li>La même carte apparaît dans le détail d'un élève vu par l'enseignant.</li><li>Non (par défaut) : la carte est retirée, car la moyenne compte aussi les feuilles et examens auxquels l'élève n'a pas forcément accès ; les notes des examens et des feuilles restent affichées.</li></ul></details>
 !exit
 
 :aide_seuil

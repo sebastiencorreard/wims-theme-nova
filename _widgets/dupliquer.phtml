@@ -1,0 +1,26 @@
+!! Nova : titre d'une copie d'examen ou de feuille (2026-12-18, utilisateur : << ajouter (duplique) a la fin >>). Lu par
+!! header.phtml sur adm/class/exam et adm/class/sheet (enseignant). WIMS (duplicate.proc, dans var.proc, avant ce widget) a
+!! cree la copie, en preparation, et l'a ouverte ($exam ou $sheet = son numero, $message = $name_duplicateok) ; on ajoute
+!! le suffixe de la langue au titre enregistre (_procs/dupliquer.sh) et a la variable title deja lue par var.proc, que le
+!! formulaire de la page affiche (sinon un enregistrement remettrait l'ancien titre).
+!! Variables : nova_q requete ; nova_dj job demande ; nova_dq exam|sheet ; nova_dn numero de la copie ; nova_dt nouveau titre.
+!set nova_q=!sh printf '%s' "$$QUERY_STRING"
+!set nova_q=!replace internal & by $ $ in $nova_q
+!set nova_dj=!getopt job in $nova_q
+!if $nova_dj=duplicate and $message!=$empty and $message=$name_duplicateok
+  !set nova_dq=exam
+  !set nova_dn=$exam
+  !if $module=adm/class/sheet
+    !set nova_dq=sheet
+    !set nova_dn=$sheet
+  !endif
+  !set nova_dn=!text select 0123456789 in $nova_dn
+  !read themes/$wims_theme/lang/enseignant.phtml.$lang
+  !if $nova_dn!=$empty and $nova_dup_suffixe!=$empty
+    !set nova_dt=!sh sh $wims_home/public_html/themes/$wims_theme/_procs/dupliquer.sh "$wims_home" "$wims_class" $nova_dq $nova_dn "$nova_dup_suffixe"
+    !if $nova_dt!=$empty
+      !set title=$nova_dt
+    !endif
+  !endif
+!endif
+!reset nova_q nova_dj nova_dq nova_dn nova_dt

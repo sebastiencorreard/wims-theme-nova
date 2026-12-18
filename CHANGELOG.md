@@ -7,6 +7,8 @@ l'enseignant ou le site ne l'active pas (page « Réglages de Nova » de la conf
 ## 1.6 — en préparation
 
 ### Enseignants
+- Dupliquer un examen ou une feuille : la copie s'appelle « <titre> (dupliqué) », pour la distinguer de l'original.
+- Séquence, page Modifier, onglet Contenu : le bloc « Dans la séquence » reste à l'écran pendant qu'on fait défiler les ressources de la classe.
 - Préparation d'un examen : « Informations générales » et « Contenu » s'enregistrent ensemble, comme pour les séquences : « Enregistrer » de l'un ou l'autre onglet garde les changements des deux (avant : le navigateur demandait de confirmer la sortie, et les changements de l'autre onglet étaient perdus) ; « Modifié : pensez à enregistrer » sur les deux onglets.
 - Couleurs des notes : une palette choisie par l'enseignant (Configuration › Apparence, « Dégradé de couleurs des scores ») est de nouveau respectée, dans les tableaux de notes comme chez l'élève (pastilles, barres, « Mes notes ») ; avec la palette par défaut de WIMS, Nova garde la sienne.
 - « Mes notes » et détail d'un élève : la carte « Moyenne globale » n'est plus affichée par défaut (elle compte aussi des feuilles et des examens auxquels l'élève n'a pas forcément accès) ; réglage « Moyenne globale sur Mes notes » à Oui pour la retrouver.

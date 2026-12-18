@@ -1062,7 +1062,7 @@ confirmations, DM noté, « Désactiver quand même »), `71-sequences.js` (séq
 (contenu d'un examen en deux listes, aperçu d'un exercice), `_css/composants-enseignant.css`, widgets de textes (`fiche-ressource.phtml`,
 `config-globale.phtml`, `capacite.phtml`, `acces-classe.phtml`, `confirmations.phtml`) et d'action
 (`desactiver.phtml` + `_procs/desactiver.sh`, `propager.phtml` + `_procs/propager.sh`, `ecarts-zones.phtml`,
-`sequences.phtml` + `_procs/sequences.sh`, `examen-contenu.phtml` + `_procs/examen.sh`, `participants-zones.phtml`,
+`sequences.phtml` + `_procs/sequences.sh`, `examen-contenu.phtml` + `_procs/examen.sh`, `dupliquer.phtml` + `_procs/dupliquer.sh`, `participants-zones.phtml`,
 `serie-exos.phtml` + `_procs/serie-exos.sh` : titres des exercices du module et ligne des paramètres pour l'éditeur d'une série).
 Bouton « Enregistrer » collant d'une page : `barreEnregistrer(bloc, ref, avis, seulVu)` (`20-composants.js`), qui renvoie
 `regler(modifie)` pour montrer ou cacher la pastille « Modifié » ; `seulVu` : fixé seulement quand `ref` est à l'écran (deux
@@ -2378,6 +2378,7 @@ nouveau n'y figure pas (@annexe-maintenir).
   [`apparence.phtml`, `apparence-classe.phtml`, `apparence-standard.phtml`, `reglages-site.phtml`, `version.phtml`], [cartes « Réglages de Nova », enregistrement des réglages du site, version],
   [`propager.phtml`, `ecarts-zones.phtml`, `participants-zones.phtml`], [zones dépendantes : propagation, écarts, listes après import],
   [`desactiver.phtml`, `desactivables.phtml`, `confirmations.phtml`, `statuts-ressources.phtml`, `fiche-ressource.phtml`], [ressources (feuilles, examens) : désactivation, désactivations refusées (liens retirés), confirmations, états, fiches],
+  [`dupliquer.phtml`], [copie d'un examen ou d'une feuille : « (dupliqué) » ajouté au titre, après le `job=duplicate` de WIMS (`_procs/dupliquer.sh`, suffixe `nova_dup_suffixe` de `lang/enseignant.phtml`)],
   [`acces-classe.phtml`, `capacite.phtml`, `config-globale.phtml`, `sequences.phtml`], [configuration de la classe, séquences],
   [`forum.phtml`], [forum de la classe (`adm/forum/mboard`) : auteurs, réponses par fil, avatars montrés à la classe, messages du fil lu, pour `forumNova`],
   [`restauration-partage.phtml`], [avertissement de « Sauvegarde et restauration » d'un cours qui reçoit des ressources en partage (enjeux, restaurer dans le programme) ; placé par `restaurationPartage`],
@@ -2406,7 +2407,7 @@ nouveau n'y figure pas (@annexe-maintenir).
   [`forum.sh`], [forum : auteurs des messages (`login|nom`) ; par fil : réponses, date du dernier message, non lus du lecteur (lecture seule)],
   [`cadeau.sh`], [pièces offertes avec le message de la classe : écrit les pièces de chaque élève, historique, cadeau reçu par un élève],
   [`avatars-galerie.sh`], [galerie de l'élève : avatars portés des élèves de la zone qui les montrent, fragment écrit dans la session (`nova-galerie.phtml`)],
-  [`propager.sh`, `desactiver.sh`, `desactivables.sh`, `sequences.sh`, `examen.sh`], [actions de l'enseignant (`desactivables.sh` : lecture seule, refus de WIMS recalculés)],
+  [`propager.sh`, `desactiver.sh`, `desactivables.sh`, `sequences.sh`, `examen.sh`, `dupliquer.sh`], [actions de l'enseignant (`desactivables.sh` : lecture seule, refus de WIMS recalculés ; `dupliquer.sh` : titre de la copie, dernier enregistrement en préparation seulement)],
   [`restauration-partage.proc`], [correctif de WIMS lu par `lang/adm_class_config_lang_names.phtml.<l>` : une restauration dans une classe qui reçoit des ressources en partage n'y touche plus (ni à ce qui en dépend) ; définit `sharelist`, attendue par `restore.proc` et `clean.proc`],
   [`eleves-liste.sh`], [participants d'une classe ou d'une zone (`.userlist`), liste des élèves des pages à « Part. suivant »],
   [`plan-portail.sh`], [niveaux, programmes, classes et cours d'un portail (index `levels`, `programs`, `classes`, `courses`), effectifs, postes sûrs, autres accès de gestion (`user_supervise` des enseignants) ; 300 zones au plus],

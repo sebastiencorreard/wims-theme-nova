@@ -482,6 +482,8 @@
       while (boite.firstChild) cache.appendChild(boite.firstChild);
       var zone = el('div', 'nova-seq-contenu');
       boite.appendChild(zone);
+      // Conteneur interroge par la regle du bloc « Dans la sequence » collant (composants-enseignant.css, 2026-12-18).
+      boite.classList.add('nova-seq-contenu-boite');
       boite.appendChild(cache);
 
       var carte = function (titre) {

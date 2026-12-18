@@ -81,6 +81,10 @@
 !if $module=adm/class/exam and $wims_user=supervisor and $wims_class!=$empty and $job notwordof exo cpsheet cpexam student scorereg coursewatch
   !read themes/$wims_theme/_widgets/examen-contenu.phtml
 !endif
+!! Copie d'un examen ou d'une feuille : << (duplique) >> ajoute au titre (_widgets/dupliquer.phtml ; 2026-12-18).
+!if ($module=adm/class/sheet or $module=adm/class/exam) and $wims_user=supervisor and $wims_class!=$empty
+  !read themes/$wims_theme/_widgets/dupliquer.phtml
+!endif
 !! Preparation d'une feuille ou d'un examen : bandeau d'etat et reglages en tuiles (js/nova.js, ficheRessource ; 2026-11-12).
 !if ($module=adm/class/sheet or $module=adm/class/exam) and $wims_user!=$empty
   !read themes/$wims_theme/_widgets/fiche-ressource.phtml

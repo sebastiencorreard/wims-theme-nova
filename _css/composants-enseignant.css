@@ -820,6 +820,16 @@ html.nova-sans-animation .nova-seq-plage-partage .nova-seq-inter input::after { 
  * Icônes de type : mêmes couleurs que les cartes (contenu.css, .nova-seq-ress[data-type]). */
 .wimsbody .nova-seq-contenu { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: var(--nova-e4, 16px); align-items: start; }
 .wimsbody .nova-seq-contenu-carte { display: grid; gap: var(--nova-e2); min-width: 0; padding: var(--nova-e3); border: 1px solid var(--nova-bord); border-radius: var(--nova-rayon); background: var(--nova-surface); }
+.wimsbody .nova-seq-contenu-boite { container: nova-seq-contenu / inline-size; }
+/* Bloc « Dans la séquence » collant (2026-12-18, utilisateur : il disparaissait en faisant défiler les ressources de la classe) :
+ * sous la barre et le fil d'Ariane fixe (64 + 48 px ; 64 px si le fil défile), au-dessus du bouton « Enregistrer » collant ;
+ * défile en lui-même s'il est plus haut que l'écran. Seulement quand les deux blocs sont côte à côte (2 × 22rem + écart). */
+@media (min-width: 1024px) {
+  @container nova-seq-contenu (min-width: 45rem) {
+    .wimsbody .nova-seq-contenu > .nova-seq-contenu-carte:first-child { position: sticky; top: 124px; z-index: 1; max-height: calc(100vh - 124px - 96px); overflow-y: auto; overscroll-behavior: contain; }
+    html.nova-fil-libre .wimsbody .nova-seq-contenu > .nova-seq-contenu-carte:first-child { top: 76px; max-height: calc(100vh - 76px - 96px); }
+  }
+}
 .wimsbody .nova-seq-contenu-tete { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
 .wimsbody .nova-seq-contenu-tete h3 { margin: 0; font-size: 1rem; }
 .wimsbody .nova-seq-contenu-compte { color: var(--nova-texte-2); font-size: var(--nova-petit); }

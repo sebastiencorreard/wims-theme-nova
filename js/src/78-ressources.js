@@ -244,7 +244,11 @@
       var desc = form.querySelector('textarea[name="desc"]');
       var enregistrer = form.querySelector('input[type="submit"][name="save"]');
       // Garde-fous : plan récent, copie en préparation (sessions modifiables), titre encore celui de l'entraînement.
-      if (Date.now() - plan.quand > 120000 || !essais || essais.readOnly || !enregistrer || titreChamp.value.trim() !== plan.source.trim()) return;
+      // Titre de la copie : celui de l'entrainement, suivi de « (duplique) » depuis le 2026-12-18 (_widgets/dupliquer.phtml,
+      // titre coupe a 80 caracteres) : comparer le debut.
+      var tv = titreChamp.value.trim(), ts = plan.source.trim();
+      var memeTitre = tv === ts || (ts && tv.indexOf(ts.slice(0, Math.min(ts.length, 60))) === 0);
+      if (Date.now() - plan.quand > 120000 || !essais || essais.readOnly || !enregistrer || !memeTitre) return;
       titreChamp.value = plan.titre;
       essais.value = plan.essais;
       var description = plan.desc !== null ? plan.desc : (desc ? remplacer(desc.value, plan.motT, plan.motN) : null);

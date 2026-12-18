@@ -2378,7 +2378,7 @@ nouveau n'y figure pas (@annexe-maintenir).
   [`apparence.phtml`, `apparence-classe.phtml`, `apparence-standard.phtml`, `reglages-site.phtml`, `version.phtml`], [cartes « Réglages de Nova », enregistrement des réglages du site, version],
   [`propager.phtml`, `ecarts-zones.phtml`, `participants-zones.phtml`], [zones dépendantes : propagation, écarts, listes après import],
   [`desactiver.phtml`, `desactivables.phtml`, `confirmations.phtml`, `statuts-ressources.phtml`, `fiche-ressource.phtml`], [ressources (feuilles, examens) : désactivation, désactivations refusées (liens retirés), confirmations, états, fiches],
-  [`dupliquer.phtml`], [copie d'un examen ou d'une feuille : « (dupliqué) » ajouté au titre, après le `job=duplicate` de WIMS (`_procs/dupliquer.sh`, suffixe `nova_dup_suffixe` de `lang/enseignant.phtml`)],
+  [`dupliquer.phtml`], [copie d'un examen ou d'une feuille : « (dupliqué) », puis « (dupliqué 2) »… ajouté au titre, après le `job=duplicate` de WIMS (`_procs/dupliquer.sh`, mot `nova_dup_mot` de `lang/enseignant.phtml`)],
   [`acces-classe.phtml`, `capacite.phtml`, `config-globale.phtml`, `sequences.phtml`], [configuration de la classe, séquences],
   [`forum.phtml`], [forum de la classe (`adm/forum/mboard`) : auteurs, réponses par fil, avatars montrés à la classe, messages du fil lu, pour `forumNova`],
   [`restauration-partage.phtml`], [avertissement de « Sauvegarde et restauration » d'un cours qui reçoit des ressources en partage (enjeux, restaurer dans le programme) ; placé par `restaurationPartage`],

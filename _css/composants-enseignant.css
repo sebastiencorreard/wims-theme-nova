@@ -846,6 +846,10 @@ html.nova-sans-animation .nova-seq-plage-partage .nova-seq-inter input::after { 
 .wimsbody .nova-seq-ress-poignee { grid-column: 1; grid-row: 1; display: inline-flex; color: var(--nova-texte-2); cursor: grab; }
 .wimsbody .nova-seq-ress-corps { grid-column: 3; grid-row: 1; display: grid; gap: 2px; min-width: 0; }
 .wimsbody .nova-seq-ress-titre { overflow-wrap: anywhere; font-size: .92rem; line-height: 1.3; }
+/* Titre d'une feuille ou d'un examen de « Dans la séquence » : ouvre sa page après avertissement (2026-12-18, utilisateur). */
+.wimsbody button.nova-seq-ress-ouvrir { display: inline; width: auto; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--nova-lien); font: inherit; font-size: .92rem; font-weight: 400; text-align: left; text-transform: none; letter-spacing: 0; text-decoration: underline; text-decoration-color: color-mix(in oklab, currentColor 35%, transparent); text-underline-offset: 2px; cursor: pointer; }
+.wimsbody button.nova-seq-ress-ouvrir:hover { background: none; color: var(--nova-lien); text-decoration-color: currentColor; }
+.wimsbody button.nova-seq-ress-ouvrir:focus-visible { outline: 2px solid var(--nova-accent); outline-offset: 2px; }
 .wimsbody .nova-seq-ress-info { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: .78rem; }
 .wimsbody .nova-seq-ress-etat { padding: 0 8px; border-radius: 999px; font-weight: 700; }
 .wimsbody .nova-seq-ress-etat-ok { background: var(--nova-succes-fond, #E3F4EA); color: var(--nova-succes, #1E7A45); }

@@ -14,3 +14,9 @@
 !set nova_bestscore_NaN=!nosubst $(nova_bestscore_2)
 !set name_bestscore=!nosubst $(nova_bestscore_$[min(max($stries,1),2)])
 !set name_bestscore2=C'est cette note qui sera retenue.
+!! Titre de la page d'une d'un examen (ou d'une course : name_examenlist[3] du module) (2026-12-18, utilisateur) : modifiable (en preparation) = << Modification >>, sinon (active,
+!! perimee, cachee : contenu fige) = << Contenu >>, au lieu de << Preparation >> / << Gestion >>.
+!! $activetest n'est pas encore connu ici : titre choisi a l'affichage (!nosubst, CLAUDE.md).
+!set nova_titre_0=!nosubst Modification $(name_examenlist[3])
+!set nova_titre_1=!nosubst Contenu $(name_examenlist[3])
+!set name_title=!nosubst $(nova_titre_$[min(max($activetest,0),1)])

@@ -59,6 +59,16 @@
     var propre = function (s) { return majuscule(s.replace(/\s+/g, ' ').replace(/^\s*\(\s*|\s*\)\s*$/g, '').trim()); };
     var lire = function (cle, k) { try { return JSON.parse(k.getItem(cle) || 'null'); } catch (e) { return null; } };
     var ecrire = function (cle, v, k) { try { if (v === null) k.removeItem(cle); else k.setItem(cle, JSON.stringify(v)); } catch (e) { /* sans stockage */ } };
+    // Apres « Enregistrer et ouvrir » (sortieRessource, page Modifier) : page de la ressource ouverte si WIMS a enregistre
+    // (aucune erreur hors de la fenetre de fin de session, toujours presente et cachee : CLAUDE.md), dans la minute.
+    var apres = lire('nova_seq_apres', sessionStorage);
+    if (apres) {
+      ecrire('nova_seq_apres', null, sessionStorage);
+      var refus = Array.prototype.some.call(document.querySelectorAll('.wims_msg.alert'), function (m) { return !m.closest('[id^="sess_dialog"]'); });
+      var visee = null;
+      try { visee = new URL(apres.url, location.href); } catch (e) { visee = null; }
+      if (!refus && Date.now() - apres.quand < 60000 && visee && visee.origin === location.origin) { location.replace(visee.href); return; }
+    }
     var mc = document.querySelector('meta[name="nova-classe"]');
     var clePlis = 'nova_seq_plis_' + (mc ? mc.content : '');
 
@@ -551,7 +561,14 @@
         poignee.title = t('glisser');
         li.appendChild(poignee);
         var corps = el('span', 'nova-seq-ress-corps');
-        corps.appendChild(el('span', 'nova-seq-ress-titre', x.titre));
+        // Feuille ou examen de la sequence : le titre ouvre sa page, apres avertissement (2026-12-18, utilisateur).
+        if (dansSeq && (x.type === 'sheet' || x.type === 'exam')) {
+          var ouvrir = el('button', 'nova-seq-ress-titre nova-seq-ress-ouvrir', x.titre);
+          ouvrir.type = 'button';
+          ouvrir.title = t('ouvrir-res');
+          ouvrir.addEventListener('click', function () { sortieRessource(x); });
+          corps.appendChild(ouvrir);
+        } else corps.appendChild(el('span', 'nova-seq-ress-titre', x.titre));
         var info = el('span', 'nova-seq-ress-info');
         if (x.texteEtat) info.appendChild(el('span', 'nova-seq-ress-etat nova-seq-ress-etat-' + (x.cache ? 'cache' : x.etat === 2 ? 'expire' : 'ok'), x.texteEtat));
         if (x.cache && (dansSeq || dans.indexOf(x) < 0)) info.appendChild(el('span', 'nova-seq-ress-alerte', t('contenu-invisible')));
@@ -582,6 +599,63 @@
           li.addEventListener('dragend', function () { glisse = null; li.classList.remove('nova-seq-ress-glissee'); marque(-1); });
         }
         return li;
+      }
+      // Ouvrir la page d'une feuille ou d'un examen depuis « Dans la sequence » (2026-12-18, utilisateur) : fenetre qui dit qu'on
+      // quitte la sequence ; changements en cours (avis « Modifie » du bouton Enregistrer) : « Enregistrer et ouvrir »
+      // (formulaire de WIMS envoye, page visee gardee en sessionStorage nova_seq_apres, ouverte par seqApresEnregistrement
+      // si WIMS n'a pas refuse) ou « Ouvrir sans enregistrer ».
+      function sortieRessource(x) {
+        var num = x.cle.split(' ')[1];
+        var url = lienSession('&cmd=new&module=adm%2Fclass%2F' + x.type + '&' + x.type + '=' + num);
+        var form = boite.closest('form'), save = form && form.querySelector('input[type="submit"][name="save"]');
+        var modifie = !!document.querySelector('.nova-seq-enreg.nova-seq-enreg-modifie') && !!save;
+        if (typeof document.createElement('dialog').showModal !== 'function') { if (!modifie) location.href = url; return; }
+        var d = el('dialog', 'nova-dialogue nova-conf');
+        var fermer = el('button', 'close-button', '\u00d7');
+        fermer.type = 'button';
+        fermer.setAttribute('aria-label', t('sortie-annuler'));
+        fermer.addEventListener('click', function () { d.close(); });
+        d.appendChild(fermer);
+        var tete = el('div', 'nova-conf-tete'), rond = el('span', 'nova-conf-ico nova-conf-a'), bloc = el('div');
+        rond.appendChild(icone('alerte'));
+        tete.appendChild(rond);
+        var h = el('h1', '', t('sortie-titre'));
+        h.id = 'nova-seq-sortie-titre';
+        bloc.appendChild(h);
+        bloc.appendChild(el('p', 'nova-conf-sous', x.titre));
+        tete.appendChild(bloc);
+        d.appendChild(tete);
+        d.setAttribute('aria-labelledby', h.id);
+        var corps = el('div', 'nova-conf-corps');
+        corps.appendChild(el('p', 'nova-conf-p', t(x.type === 'exam' ? 'sortie-texte-exam' : 'sortie-texte-sheet')));
+        if (modifie) corps.appendChild(el('p', 'nova-conf-p', t('sortie-modifie')));
+        d.appendChild(corps);
+        var boutons = el('div', 'nova-conf-boutons');
+        var bouton = function (texte, classe, faire) {
+          var b = el('button', 'nova-conf-b' + (classe ? ' ' + classe : ''), texte);
+          b.type = 'button';
+          b.addEventListener('click', faire);
+          boutons.appendChild(b);
+          return b;
+        };
+        var non = bouton(t('sortie-annuler'), '', function () { d.close(); });
+        var tous = [non];
+        var occuper = function () { tous.forEach(function (b) { b.disabled = true; }); };
+        if (modifie) {
+          tous.push(bouton(t('sortie-sans'), '', function () { occuper(); location.href = url; }));
+          tous.push(bouton(t('sortie-enregistrer'), 'nova-conf-p', function () {
+            occuper();
+            ecrire('nova_seq_apres', { url: url, quand: Date.now() }, sessionStorage);
+            d.close();
+            if (form.requestSubmit) form.requestSubmit(save); else save.click();
+          }));
+        } else tous.push(bouton(t('sortie-ouvrir'), 'nova-conf-p', function () { occuper(); location.href = url; }));
+        d.appendChild(boutons);
+        d.addEventListener('click', function (e) { if (e.target === d) d.close(); });
+        d.addEventListener('close', function () { d.remove(); });
+        document.body.appendChild(d);
+        d.showModal();
+        non.focus();
       }
       // Place visée dans « Dans la séquence » : avant la ligne dont le milieu est sous le pointeur.
       function rangVise(y) {

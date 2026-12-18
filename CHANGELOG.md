@@ -7,7 +7,9 @@ l'enseignant ou le site ne l'active pas (page « Réglages de Nova » de la conf
 ## 1.6 — en préparation
 
 ### Enseignants
-- Dupliquer un examen ou une feuille : la copie s'appelle « <titre> (dupliqué) », pour la distinguer de l'original.
+- Dupliquer un examen ou une feuille : la copie s'appelle « <titre> (dupliqué) », puis « (dupliqué 2) », « (dupliqué 3) »… s'il y en a déjà, pour la distinguer de l'original.
+- Page d'une feuille ou d'un examen : titre « Modification de la feuille 3 » tant qu'elle est en préparation, « Contenu de la feuille 3 » une fois activée (contenu figé), au lieu de « Préparation de… ».
+- Séquence, page Modifier, « Dans la séquence » : un clic sur le titre d'une feuille ou d'un examen ouvre sa page, après un avertissement ; s'il y a des changements, « Enregistrer et ouvrir » les garde.
 - Séquence, page Modifier, onglet Contenu : le bloc « Dans la séquence » reste à l'écran pendant qu'on fait défiler les ressources de la classe.
 - Préparation d'un examen : « Informations générales » et « Contenu » s'enregistrent ensemble, comme pour les séquences : « Enregistrer » de l'un ou l'autre onglet garde les changements des deux (avant : le navigateur demandait de confirmer la sortie, et les changements de l'autre onglet étaient perdus) ; « Modifié : pensez à enregistrer » sur les deux onglets.
 - Couleurs des notes : une palette choisie par l'enseignant (Configuration › Apparence, « Dégradé de couleurs des scores ») est de nouveau respectée, dans les tableaux de notes comme chez l'élève (pastilles, barres, « Mes notes ») ; avec la palette par défaut de WIMS, Nova garde la sienne.

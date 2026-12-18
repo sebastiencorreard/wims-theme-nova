@@ -35,5 +35,5 @@
 !! Feuille et examen, page de préparation (2026-11-12) : phrase du bandeau d'état (f = feuille, e = examen ; 0 en préparation, 1 actif, 2 expiré, 3 caché et expiré, 4 caché), options avancées.
 !! Etats des ressources, accueil de l'enseignant (2026-11-12) : menu de la pastille d'etat (f feuille, e examen, d devoir libre).
 !! Heures de coupure d'un examen (2026-11-12).
-!! Copie d'un examen ou d'une feuille (_widgets/dupliquer.phtml, 2026-12-18) : suffixe ajoute au titre.
-!set nova_dup_suffixe=(dupliqué)
+!! Copie d'un examen ou d'une feuille (_widgets/dupliquer.phtml, 2026-12-18) : mot du suffixe << (mot) >>, << (mot 2) >>...
+!set nova_dup_mot=dupliqué

@@ -997,3 +997,26 @@
       if (aide && !aide.textContent.trim()) aide.remove();
     });
   }
+
+  /* Fil d'Ariane d'un exercice ouvert depuis la page « Contenu / Modification de la feuille N » (2026-12-18, utilisateur) : WIMS
+   * (html/headmenu_supervisor.phtml) y met « Feuille d'exercices » vers la vue eleve (adm/sheet&sh=N). La page de la feuille
+   * (#nova-fil-feuille, header.phtml) est retenue pour la session (sessionStorage nova_fil_feuille) ; la vue eleve de la feuille
+   * l'oublie. Sur un exercice de la feuille retenue, ce lien ramene a sa page, avec son titre. Enseignant seulement. */
+  function filFeuille() {
+    if (!document.documentElement.classList.contains('nova-role-prof')) return;
+    var mm = document.querySelector('meta[name="nova-module"]'), module = mm ? mm.content : '';
+    var cle = 'nova_fil_feuille', ici = document.getElementById('nova-fil-feuille');
+    try {
+      if (ici) { sessionStorage.setItem(cle, JSON.stringify({ n: ici.getAttribute('data-feuille'), titre: ici.getAttribute('data-titre') || '' })); return; }
+      if (module === 'adm/sheet') { sessionStorage.removeItem(cle); return; }
+      if (/^adm\//.test(module)) return;
+      var f = JSON.parse(sessionStorage.getItem(cle) || 'null');
+      if (!f || !/^\d+$/.test(f.n)) return;
+      Array.prototype.forEach.call(document.querySelectorAll('ul.breadcrumbs a[href]'), function (a) {
+        var h = a.getAttribute('href');
+        if (!/module=adm(%2F|\/)sheet(&|$)/i.test(h) || !new RegExp('[&?]\\+?sh=' + f.n + '(#|&|$)').test(h)) return;
+        a.href = lienSession('&cmd=new&module=adm%2Fclass%2Fsheet&sheet=' + f.n);
+        if (f.titre) a.textContent = f.titre;
+      });
+    } catch (e) { /* sans stockage : lien de WIMS */ }
+  }

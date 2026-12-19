@@ -7,7 +7,7 @@ l'enseignant ou le site ne l'active pas (page « Réglages de Nova » de la conf
 ## 1.6 — en préparation
 
 ### Enseignants
-- Accueil d'un portail ou d'un groupement, « Vos zones de travail » : les cours sont au même niveau que les classes ; cases « Afficher : Classes, Programmes, Cours », choix gardé pour chaque enseignant.
+- Accueil d'un portail ou d'un groupement, « Vos zones de travail » : les cours d'une classe sont sur sa ligne, à côté d'elle ; cases « Afficher : Classes, Programmes, Cours », choix gardé pour chaque enseignant.
 - Contenu d'une feuille, d'un examen, d'une séquence : en glissant un exercice vers le haut ou le bas de l'écran, la page défile (avant : bloqué en remontant, sous la barre du haut).
 - Détail des examens d'un élève : l'examen passé le plus récemment en premier, et ses sessions de la plus récente à la plus ancienne.
 - Page Notes, panneau « Quelles notes ? » : « Tout » retiré ; « Feuilles » et « Examens » masquent ou montrent leur groupe dans la liste ; la case de l'intitulé du groupe coche ou décoche tout le groupe.

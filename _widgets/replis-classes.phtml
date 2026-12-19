@@ -42,13 +42,17 @@
 !set nova_zv=!sh cat $wims_home/log/classes/$nova_mk/.nova_zones_$wims_user 2>/dev/null | tr -cd 'zcpo' | head -c 8
 !reset nova_zs
 !if c isin $nova_zv
+  !set nova_zs=!append item html.nova-js .wimsbody .wims_subclasses li:has(> .wims_classes_direct_class) > .wims_classes_direct_class to $nova_zs
+  !set nova_zs=!append item html.nova-js .wimsbody .wims_subclasses li:has(> .wims_classes_direct_class):not(:has(> ul > li > .wims_classes_direct_course)) to $nova_zs
+!endif
+!if c isin $nova_zv and o isin $nova_zv
   !set nova_zs=!append item html.nova-js .wimsbody .wims_subclasses li:has(> .wims_classes_direct_class) to $nova_zs
 !endif
 !if p isin $nova_zv
   !set nova_zs=!append item html.nova-js .wimsbody .wims_subclasses li:has(> .wims_classes_direct_program) to $nova_zs
 !endif
 !if o isin $nova_zv
-  !set nova_zs=!append item html.nova-js .wimsbody .wims_subclasses li:has(> .wims_classes_direct_course):not(li:has(> .wims_classes_direct_program) > ul > li) to $nova_zs
+  !set nova_zs=!append item html.nova-js .wimsbody .wims_subclasses li:has(> .wims_classes_direct_class) > ul > li:has(> .wims_classes_direct_course) to $nova_zs
 !endif
 !if $nova_zs!=$empty
 <style id="nova-zones-style">$nova_zs { display: none; }</style>

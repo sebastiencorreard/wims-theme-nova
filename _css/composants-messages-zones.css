@@ -133,20 +133,23 @@ span.tooltip { color: var(--nova-lien); }
 .wims_subclasses .nova-replis-bouton[aria-expanded="false"]::before { transform: rotate(180deg); }
 /* Cours d'un programme sur la ligne du programme (accueil d'une structure ; 2026-11-27, utilisateur), chacun nommé par sa
  * classe (nova.js coursProgramme). Réglage « Feuilles et examens en liste » : arbre de WIMS. */
-:where(html:not(.nova-std-listes)) .wims_subclasses li:has(> .wims_classes_direct_program) { display: flex; flex-wrap: wrap; align-items: center; gap: var(--nova-e2); }
-:where(html:not(.nova-std-listes)) .wims_subclasses li:has(> .wims_classes_direct_program) > ul { display: contents; }
-:where(html:not(.nova-std-listes)) .wims_subclasses li:has(> .wims_classes_direct_program) > ul > li { padding: 0; }
+/* Cours d'un programme, et d'une classe (2026-12-19, utilisateur), sur la ligne de la zone. */
+:where(html:not(.nova-std-listes)) .wims_subclasses li:is(:has(> .wims_classes_direct_program), :has(> .wims_classes_direct_class)) { display: flex; flex-wrap: wrap; align-items: center; gap: var(--nova-e2); }
+:where(html:not(.nova-std-listes)) .wims_subclasses li:is(:has(> .wims_classes_direct_program), :has(> .wims_classes_direct_class)) > ul { display: contents; }
+:where(html:not(.nova-std-listes)) .wims_subclasses li:is(:has(> .wims_classes_direct_program), :has(> .wims_classes_direct_class)) > ul > li { padding: 0; }
 /* Types de zones affichés (2026-12-19, utilisateur ; nova.js zonesTypes) : cases en tête du bloc, pastilles de la légende ;
-   types décochés masqués (classe nova-zones-sans-<c|p|o> du bloc) ; niveau sans zone visible masqué. Cours d'un programme
-   (sur sa ligne) jamais masqués par « Cours ». */
+   types décochés masqués (classe nova-zones-sans-<c|p|o> du bloc) ; niveau sans zone visible masqué. Sans « Classes », les cours
+   d'une classe restent sur sa ligne, sans elle. Cours d'un programme (sur sa ligne) jamais masqués par « Cours ». */
 .nova-zones-filtre { display: flex; flex-wrap: wrap; align-items: center; gap: var(--nova-e2) var(--nova-e3); margin: 0 0 var(--nova-e3); font-size: var(--nova-petit); color: var(--nova-texte-2); }
 .nova-zones-filtre .nova-zones-choix { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: inherit; font-weight: 400; cursor: pointer; }
 .nova-zones-filtre .nova-zones-choix > input { flex: none; width: 16px; height: 16px; margin: 0; }
 .nova-zones-filtre .nova-zones-choix > input:disabled + span { opacity: .85; }
 .nova-zones-filtre .nova-zones-choix > input:not(:checked) + span { opacity: .55; }
-.nova-zones-sans-c .wims_subclasses li:has(> .wims_classes_direct_class),
+.nova-zones-sans-c .wims_subclasses li:has(> .wims_classes_direct_class) > .wims_classes_direct_class,
+.nova-zones-sans-c .wims_subclasses li:has(> .wims_classes_direct_class):not(:has(> ul > li > .wims_classes_direct_course)),
+.nova-zones-sans-c.nova-zones-sans-o .wims_subclasses li:has(> .wims_classes_direct_class),
 .nova-zones-sans-p .wims_subclasses li:has(> .wims_classes_direct_program),
-.nova-zones-sans-o .wims_subclasses li:has(> .wims_classes_direct_course):not(li:has(> .wims_classes_direct_program) > ul > li),
+.nova-zones-sans-o .wims_subclasses li:has(> .wims_classes_direct_class) > ul > li:has(> .wims_classes_direct_course),
 .wims_subclasses li.nova-zones-vide,
 .nova-zones-sans-c .wims_subclasses .nova-replis-bouton { display: none; }
 /* Titre d'une zone : la pastille, en plus grand, sans cadre. */

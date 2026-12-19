@@ -94,9 +94,9 @@
     });
   }
 
-  /* Zones de travail de l'accueil d'une structure, enseignant (2026-12-19, utilisateur) : (1) les cours remontent au niveau des
-   * classes (WIMS les met sous leur classe) ; chaque niveau range ses zones : classes, programmes, cours (ordre de WIMS dans
-   * chaque type) ; (2) ligne « Afficher : Classes, Programmes, Cours » (cases, pastilles de la légende) en tête du bloc, choix
+  /* Zones de travail de l'accueil d'une structure, enseignant (2026-12-19, utilisateur) : (1) les cours d'une classe sur la
+   * ligne de la classe, comme ceux d'un programme (CSS ; WIMS les met dessous) ; chaque niveau range ses zones : classes, puis
+   * programmes (ordre de WIMS dans chaque type) ; (2) ligne « Afficher : Classes, Programmes, Cours » (cases, pastilles de la légende) en tête du bloc, choix
    * gardé sur le serveur pour l'enseignant (#nova-replis data-zones : « z » + types masqués c/p/o ; envoi nova_zones= à
    * l'accueil, 1,2 s après le dernier clic, comme replisClasses). Un niveau sans zone visible est masqué ; la dernière case
    * cochée ne se décoche pas. Cases seulement s'il y a au moins deux types. Après coursProgramme (noms des classes lus dans
@@ -114,16 +114,9 @@
     if (!arbres.length) { if (regle) regle.remove(); return; }
     var presents = {};
     arbres.forEach(function (arbre) {
-      // (1) Cours d'une classe : à côté d'elle (pas ceux d'un programme, montrés sur sa ligne).
-      Array.prototype.forEach.call(arbre.querySelectorAll('li'), function (li) {
-        if (typeDe(li) !== 'c') return;
-        var sous = li.querySelector(':scope > ul');
-        if (!sous) return;
-        var cours = Array.prototype.filter.call(sous.children, function (x) { return typeDe(x) === 'o'; });
-        cours.forEach(function (x) { x.classList.remove('inline'); li.parentNode.appendChild(x); });
-        if (!sous.children.length) sous.remove();
-      });
-      // Ordre dans chaque liste : classes, programmes, cours, puis le reste (niveaux...).
+      // Cours d'une classe (sur sa ligne, CSS) : pas ceux d'un programme, montres sur la ligne du programme.
+      if (arbre.querySelector('li:has(> .wims_classes_direct_class) > ul > li > .wims_classes_direct_course')) presents.o = true;
+      // Ordre dans chaque liste : classes, programmes, puis le reste (niveaux...).
       [arbre].concat(Array.prototype.slice.call(arbre.querySelectorAll('ul.wims_subclasses'))).forEach(function (u) {
         var rangs = Array.prototype.slice.call(u.children);
         var ordre = function (li) { var t = typeDe(li); return t ? TYPES.indexOf(t) : 3; };
@@ -143,7 +136,11 @@
         // Niveau sans zone visible : masqué.
         Array.prototype.forEach.call(arbre.querySelectorAll('li'), function (li) {
           if (!li.querySelector(':scope > .wims_classes_direct_level')) return;
-          var vu = Array.prototype.some.call(li.querySelectorAll(':scope > ul > li'), function (x) { var t = typeDe(x); return !t || masques.indexOf(t) < 0; });
+          var vu = Array.prototype.some.call(li.querySelectorAll(':scope > ul > li'), function (x) {
+            var t = typeDe(x);
+            if (t === 'c') return masques.indexOf('c') < 0 || (masques.indexOf('o') < 0 && !!x.querySelector(':scope > ul > li > .wims_classes_direct_course'));
+            return !t || masques.indexOf(t) < 0;
+          });
           li.classList.toggle('nova-zones-vide', !vu);
         });
       });

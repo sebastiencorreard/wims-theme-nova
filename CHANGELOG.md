@@ -39,6 +39,7 @@ l'enseignant ou le site ne l'active pas (page « Réglages de Nova » de la conf
 - Avatar : nouvel onglet **Marques** avec un premier objet, la **bulle C.P. Company**, posée à droite de la poitrine, et les logos **Carhartt, Le Coq Sportif, Puma, Adidas, Nike, On, Stüssy et Subdued**, au centre sous le col (à droite sur un tee-shirt à motif ou une veste) ; 4 pièces chacun ; logos en blanc, en noir sur un vêtement blanc ou jaune.
 
 ### Corrections
+- Exercices GeoGebra : la figure ne déborde plus de son cadre quand les animations sont coupées (réglage par défaut) ; elle passait sous « Valider ».
 - Fenêtre « À propos » d'un exercice : les adresses et le code à copier reviennent à la ligne au lieu d'être coupés au bord du tableau.
 - Page d'une feuille (Informations générales, Contenu) : de nouveau à la largeur des autres pages ; le tableau de WIMS gardé caché sous les cartes l'élargissait.
 - Message de la classe, titre ou commentaire d'un DM, message du forum… : un « :) », un intervalle « [0 ; 1[ » ou une parenthèse restée ouverte ne provoque plus la page d'erreur « parenthèses mal fermées » de WIMS ; le texte s'affiche tel qu'il a été tapé.

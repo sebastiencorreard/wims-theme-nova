@@ -1062,8 +1062,10 @@ html.nova-js:not(.nova-std-reponse) .send_answer input[type="submit"]:not(.nova-
 
 /* Animations coupées (js/nova.js, animationsCoupees : par défaut, sauf --nova-animations: oui ; toujours si
  * l'appareil demande de réduire les animations ; demandes de l'utilisateur, 2026-10-05). Durées ramenées à presque rien : l'état
- * final s'affiche d'emblée. Les délais sont gardés : nova-revele (« au plus 3 s ») reste un délai de secours. */
-html.nova-sans-animation, html.nova-sans-animation *, html.nova-sans-animation *::before, html.nova-sans-animation *::after {
+ * final s'affiche d'emblée. Les délais sont gardés : nova-revele (« au plus 3 s ») reste un délai de secours.
+ * GeoGebra épargné (2026-12-22) : ses durées forcées faussaient la taille de sa vue (blanc.ggb de H1/geometry/OEFgeog.fr : vue de
+ * 1019 x 770 dans un cadre de 600 x 400). */
+html.nova-sans-animation, html.nova-sans-animation :not(.GeoGebraFrame, .GeoGebraFrame *), html.nova-sans-animation :not(.GeoGebraFrame *)::before, html.nova-sans-animation :not(.GeoGebraFrame *)::after {
   animation-duration: 0.01ms !important;
   animation-iteration-count: 1 !important;
   transition-duration: 0.01ms !important;

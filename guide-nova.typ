@@ -1843,6 +1843,17 @@ découlent de l'ordre dans lequel WIMS assemble une page : relire le @assemblage
 
 == CSS
 
+#piege[Une figure GeoGebra plus grande que son cadre, animations coupées][
+  La vue graphique d'un exercice GeoGebra déborde de son cadre (1019 × 770 dans un cadre de 600 × 400, sous « Valider ») :
+  `H1/geometry/OEFgeog.fr`, fichier `blanc.ggb` à l'ancien format, seulement quand les animations de Nova sont coupées.
+][
+  La règle des animations coupées (`_css/contenu.css`, `html.nova-sans-animation`) ramène toutes les durées d'animation
+  et de transition à 0,01 ms ; GeoGebra s'en sert pour calculer la taille de sa vue.
+][
+  Les éléments sous `.GeoGebraFrame` sont exclus de la règle. Faire de même pour toute bibliothèque extérieure qui mesure
+  sa mise en page à la fin d'une transition.
+]
+
 #piege[Un bouton d'exercice qui ne change plus de couleur avec « Ma couleur » en dégradé][
   Le pinceau d'un exercice à cases à colorier (type `clicktile`, ex. `E6/geometry/oefsymmetry.fr`) garde la même teinte
   quand l'élève clique dessus.

@@ -1847,11 +1847,13 @@ découlent de l'ordre dans lequel WIMS assemble une page : relire le @assemblage
   La vue graphique d'un exercice GeoGebra déborde de son cadre (1019 × 770 dans un cadre de 600 × 400, sous « Valider ») :
   `H1/geometry/OEFgeog.fr`, fichier `blanc.ggb` à l'ancien format, seulement quand les animations de Nova sont coupées.
 ][
-  La règle des animations coupées (`_css/contenu.css`, `html.nova-sans-animation`) ramène toutes les durées d'animation
-  et de transition à 0,01 ms ; GeoGebra s'en sert pour calculer la taille de sa vue.
+  La règle des animations coupées (`_css/contenu.css`, `html.nova-sans-animation`) ramène toutes les transitions à
+  0,01 ms : un élément de GeoGebra qui n'en avait pas en a une, et sa fin relance le calcul de taille de GeoGebra au
+  mauvais moment. Des durées « normales » (0,2 s, 0,5 s) ne corrigent rien.
 ][
-  Les éléments sous `.GeoGebraFrame` sont exclus de la règle. Faire de même pour toute bibliothèque extérieure qui mesure
-  sa mise en page à la fin d'une transition.
+  Règle à part, juste après : `html.nova-sans-animation .GeoGebraFrame, … .GeoGebraFrame * { transition-duration: 0s
+  !important; }`. Faire de même (0 s, pas 0,01 ms) pour toute bibliothèque extérieure qui mesure sa mise en page à la
+  fin d'une transition.
 ]
 
 #piege[Un bouton d'exercice qui ne change plus de couleur avec « Ma couleur » en dégradé][

@@ -47,7 +47,7 @@
    * ligne par réponse : nom, réponse de l'élève, span.oef_indgood|oef_indbad|oef_indpartial|oef_indprec et la
    * bonne réponse en div.inline.tt) devient un verdict en tête de .oefanswer ; le CSS masque le reste du bloc
    * sauf .oef_feedbacks. La réponse réaffichée dans l'énoncé (scripts/oef/embed.phtml : div.oef_ind… suivi de
-   * <sup><small>[k]</small></sup>, k = nom de la ligne) : rouge si fausse ; étoiles (depuis la place du bouton « Valider ») si tout est juste, la page vibre si tout est faux ;
+   * <sup><small>[k]</small></sup>, k = nom de la ligne) : rouge si fausse ; étoiles (des deux coins du haut de l'écran) si tout est juste, la page vibre si tout est faux ;
    * oef_indneutral (bonne réponse non montrée) prend l'état de sa ligne. Ligne inconnue (conditions, « voir
    * l'analyse ») : rien ne change. */
   function retourReponse() {
@@ -57,11 +57,6 @@
     document.querySelectorAll('.wimsbody .send_answer input[type="submit"]').forEach(function (b) {
       b.value = texte('valider', 'Submit');
       b.classList.add('nova-valider');
-      // Place du bouton à l'envoi, à l'écran : les étoiles de la page de réponse en partiront.
-      if (b.form) b.form.addEventListener('submit', function () {
-        var r = b.getBoundingClientRect();
-        try { sessionStorage.setItem('nova-valider', JSON.stringify({ l: r.left, t: r.top, w: r.width, h: r.height, quand: Date.now() })); } catch (e) { /* sans stockage : étoiles sur le verdict */ }
-      });
     });
     var reponse = document.querySelector('.wimsbody .oefanswer');
     if (!reponse) return;
@@ -227,7 +222,6 @@
     };
     if (toutes) {
       titre.textContent = lignes.length > 1 ? texte('bonnes', 'Correct answers') : texte('bonne', 'Correct answer');
-      // Étoiles sur la réponse réaffichée dans l'énoncé (demande de l'utilisateur, 2026-11-11), sinon comme avant.
       etoiles(boite, [].concat.apply([], lignes.map(function (l) { return l.champs; })));
     } else if (lignes.length === 1) {
       titre.textContent = libelle(lignes[0].etat);
@@ -401,64 +395,34 @@
     else if (n === 0) vibrer();
   }
 
-  // Petites étoiles (CSS : .nova-etoiles, sans animation si l'élève la refuse). Centrées sur la réponse de
-  // l'élève réaffichée dans l'énoncé (cibles, une nuée par champ visible, quatre au plus ; demande de
-  // l'utilisateur, 2026-11-11) ; à défaut, sur la place du bouton « Valider » à l'envoi (2026-10-05, position
-  // fixe, toujours à l'écran) ; à défaut (envoi ancien ou inconnu), sur l'élément donné.
-  function etoiles(el, cibles) {
+  // Petites étoiles (CSS : .nova-etoiles, sans animation si l'élève la refuse). Elles partent des deux coins du haut
+  // de l'écran et tombent vers le milieu (demande de l'utilisateur, 2026-12-22 ; avant : depuis la réponse de l'élève,
+  // 2026-11-11, ou la place du bouton « Valider »). Les paramètres gardent la forme des appels : ils ne servent plus.
+  function etoiles() {
     if (animationsCoupees()) return;
-    // Une réponse en image n'a pas encore sa taille avant « load » : attendre, sinon la nuée part ailleurs.
-    if (cibles && cibles.length && document.readyState !== 'complete') {
-      window.addEventListener('load', function () { etoiles(el, cibles); }, { once: true });
-      return;
-    }
-    var place = null;
-    try {
-      place = JSON.parse(sessionStorage.getItem('nova-valider') || 'null');
-      sessionStorage.removeItem('nova-valider');
-    } catch (e) { place = null; }
-    var rects = (cibles || []).map(function (c) { return c.getBoundingClientRect(); }).filter(function (r) {
-      return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
-    }).slice(0, 4);
-    if (rects.length) {
-      rects.forEach(function (r) {
-        var n = nueeEtoiles(Math.max(5, Math.round(12 / rects.length)));
-        n.style.left = (r.left + scrollX) + 'px';
-        n.style.top = (r.top + scrollY) + 'px';
-        n.style.width = r.width + 'px';
-        n.style.height = r.height + 'px';
-        n.style.zIndex = '60';
-        poserEtoiles(document.body, n);
-      });
-      return;
-    }
-    var nuee = nueeEtoiles(12);
-    if (place && Date.now() - place.quand < 120000 && place.w > 0) {
-      nuee.classList.add('nova-etoiles-valider');
-      nuee.style.left = Math.max(0, Math.min(place.l, innerWidth - place.w)) + 'px';
-      nuee.style.top = Math.max(60, Math.min(place.t, innerHeight - place.h)) + 'px';
-      nuee.style.width = place.w + 'px';
-      nuee.style.height = place.h + 'px';
-      el = document.body;
-    }
-    if (el !== document.body) el.classList.add('nova-etoile-source');
-    poserEtoiles(el, nuee);
+    try { sessionStorage.removeItem('nova-valider'); } catch (e) { /* ancienne place du bouton, plus lue */ }
+    ['gauche', 'droite'].forEach(function (cote) {
+      var nuee = nueeEtoiles(14, cote === 'gauche' ? 1 : -1);
+      nuee.classList.add('nova-etoiles-coin', 'nova-etoiles-' + cote);
+      poserEtoiles(document.body, nuee);
+    });
   }
-  function nueeEtoiles(nombre) {
+  // sens : 1 = vers la droite (coin gauche), -1 = vers la gauche (coin droit).
+  function nueeEtoiles(nombre, sens) {
     var nuee = document.createElement('span');
     nuee.className = 'nova-etoiles';
     nuee.setAttribute('aria-hidden', 'true');
     var couleurs = ['var(--nova-note-jaune)', 'var(--nova-accent)', 'var(--nova-note-jaune)', 'var(--nova-note-vert)'];
-    var milieu = (nombre - 1) / 2;
+    var large = Math.min(innerWidth, 900), haut = innerHeight;
     for (var i = 0; i < nombre; i++) {
       var s = document.createElement('span');
-      s.textContent = '\u2605';
-      s.style.setProperty('--x', (nombre > 1 ? 20 + i * 60 / (nombre - 1) : 50) + '%');
-      s.style.setProperty('--dx', ((i - milieu) * 9 * 11 / Math.max(1, nombre - 1) + Math.random() * 16 - 8).toFixed(0) + 'px');
-      s.style.setProperty('--h', (-70 - Math.random() * 50).toFixed(0) + 'px');
-      s.style.setProperty('--d', (Math.random() * 0.35).toFixed(2) + 's');
-      s.style.setProperty('--t', (11 + Math.random() * 9).toFixed(0) + 'px');
-      s.style.setProperty('--r', (Math.random() * 120 - 60).toFixed(0) + 'deg');
+      s.textContent = String.fromCharCode(9733);
+      // Portée : jusqu'au milieu de l'écran en largeur, de 35 à 85 % de sa hauteur.
+      s.style.setProperty('--dx', (sens * large * (0.08 + Math.random() * 0.42)).toFixed(0) + 'px');
+      s.style.setProperty('--h', (haut * (0.35 + Math.random() * 0.5)).toFixed(0) + 'px');
+      s.style.setProperty('--d', (Math.random() * 0.45).toFixed(2) + 's');
+      s.style.setProperty('--t', (12 + Math.random() * 10).toFixed(0) + 'px');
+      s.style.setProperty('--r', (sens * (90 + Math.random() * 270)).toFixed(0) + 'deg');
       s.style.setProperty('--c', couleurs[i % couleurs.length]);
       nuee.appendChild(s);
     }
@@ -466,7 +430,7 @@
   }
   function poserEtoiles(parent, nuee) {
     parent.appendChild(nuee);
-    setTimeout(function () { if (nuee.parentNode) nuee.parentNode.removeChild(nuee); }, 2500);
+    setTimeout(function () { if (nuee.parentNode) nuee.parentNode.removeChild(nuee); }, 3000);
   }
 
   // Réponse fausse : toute la page vibre, brièvement (demande de l'utilisateur, 2026-10-05).

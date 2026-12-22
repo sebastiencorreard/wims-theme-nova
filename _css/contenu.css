@@ -1020,28 +1020,31 @@ html.nova-js:not(.nova-std-reponse) .oefanswer:not(.nova-retour-pret) .answer_an
 /* Commentaire d'auteur encadré (`<div class="feedback">`, ex. fin de course H4/math/quizzautomat « Belle
  * performance ! ») : WIMS lui laisse 15em de marge à droite, presque tout l'écran d'un téléphone. */
 @media (max-width: 639.98px) { .wimsbody .feedback { margin-right: 0; } }
-.nova-etoile-source { position: relative; }
-.nova-etoiles { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
-.nova-etoiles.nova-etoiles-valider { position: fixed; inset: auto; z-index: 60; }
+/* Étoiles d'une bonne réponse (2026-12-22, utilisateur) : deux nuées fixes aux coins du haut de l'écran, qui tombent vers le milieu. */
+.nova-etoiles { position: fixed; top: 0; width: 0; height: 0; z-index: 500; pointer-events: none; overflow: visible; }
+.nova-etoiles.nova-etoiles-gauche { left: 12px; }
+.nova-etoiles.nova-etoiles-droite { right: 12px; }
 .nova-etoiles > span {
   position: absolute;
-  left: var(--x, 50%);
-  bottom: 50%;
+  left: 0;
+  top: 0;
   font-size: var(--t, 16px);
   line-height: 1;
   color: var(--c, var(--nova-note-jaune));
   opacity: 0;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .nova-etoiles > span { animation: nova-etoile 1.3s var(--d, 0s) ease-out forwards; }
+  .nova-etoiles > span { animation: nova-etoile 1.9s var(--d, 0s) cubic-bezier(.3, .1, .6, 1) forwards; }
   /* Toute la page, vite et peu : « vibré » plutôt que « secoué » ; pas de barre de défilement le temps de l'effet. */
   html.nova-vibre { overflow-x: clip; }
   html.nova-vibre body { animation: nova-vibre .32s linear 1; }
 }
 @keyframes nova-etoile {
-  0% { opacity: 0; transform: translate(-50%, 0) scale(.4) rotate(0); }
-  20% { opacity: 1; }
-  100% { opacity: 0; transform: translate(calc(-50% + var(--dx, 0px)), var(--h, -64px)) scale(1.1) rotate(var(--r, 40deg)); }
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(.4) rotate(0); }
+  10% { opacity: 1; }
+  35% { transform: translate(calc(-50% + var(--dx, 0px) * .55), calc(-50% + var(--h, 300px) * .2)) scale(1) rotate(calc(var(--r, 180deg) * .4)); }
+  75% { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--h, 300px))) scale(.9) rotate(var(--r, 180deg)); }
 }
 @keyframes nova-vibre {
   0%, 100% { transform: translateX(0); }

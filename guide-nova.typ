@@ -761,7 +761,7 @@ reconnaître l'état d'une case par sa couleur posée par Dynapi, sans l'effacer
   [le bouton « Voir ma note » sous le verdict, en examen (note de l'exercice déplacée, cachée jusqu'au clic)], [`noteExamen`, session `_exam` seulement ; réglage `reponse`],
   [la réponse de l'élève réaffichée dans l'énoncé (cadre, pastille)], [`retourReponse` ; réglage `reponse`],
   [le tableau du verdict mêlé (« n réponses justes sur N »)], [`retourReponse` : nom de ligne en formule déplacé tel quel (`nomVers`) ; deux colonnes, nom et pastille, quand WIMS ne montre aucune réponse (conditions seules, option `noanalyzeprint` de l'auteur)],
-  [les étoiles d'une bonne réponse], [`etoiles`, `nueeEtoiles`, `poserEtoiles` ; animations (@choix)],
+  [les étoiles d'une bonne réponse (deux nuées fixes aux coins du haut de l'écran, `z-index` 500 : devant la barre et le menu)], [`etoiles`, `nueeEtoiles`, `poserEtoiles` ; animations (@choix)],
   [le clavier du téléphone, le clavier mathématique], [`claviersReponse`, `clavierMaths`],
   [les étiquettes à déplacer au doigt], [`glisserTactile`, `tuiles`, `tuilesCorrigees`, `caseVisee`, `recalerDynapi` (page qui bouge après le chargement : `dynapi.document._updateAnchors()`, comme un zoom)],
   [les dominos], [`dominos` ; règles en fin de `composants-dominos.css` ; réglage `dominos`],

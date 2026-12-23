@@ -19,7 +19,7 @@
 !if nova_menu isin $nova_q
   !set nova_q=!replace internal & by $ $ in $nova_q
   !set nova_mv=!getopt nova_menu in $nova_q
-  !set nova_mt=!text select char abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_.- in $nova_mv
+  !set nova_mt=!text select abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_.- in $nova_mv
   !set nova_m1=!replace internal . by , in $nova_mv
   !set nova_m1=$(nova_m1[1])
   !if $nova_mv!=$empty and $nova_mt=$nova_mv and $nova_m1 isitemof simple,complet,defaut
@@ -44,7 +44,7 @@
   !endif
   !if $module!=home
     !set nova_ms=!replace internal / by _ in $module
-    !set nova_ms=!text select char abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_ in $nova_ms
+    !set nova_ms=!text select abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_ in $nova_ms
     !set nova_ms=p_$(nova_ms)_
   !endif
 !endif

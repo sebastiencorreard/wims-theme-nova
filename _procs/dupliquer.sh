@@ -9,7 +9,7 @@
 #     Base coupee pour tenir en 80 caracteres (title_limit de WIMS), sans couper une entite HTML.
 #     Rien si la copie n'est pas le dernier enregistrement ou n'est pas en preparation.
 #     Sortie : le nouveau titre (rien si rien n'est change).
-# Pas de mktemp (echec depuis une page, CLAUDE.md) : fichier voisin « .nova<pid> », recopie apres controle.
+# Pas de mktemp (echec depuis une page, CLAUDE.md) : fichier voisin « .nova<pid> », puis mv apres controle.
 h=$1; c=$2; quoi=$3; n=$4; mot=$5
 # Octets latin-1 : longueurs comptees en octets, comme WIMS.
 LC_ALL=C; export LC_ALL
@@ -57,7 +57,11 @@ awk -v n="$n" -v l="$dup_l" -v mot="$mot" -v sortie="$dup_t" '
   }' "$dup_f" > "$dup_t.titre" || { rm -f "$dup_t" "$dup_t.titre"; exit 0; }
 # Controle : meme nombre d'enregistrements et de lignes avant de remplacer.
 if [ -s "$dup_t" ] && [ "$(grep -c '^:' "$dup_t")" = "$(grep -c '^:' "$dup_f")" ] && [ "$(awk 'END {print NR}' "$dup_t")" = "$(awk 'END {print NR}' "$dup_f")" ]; then
-  cat "$dup_t" > "$dup_f" && cat "$dup_t.titre"
+  # Remplacement d'un coup (mv) du vrai fichier (dossier partage = lien suivi), droits gardes (cp -p), comme desactiver.sh :
+  # WIMS ne peut pas lire un fichier a moitie ecrit.
+  dup_r=$(readlink -f "$dup_f") && cp -p "$dup_r" "$dup_r.nova$$-m" && cat "$dup_t" > "$dup_r.nova$$-m" \
+    && mv -f "$dup_r.nova$$-m" "$dup_r" && cat "$dup_t.titre"
+  rm -f "$dup_r.nova$$-m"
 fi
 rm -f "$dup_t" "$dup_t.titre"
 exit 0

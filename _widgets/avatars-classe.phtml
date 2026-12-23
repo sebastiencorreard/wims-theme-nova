@@ -33,7 +33,7 @@
   <div class="wims_msg info">$nova_avs_zone</div>
     !goto nova_avs_fin
   !endif
-  !set nova_sid=!text select char abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_ in $wims_session
+  !set nova_sid=!text select abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_ in $wims_session
   !set nova_ak=$wims_superclass
   !default nova_ak=!word 1 of $wims_class
   !set nova_ak=!replace internal / by , in $nova_ak

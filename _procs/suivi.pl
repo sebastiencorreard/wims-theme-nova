@@ -162,7 +162,7 @@ for my $r (values %students) {
       my ($ch) = read_file($fa, 1) =~ /^choix ([A-Za-z0-9.,]+)$/m;
       # Elements de saison (avatar-catalogue.txt, « mois=... ») hors de leur periode : pas dessines (comme avatar.awk).
       if ($ch) { my $mois = (localtime)[4] + 1;
-        $ch = join ',', grep { !exists $saisons->{$_} || $saisons->{$_} !~ /(?:=|,)$mois(?:,|$)/ } split /,/, $ch;
+        $ch = join ',', grep { !exists $saisons->{$_} || $saisons->{$_} =~ /(?:=|,)$mois(?:,|$)/ } split /,/, $ch;
         $ch = join ',', grep { !/^epingle\./ } split /,/, $ch unless marques_ok($racine, $r->{class}); }
       $r->{avatar} = $ch if $ch; }
     delete $r->{owner};

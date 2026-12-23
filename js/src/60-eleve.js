@@ -59,7 +59,7 @@
   /* « Dernière connexion le 07/10/2026 - 23:03:05 » (modules/home/main.phtml, date de scripts/adm/date.phtml, hors du
    * thème) : jour/mois et heures:minutes seulement, « 07/10 à 23:03 » (demande de l'utilisateur, 2026-10-08). */
   function derniereConnexion() {
-    var a = /^en/i.test(document.documentElement.lang || '') ? 'at' : '\u00e0';
+    var a = texteNova('a-heure', 'at');
     Array.prototype.forEach.call(document.querySelectorAll('.wimsbody .wims_msg.info'), function (m) {
       var re = /(\d{1,2})\/(\d{1,2})\/\d{4}\s*-\s*(\d{1,2}):(\d{2}):\d{2}/;
       if (!re.test(m.textContent)) return;
@@ -93,7 +93,6 @@
    *    du badge (#nova-badges, calculées par _procs/badges.awk) pour la fenêtre, ouverte d'un toucher. */
   function badges() {
     if (anonyme()) return;
-    var racine = document.documentElement;
     var actif = racineStyle().getPropertyValue('--nova-badges').trim().replace(/["']/g, '') === 'oui';
     if (racineStyle().getPropertyValue('--nova-badges-actifs').trim().replace(/["']/g, '') === 'aucun') actif = false;
     var maison = document.querySelector('#wimstopbox .class_home a[href]');

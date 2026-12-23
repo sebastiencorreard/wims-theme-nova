@@ -171,7 +171,7 @@
       var sansNumero = !!(document.getElementById('nova-seq-sans-numero') && nav.matches('#wims_seq_summary, :has(#wims_seq_summary)'));
       var liste = document.createElement('select');
       liste.className = 'nova-onglets-liste';
-      liste.setAttribute('aria-label', document.documentElement.lang === 'en' ? 'Tabs' : 'Onglets');
+      liste.setAttribute('aria-label', texteNova('onglets', 'Tabs'));
       Array.prototype.forEach.call(ancres, function (a, i) {
         var o = document.createElement('option');
         o.value = i;
@@ -276,11 +276,14 @@
       pause.classList.toggle('nova-car-arrete', arrete);
     };
     pause.addEventListener('click', function () { arrete = !arrete; majPause(); lancer(); });
-    c.addEventListener('mouseenter', function () { suspendu = true; lancer(); });
-    c.addEventListener('mouseleave', function () { suspendu = false; lancer(); });
-    c.addEventListener('focusin', function () { suspendu = true; lancer(); });
-    c.addEventListener('focusout', function (e) { if (!c.contains(e.relatedTarget)) { suspendu = false; lancer(); } });
-    document.addEventListener('visibilitychange', function () { suspendu = document.hidden; lancer(); });
+    // Suspendu sous la souris, avec le focus dedans ou onglet caché : trois causes séparées (l'une ne lève pas l'autre).
+    var survol = false, focus = false;
+    var suspendre = function () { suspendu = survol || focus || document.hidden; lancer(); };
+    c.addEventListener('mouseenter', function () { survol = true; suspendre(); });
+    c.addEventListener('mouseleave', function () { survol = false; suspendre(); });
+    c.addEventListener('focusin', function () { focus = true; suspendre(); });
+    c.addEventListener('focusout', function (e) { if (!c.contains(e.relatedTarget)) { focus = false; suspendre(); } });
+    document.addEventListener('visibilitychange', suspendre);
     if (calme) { arrete = true; pause.hidden = true; }
     majPause();
     marquer();

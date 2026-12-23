@@ -362,13 +362,14 @@
       var gest = el('div', 'nova-pp-gestion');
       gest.appendChild(el('strong', '', t('autres', 'Other management access')));
       var ul = el('ul', 'nova-pp-gens');
-      var actionAcces = function (actype, login) {
+      var actionAcces = function (actype, login, b) {
         erreur.textContent = '';
+        b.disabled = true;
         lire(pageZone(z) + '&actype=' + actype + '&more=' + encodeURIComponent(login)).then(function (doc) {
           var e = refus(doc);
           if (e) throw new Error(e);
           rechargerPlan({ z: z, onglet: 'acces' });
-        }).catch(function (e) { erreur.textContent = t('erreur', 'WIMS refused: %1').replace('%1', e.message); });
+        }).catch(function (e) { b.disabled = false; erreur.textContent = t('erreur', 'WIMS refused: %1').replace('%1', e.message); });
       };
       d.g.forEach(function (g) {
         var li = el('li', '', nomDe(g));
@@ -376,7 +377,7 @@
         x.type = 'button';
         x.setAttribute('aria-label', t('retirer', 'Remove %1').replace('%1', nomDe(g)));
         x.title = x.getAttribute('aria-label');
-        x.addEventListener('click', function () { x.disabled = true; actionAcces('del', g); });
+        x.addEventListener('click', function () { actionAcces('del', g, x); });
         li.appendChild(x);
         ul.appendChild(li);
       });
@@ -389,7 +390,7 @@
         sel.setAttribute('aria-label', t('autres', 'Other management access'));
         libres.forEach(function (l) { var o = el('option', '', nomDe(l)); o.value = l; sel.appendChild(o); });
         ligneAjout.appendChild(sel);
-        var ajouter = bouton(t('ajouter', 'Add'), function () { ajouter.disabled = true; actionAcces('add', sel.value); }, 'wims_secondary_button');
+        var ajouter = bouton(t('ajouter', 'Add'), function () { actionAcces('add', sel.value, ajouter); }, 'wims_secondary_button');
         ligneAjout.appendChild(ajouter);
         gest.appendChild(ligneAjout);
       }

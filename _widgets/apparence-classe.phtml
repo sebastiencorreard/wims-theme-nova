@@ -7,8 +7,12 @@
 !! Variables : nova_cf feuille de la classe, complete ; nova_vz dates de vacances des zones A, B, C ; nova_vs vacances
 !! de la structure (option "heritee") ; nova_k nombre de niveaux de Regularite, nova_i rang (listes de niveaux) ;
 !! nova_std_nom, nova_std_sep : parametres de apparence-standard.phtml.
-!set nova_cf=!sh if test -r $wims_home/log/classes/$wims_class/css; then cat $wims_home/log/classes/$wims_class/css; fi
-<script type="text/plain" id="nova-css-classe-complete">$nova_cf</script>
+!! Seulement sur la page qui a cette zone ; & et < en entites (2026-12-23 : un </script> de la feuille sortait du
+!! bloc). Feuille de plus de 45 000 octets : WIMS refuse deja toutes les pages de la classe (scripts/adm/css.phtml).
+!if $job=present
+  !set nova_cf=!sh LC_ALL=C sed 's/&/\&amp;/g; s/</\&lt;/g' $wims_home/log/classes/$wims_class/css 2>/dev/null
+<textarea id="nova-css-classe-complete" hidden disabled>$nova_cf</textarea>
+!endif
 !! Vacances de « Mon activite » (2026-11-07, utilisateur ; avant : page Badges Nova) : zone A, B, C (dates officielles
 !! livrees avec Nova, _procs/vacances-zones.txt, maj-vacances.py) ou dates personnalisees ; valeur de la structure
 !! (portail, groupement) pour l'option « heritee ».

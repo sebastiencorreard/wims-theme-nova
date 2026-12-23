@@ -42,6 +42,12 @@ l'enseignant ou le site ne l'active pas (page « Réglages de Nova » de la conf
 - La version de base est maintenant la 1.5 : le bouton « Préparer le retour » du trombinoscope, qui servait à revenir à une version antérieure, est retiré. La mise à jour depuis une version plus ancienne se fait toujours seule.
 
 ### Corrections
+- Restriction d'accès : une plage dont le début et la fin sont identiques (« de 08:00 à 08:00 ») est signalée comme non enregistrée, avec la façon de couvrir toute la journée.
+- Plan du portail, « Autres accès de gestion » : après un refus de WIMS, le bouton × ou « Ajouter » peut resservir tout de suite.
+- Cadeau de pièces : les élèves dont l'identifiant contient « @ » (connexion par un service extérieur) le reçoivent aussi.
+- Configuration d'une classe : une feuille de style contenant une balise HTML ne dérange plus la page.
+- Carrousel de l'accueil : il reste arrêté sous la souris quand on revient sur l'onglet.
+- Espagnol et italien : libellés restés en français ou en anglais (menu, onglets, pages d'un examen, heure de la dernière connexion).
 - Suivi en salle informatique : les éléments de Noël des avatars s'affichent en décembre, et plus le reste de l'année (c'était l'inverse).
 - Avatar : un élément acheté sous une version plus récente de Nova n'est plus perdu si le site revient à une version plus ancienne (à partir de la 1.6).
 - Album de l'avatar : renommer une photo avec plusieurs émojis fonctionne (le bouton OK ne faisait rien).

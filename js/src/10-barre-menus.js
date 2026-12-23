@@ -12,7 +12,7 @@
     bouton.className = 'nova-menu-bouton';
     bouton.setAttribute('aria-controls', 'wimsmenumodubox');
     bouton.setAttribute('aria-expanded', 'false');
-    bouton.setAttribute('aria-label', document.documentElement.lang === 'en' ? 'Menu' : 'Menu de la classe');
+    bouton.setAttribute('aria-label', texteNova('menu-classe', 'Menu'));
     bouton.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
       'stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/></svg>';
     barre.insertBefore(bouton, barre.firstChild);
@@ -261,7 +261,7 @@
       bouton.type = 'button';
       bouton.className = 'nova-plus-bouton';
       bouton.setAttribute('aria-expanded', 'false');
-      bouton.setAttribute('aria-label', document.documentElement.lang === 'en' ? 'More' : 'Plus');
+      bouton.setAttribute('aria-label', (document.getElementById('nova-textes') && document.getElementById('nova-textes').getAttribute('data-plus')) || 'More');
       bouton.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' +
         '<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>';
       panneau = document.createElement('div');
@@ -625,14 +625,12 @@
     var lien = document.getElementById('back-to-top');
     if (!lien) {
       if (!document.getElementById('wimstopbox')) return;
-      var noms = { fr: 'Haut de page', en: 'Top of page', nl: 'Naar boven' };
-      var langue = (document.documentElement.lang || 'fr').slice(0, 2);
       var bloc = document.createElement('div');
       bloc.className = 'wims_topback';
       lien = document.createElement('a');
       lien.id = 'back-to-top';
       lien.href = '#wimstopbox';
-      lien.title = noms[langue] || noms.en;
+      lien.title = /^nl/.test(document.documentElement.lang || '') ? 'Naar boven' : texteNova('haut-page', 'Top of page');
       lien.addEventListener('click', function (ev) {
         ev.preventDefault();
         var doux = !animationsCoupees();

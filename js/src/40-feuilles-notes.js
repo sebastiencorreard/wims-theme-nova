@@ -344,8 +344,6 @@
     var table = document.getElementById('TABLE_userlist');
     if (!mm || mm.content !== 'adm/class/userscore' || !table || table.hasAttribute('data-nova-notes')) return;
     table.setAttribute('data-nova-notes', '');
-    var textes = document.getElementById('nova-textes');
-    var texte = function (n, defaut) { return (textes && textes.getAttribute('data-texte-' + n)) || defaut; };
     var choix = document.querySelector('select[name="showsheet"]');
     var cadre = choix && choix.closest('fieldset');
     // Cadre « Choix des données » allégé (2026-11-28, utilisateur : « faciliter la vision des notes ») : titre « Quelles

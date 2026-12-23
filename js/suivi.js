@@ -130,6 +130,8 @@
     if (r.sheet && !/^(home|adm\/)/.test(r.module)) return T(r.exam ? 'examen' : 'feuille', r.sheet, a);
     return a;
   }
+  // Classe comprise : un eleve present dans deux classes a deux lignes.
+  function idChrono(r) { return 'nova-suivi-chrono-' + r.class.replace(/\//g, '-') + '-' + r.login; }
   function chronologie(x, id) {
     var tr = el('tr', undefined, 'nova-suivi-chrono'), td = el('td');
     td.colSpan = 6; td.id = id; tr.appendChild(td);
@@ -210,7 +212,7 @@
     b.type = 'button';
     b.setAttribute('aria-expanded', ouvert ? 'true' : 'false');
     b.setAttribute('aria-label', T(ouvert ? 'masquer_chrono' : 'voir_chrono', r.name));
-    if (ouvert) b.setAttribute('aria-controls', 'nova-suivi-chrono-' + r.login);
+    if (ouvert) b.setAttribute('aria-controls', idChrono(r));
     function basculer() { if (ouverts[key]) delete ouverts[key]; else ouverts[key] = true; render(); }
     b.addEventListener('click', basculer);
     // Toute la ligne ouvre et ferme la chronologie : au telephone, la pastille de retour en haut peut couvrir la fleche.
@@ -263,7 +265,7 @@
         th.colSpan = 6; th.scope = 'colgroup'; tr.appendChild(th); body.appendChild(tr); dernier = x.groupe;
       }
       body.appendChild(ligne(x, nbClasses > 1));
-      if (ouverts[x.r.class + ':' + x.r.login]) body.appendChild(chronologie(x, 'nova-suivi-chrono-' + x.r.login));
+      if (ouverts[x.r.class + ':' + x.r.login]) body.appendChild(chronologie(x, idChrono(x.r)));
     });
     document.getElementById('nova-suivi-vide').hidden=visible.length>0;
     document.getElementById('nova-suivi-commandes').hidden=false;

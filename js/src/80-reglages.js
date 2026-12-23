@@ -280,8 +280,6 @@
     // Nombres (page « Mon activité », 2026-10-08) : champ vide = valeur héritée (portail, groupement, site).
     var nombres = ['activite-seuil', 'activite-objectif', 'activite-heures', 'activite-notes'];
     var marque = '/* Nova : reglages de la page Apparence */';
-    // La carte lit la zone de texte : au chargement, et quand le prof modifie lui-même le bloc Nova.
-    var bloc = function () { return /\/\* Nova : reglages de la page Apparence \*\/\s*html:root\s*\{([^}]*)\}/.exec(zone.value); };
     // Heure de fin (secondes) de « Desactiver malgre le partage » encore valable : bloc de la classe, sinon valeur en vigueur.
     var finForcee = function () {
       var m = /--nova-desactivation-forcee\s*:\s*(oui|non)/.exec(zone.value), mf = /--nova-desactivation-forcee-fin\s*:\s*(\d+)/.exec(zone.value);

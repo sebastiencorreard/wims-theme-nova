@@ -148,9 +148,15 @@
         var li = el('div', 'nova-acces-ligne');
         var de = champ('time', p.de, '', 'nova-acces-de-' + i), a = champ('time', p.a, '', 'nova-acces-a-' + i);
         li.appendChild(label(de.id, t('de'))); li.appendChild(de); li.appendChild(label(a.id, t('a'))); li.appendChild(a);
-        var note = el('span', 'nova-acces-note', t('lendemain')); note.hidden = !(p.de && p.a && p.de > p.a); li.appendChild(note);
-        de.addEventListener('change', function () { p.de = de.value; note.hidden = !(p.de && p.a && p.de > p.a); maj(); });
-        a.addEventListener('change', function () { p.a = a.value; note.hidden = !(p.de && p.a && p.de > p.a); maj(); });
+        // « le lendemain » ; ou début = fin : plage que ecrire() ignore, le dire (2026-12-23).
+        var note = el('span', 'nova-acces-note'); note.setAttribute('role', 'status'); li.appendChild(note);
+        var noter = function () {
+          note.hidden = !(p.de && p.a && p.de >= p.a);
+          note.textContent = note.hidden ? '' : t(p.de === p.a ? 'plage-nulle' : 'lendemain');
+        };
+        noter();
+        de.addEventListener('change', function () { p.de = de.value; noter(); maj(); });
+        a.addEventListener('change', function () { p.a = a.value; noter(); maj(); });
         var x = bouton('nova-acces-retirer', '', croix); x.setAttribute('aria-label', t('retirer-plage')); x.title = t('retirer-plage');
         x.addEventListener('click', function () { etat.plages.splice(i, 1); afficher(); maj(); });
         li.appendChild(x); lJour.appendChild(li);

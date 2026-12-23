@@ -499,9 +499,8 @@
     var m = info && info.textContent.match(/(\d+)\s*steps?/);
     var total = Math.max(m ? +m[1] : 0, maxi, courant);
     if (!total) { garderWims(); return; }
-    var langue = (document.documentElement.lang || 'fr').slice(0, 2);
-    var mots = { fr: ['Question', 'R\u00e9ponse', 'Pages'], en: ['Question', 'Answer', 'Pages'], nl: ['Vraag', 'Antwoord', "Pagina's"] }[langue] ||
-      ['Question', 'Answer', 'Pages'];
+    var mots = /^nl/.test(document.documentElement.lang || '') ? ['Vraag', 'Antwoord', "Pagina's"] :
+      [texteNova('question', 'Question'), texteNova('reponse', 'Answer'), texteNova('pages', 'Pages')];
     var liste = document.createElement('ol');
     liste.className = 'nova-pages-liste';
     var bloc = document.createElement('nav');

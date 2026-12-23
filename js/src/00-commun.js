@@ -183,6 +183,11 @@
     msg.textContent = v.texte;
     corps.insertBefore(msg, corps.firstChild);
   }
+  // Texte de #nova-textes (attribut data-texte-<nom>, lang/name-textes.phtml.<l>), sinon le secours en anglais.
+  function texteNova(nom, secours) {
+    var s = document.getElementById('nova-textes');
+    return (s && s.getAttribute('data-texte-' + nom)) || secours;
+  }
   function racineLangue() { return document.documentElement.lang || 'fr'; }
 
   /* Feuille perimee (2026-11-09, utilisateur) : WIMS appelle css.css a une adresse fixe (?ver=<version de WIMS>),

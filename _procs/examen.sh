@@ -101,7 +101,7 @@ ecrire)
       for (r = 1; r <= m; r++) {
         if (rec[r] == "") continue
         split(rec[r], c, "\037")
-        p = c[1]; if (p !~ /^[0-9]+(\.[0-9]+)?$/ || p + 0 > 10) p = 1
+        p = c[1]; if (p ~ /^\.[0-9]/) p = "0" p; sub(/\.$/, "", p); if (p !~ /^[0-9]+(\.[0-9]+)?$/ || p + 0 > 10) p = 1
         ch = ""; q = split(c[2], it, /[ ,]+/)
         for (j = 1; j <= q; j++) {
           if (it[j] !~ /^[0-9]+\.[0-9]+$/) continue

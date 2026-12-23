@@ -13,7 +13,8 @@
 #   examen.sh <wims_home> <classe> citees <examen> "<feuilles actives>"
 #     Feuilles citees par l'examen hors des feuilles actives, separees par des virgules.
 #     Textes echappes pour un attribut (& " < >).
-#   examen.sh <wims_home> <classe> ecrire <examen> "<feuilles actives>" <contenu en hexadecimal>
+#   examen.sh <wims_home> <classe> ecrire <examen> "<feuilles actives>"
+#     Contenu en hexadecimal lu dans la requete (QUERY_STRING, parametre nova_ex_contenu) : trop long pour une ligne de WIMS.
 #     Remplace le contenu de l'examen, s'il est en preparation (ligne de statut 0 dans exams/.exams). Contenu : octets
 #     latin-1 en hexadecimal ; enregistrements separes par 1e, champs par 1f, dans l'ordre de WIMS. Memes controles que
 #     WIMS (adm/class/exam, var.proc, job=exo) : poids entre 0 et 10 (sinon 1), choix limite aux exercices qui existent dans
@@ -76,7 +77,9 @@ feuille)
     END { if (k) sortir() }' "sheets/.sheet$s"
   ;;
 ecrire)
-  hex=$6
+  # Sans le parametre : rien d'ecrit (un contenu vide est permis : examen sans exercice).
+  case "&$QUERY_STRING" in *"&nova_ex_contenu="*) ;; *) echo contenu; exit 0;; esac
+  hex=${QUERY_STRING##*nova_ex_contenu=}; hex=${hex%%&*}
   case "$hex" in *[!0-9a-f]*) echo contenu; exit 0;; esac
   [ -f "exams/.exams" ] || { echo examen; exit 0; }
   statut=$(awk -v n="$n" '/^:/ { r++; if (r == n) { sub(/^:/, ""); gsub(/[ \t\r]/, ""); print; exit } }' exams/.exams)

@@ -4,7 +4,7 @@
 !! << (duplique) >>, << (duplique 2) >>... (mot de la langue, numero suivant parmi les titres existants) au titre enregistre (_procs/dupliquer.sh) et a la variable title deja lue par var.proc, que le
 !! formulaire de la page affiche (sinon un enregistrement remettrait l'ancien titre).
 !! Variables : nova_q requete ; nova_dj job demande ; nova_dq exam|sheet ; nova_dn numero de la copie ; nova_dt nouveau titre.
-!set nova_q=!sh printf '%s' "$$QUERY_STRING"
+!set nova_q=!sh printf '%s' "$$QUERY_STRING" | sed 's/nova_ex_contenu=[0-9a-f]*//'
 !! Liens de WIMS en << &+job=duplicate >> (avec +, CLAUDE.md) : + retire avant !getopt (vecu le 2026-12-18 : seule
 !! l'adresse tapee marchait).
 !set nova_q=!replace internal &+ by & in $nova_q

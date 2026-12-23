@@ -14,7 +14,8 @@
 !set nova_mk=!replace internal / by , in $nova_mk
 !set nova_mk=$(nova_mk[1])
 !set nova_mf=wimshome/log/classes/$nova_mk/.nova_menu_
-!set nova_q=!sh printf '%s' "$$QUERY_STRING"
+!! Contenu d'un examen (long, examen-contenu.phtml) retire : une ligne de WIMS est limitee a 45 000 octets.
+!set nova_q=!sh printf '%s' "$$QUERY_STRING" | sed 's/nova_ex_contenu=[0-9a-f]*//'
 !if nova_menu isin $nova_q
   !set nova_q=!replace internal & by $ $ in $nova_q
   !set nova_mv=!getopt nova_menu in $nova_q

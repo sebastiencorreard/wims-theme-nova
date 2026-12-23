@@ -6,7 +6,7 @@
    * prend ses exercices que là) et leurs exercices : glisser sur une carte (ajouté) ou sur la zone du bas (nouvelle carte),
    * ou « + » (menu : nouvel exercice, dans l'exercice k). Un clic sur un exercice ouvre son aperçu : le vrai exercice, dans
    * la session « nouvelle fenêtre » de WIMS (<session>_new, celle du lien du tableau de WIMS), la page n'est pas touchée.
-   * « Enregistrer » collant (barreEnregistrer) : contenu entier en une requête (nova_ex_n, nova_ex_contenu en hexadecimal
+   * « Enregistrer » collant (barreEnregistrer) : contenu entier en une requête POST (en GET, Apache refuse une adresse de plus de 8 Ko, 2026-12-23 ; nova_ex_n, nova_ex_contenu en hexadecimal
    * latin-1 ; _widgets/examen-contenu.phtml, _procs/examen.sh ecrire, mêmes contrôles que WIMS). Examen actif : lecture et
    * aperçu seulement. Données : #nova-ex-contenu (examen.sh lire). Réglage std-listes : tableau de WIMS. */
   function examenContenu() {
@@ -21,6 +21,10 @@
     var modifiable = src.getAttribute('data-etat') === '0';
     var course = src.getAttribute('data-mode') === '1';
     var numero = src.getAttribute('data-examen') || '';
+    // Page renvoyee par un enregistrement (POST, adresse nue) : adresse de l'examen remise, qu'Actualiser ne renvoie pas le contenu.
+    if (src.getAttribute('data-resultat') && !location.search && history.replaceState) {
+      history.replaceState(history.state, '', lienSession('&cmd=new&module=adm%2Fclass%2Fexam&exam=' + encodeURIComponent(numero)) + location.hash);
+    }
 
     var feuilles = [], exos = {}, cour = null;
     Array.prototype.forEach.call(src.children, function (x) {
@@ -111,7 +115,7 @@
       window.addEventListener('beforeunload', function (e) { if (!envoi && etat() !== depart) { e.preventDefault(); e.returnValue = ''; } });
       // Les deux onglets s'enregistrent ensemble (2026-12-18, utilisateur : « comme dans les sequences ») : un seul avis
       // « Modifie » pour les deux, et l'un ou l'autre « Enregistrer » envoie le formulaire Informations generales de WIMS
-      // (GET, job=text) avec le contenu en champs caches nova_ex_n, nova_ex_contenu (lus par _widgets/examen-contenu.phtml,
+      // (job=text, en POST des que le contenu est joint) avec le contenu en champs caches nova_ex_n, nova_ex_contenu (lus par _widgets/examen-contenu.phtml,
       // apres le traitement du formulaire par WIMS). Avant : enregistrer un onglet faisait perdre l'autre (alerte de sortie).
       formInfo = document.querySelector('#examinfo form');
       var saveInfo = formInfo && formInfo.querySelector('input[type="submit"][name="save"]');
@@ -132,6 +136,7 @@
         // Envoi du formulaire (bouton de WIMS, touche Entree ou bouton du contenu) : contenu joint s'il a change.
         formInfo.addEventListener('submit', function (e) {
           if (e.submitter && e.submitter !== saveInfo) return;
+          if (etat() !== depart && tropLong()) { e.preventDefault(); return; }
           Array.prototype.forEach.call(formInfo.querySelectorAll('input.nova-ex-joint'), function (x) { x.remove(); });
           if (etat() !== depart) {
             [['nova_ex_n', numero], ['nova_ex_contenu', contenuHex()]].forEach(function (c) {
@@ -139,6 +144,7 @@
               i.type = 'hidden'; i.name = c[0]; i.value = c[1];
               formInfo.appendChild(i);
             });
+            formInfo.method = 'post';
           }
           envoi = true;
         });
@@ -556,8 +562,20 @@
         return [String(c.poids).replace(',', '.'), c.choix.join(', '), c.titre, c.dep, c.opt, c.com].map(function (v) { return String(v).replace(/[\x1e\x1f\r\n]/g, ' '); }).join(us);
       }).join(rs));
     }
+    // WIMS refuse un parametre de plus de 45 000 octets (MAX_LINELEN) : contenu trop long arrete avant l'envoi, rien de perdu.
+    function tropLong() {
+      var avis = pied.querySelector('.nova-ex-resultat'), trop = contenuHex().length > 44000;
+      if (avis) avis.remove();
+      if (!trop) return false;
+      avis = el('p', 'nova-ex-resultat nova-ex-resultat-refus', t('trop-long'));
+      avis.setAttribute('role', 'alert');
+      pied.insertBefore(avis, pied.firstChild);
+      var onglet = document.querySelector('a[href="#examcontent"]');
+      if (onglet) onglet.click();
+      return true;
+    }
     function enregistrer() {
-      if (envoi) return;
+      if (envoi || tropLong()) return;
       bEnr.disabled = true;
       bEnr.textContent = t('enregistrement');
       bEnr.classList.add('nova-en-cours');
@@ -577,7 +595,19 @@
         return;
       }
       envoi = true;
-      location.href = lienSession('&cmd=new&module=adm%2Fclass%2Fexam&exam=' + encodeURIComponent(numero) + '&nova_ex_n=' + encodeURIComponent(numero) + '&nova_ex_contenu=' + contenuHex());
+      // Formulaire en POST. WIMS ne lit le corps que si l'adresse est SANS parametre (src/wims.c, getpost) : ceux du lien de
+      // session passent en champs.
+      var adresse = lienSession('&cmd=new&module=adm%2Fclass%2Fexam&exam=' + encodeURIComponent(numero));
+      var f = el('form');
+      f.method = 'post'; f.action = adresse.split('?')[0]; f.hidden = true;
+      adresse.split('?')[1].split('&').map(function (c) { var i = c.indexOf('='); return [c.slice(0, i), decoder(c.slice(i + 1))]; })
+        .concat([['nova_ex_n', numero], ['nova_ex_contenu', contenuHex()]]).forEach(function (c) {
+          var i = el('input');
+          i.type = 'hidden'; i.name = c[0]; i.value = c[1];
+          f.appendChild(i);
+        });
+      document.body.appendChild(f);
+      f.submit();
     }
     dessiner();
   }

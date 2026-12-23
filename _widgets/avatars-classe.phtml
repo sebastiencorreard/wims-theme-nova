@@ -4,7 +4,7 @@
 !! Variables (effacees a la fin) : nova_avb --nova-avatar (oui : avatar active) ; nova_avg --nova-badges ;
 !!   nova_avr --nova-std-menus ; nova_avh titre de la page ; nova_avk numeros de la classe (chiffres seuls, pour nova.js) ;
 !!   nova_avt type de zone (class, course...) ; nova_sid session, filtree ; nova_ak structure ou classe racine ;
-!!   nova_auj date du jour AAAAMMJJ ; nova_avn nombre d'eleves de la grille, puis d'eleves prepares au retour.
+!!   nova_auj date du jour AAAAMMJJ ; nova_avn nombre d'eleves de la grille.
 !read themes/$wims_theme/lang/enseignant.phtml.$lang
 !set nova_avb=!sh cat $wims_home/log/nova.conf $wims_home/log/classes/$wims_superclass/css $wims_home/log/classes/$wims_class/css 2>/dev/null | tr ';{}' '\n\n\n' | grep -o -- '--nova-avatar[[:space:]]*:[[:space:]]*[a-z]*' | tail -n 1 | sed 's/.*://' | tr -cd 'a-z'
 !! Badges seuls (2026-11-12, utilisateur) : la page s'ouvre aussi quand l'avatar est coupe et les badges actifs.
@@ -60,30 +60,5 @@
   !reset nova_sid nova_ak nova_auj nova_avn
 !endif
 :nova_avs_fin
-!! Retour a une version anterieure : concerne l'avatar seulement.
-!if $nova_avb!=oui
-  !goto nova_avs_sans_retour
-!endif
-!! Retour a une version anterieure de Nova (2026-11-12, utilisateur) : les fichiers de l'eleve sont dans score/ depuis
-!! le 2026-11-12 ; _procs/avatars-retour.sh les recopie a l'ancien emplacement (racine de la classe ou de la structure),
-!! pour TOUS les eleves de la classe ou de la structure, et le stock des badges (score/<login>.nova_badges -> .nova, toutes
-!! les zones). Affiche le nombre d'eleves prepares.
-!set nova_ak=$wims_superclass
-!default nova_ak=!word 1 of $wims_class
-!set nova_ak=!replace internal / by , in $nova_ak
-!set nova_ak=$(nova_ak[1])
-!set nova_ak=!text select 0123456789 in $nova_ak
-<div class="nova-avatars-retour">
-<h2>$nova_avs_retour_titre</h2>
-<p>$nova_avs_retour_texte</p>
-!if $nova_avatars_retour=1 and $nova_ak!=$empty
-  !set nova_avn=!sh sh $wims_home/public_html/themes/$wims_theme/_procs/avatars-retour.sh $wims_home $nova_ak
-  !set nova_avn=!text select 0123456789 in $nova_avn
-  !default nova_avn=0
-<div class="wims_msg success" role="status">$nova_avs_retour_fait $nova_avn</div>
-!endif
-<p><a class="wims_button wims_secondary_button" href="$wims_ref_name?session=$wims_session&lang=$lang&module=home&nova_avatars=1&nova_avatars_retour=1">$nova_avs_retour_bouton</a></p>
-</div>
-:nova_avs_sans_retour
 </section>
 !reset nova_avb nova_avg nova_avt nova_avh nova_avr nova_avk nova_ak nova_avn

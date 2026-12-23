@@ -38,7 +38,14 @@ l'enseignant ou le site ne l'active pas (page « Réglages de Nova » de la conf
 - Examens et feuilles : quand l'enseignant a fermé les exercices pour un moment (restriction d'accès), ils sont grisés et non cliquables, avec un message qui dit jusqu'à quand ; les cartes de l'accueil portent « Fermé pour le moment ». Ouvrir un exercice d'examen à ce moment-là coûtait un essai sans pouvoir répondre.
 - Avatar : nouvel onglet **Marques** avec un premier objet, la **bulle C.P. Company**, posée à droite de la poitrine, et les logos **Carhartt, Le Coq Sportif, Puma, Adidas, Nike, On, Stüssy et Subdued**, au centre sous le col (à droite sur un tee-shirt à motif ou une veste) ; 4 pièces chacun ; logos en blanc, en noir sur un vêtement blanc ou jaune.
 
+### Installation
+- La version de base est maintenant la 1.5 : le bouton « Préparer le retour » du trombinoscope, qui servait à revenir à une version antérieure, est retiré. La mise à jour depuis une version plus ancienne se fait toujours seule.
+
 ### Corrections
+- Suivi en salle informatique : les éléments de Noël des avatars s'affichent en décembre, et plus le reste de l'année (c'était l'inverse).
+- Avatar : un élément acheté sous une version plus récente de Nova n'est plus perdu si le site revient à une version plus ancienne (à partir de la 1.6).
+- Album de l'avatar : renommer une photo avec plusieurs émojis fonctionne (le bouton OK ne faisait rien).
+- Menus des pastilles (statut, affichage d'une séquence…) : les choix à cocher s'atteignent avec les flèches du clavier.
 - Contenu d'un examen : un examen long (beaucoup d'exercices, ou des commentaires) s'enregistre ; avant, une page d'erreur « 414 » au-delà d'environ 65 exercices, ou 25 avec commentaires. Un contenu vraiment trop long est signalé avant l'envoi, sans rien perdre.
 - Contenu d'un examen : un poids écrit « .5 » vaut 0,5 (il était enregistré 1).
 - Forum : pages beaucoup plus rapides quand il y a beaucoup de messages.

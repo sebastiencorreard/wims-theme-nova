@@ -4,7 +4,7 @@
 // verifier.sh le recompile dans guide-nova.pdf (dans le dépôt, à commiter avec ce source) et contrôle qu'il nomme
 // chaque fichier ; livrer.sh en met une copie datée dans l'archive (si typst est installé).
 //
-// revue de structure : 2026-12-08 (70-enseignant.js découpé en 70-enseignant, 77-configuration, 78-ressources ; recettes et pièges relus ; plus gros fichier : 50-exercice.js, 1 400 lignes). Changer cette ligne à chaque revue (@annexe-maintenir) :
+// revue de structure : 2026-12-23 (fichiers cités vérifiés, renvois de la page 1 et compatibilité depuis la 1.5 mis à jour ; plus gros fichier : 40-feuilles-notes.js, 1 420 lignes). Changer cette ligne à chaque revue (@annexe-maintenir) :
 // verifier.sh compte les commits depuis la dernière modification de cette ligne.
 
 #let version = read("/VERSION").split("\n").at(0)
@@ -90,7 +90,7 @@
   [changer un accueil (visiteur, élève, enseignant)], [`visitor|user|supervisor.phtml`, `accueil.css` (@accueils)],
   [toucher aux exercices, examens, feuilles, notes], [`js/src/30` à `50`, `contenu.css`, `chrono.css` (@exercices à @feuilles)],
   [toucher aux badges, avatar, couleur, « Mon activité »], [`_procs/*.awk`, widgets, `js/src/60` à `62` (@recompenses)],
-  [toucher aux pages de l'enseignant ou au suivi en direct], [`js/src/70` à `72`, `composants-enseignant.css`, `suivi*` (@enseignant, @suivi)],
+  [toucher aux pages de l'enseignant ou au suivi en direct], [`js/src/70` à `78`, `composants-enseignant.css`, `suivi*` (@enseignant, @suivi)],
   [ajouter une icône], [jeu Lucide, `icones/` (@icones)],
   [passer à une nouvelle version de WIMS], [`ORIGINES.sha256` et les copies de WIMS (@wims)],
   [livrer une version], [`./livrer.sh`, `VERSION`, `CHANGELOG.md`, ce guide (@livrer)],
@@ -925,7 +925,7 @@ classe et sur le détail d'un élève ; à 390 px, les tableaux défilent sans �
   [Fonction], [Fichiers],
   [Badges], [`_procs/badges.awk` (calcul sur l'accueil de l'élève, niveaux dans `score/<login>.nova_badges`), `user.phtml`, `js/src/60-eleve.js`, `img/badges/`, `composants-reglages-badges.css`],
   [Ma couleur], [`_widgets/couleur-choix.phtml`, `js/src/61-couleur.js`, `_css/couleur.css`],
-  [Avatar], [`_procs/avatar.awk`, `avatar.proc`, `avatar-catalogue.txt` (éléments et prix), `avatar-zones.sh`, `avatars-classe.sh`, `avatars-galerie.sh`, `avatars-retour.sh` ; `_widgets/avatar*.phtml`, `avatars-*.phtml` ; `js/src/62-avatar.js`, `js/avatar.js` (DiceBear, voir `js/avatar.LISEZMOI.txt`, construit par `js/avatar-source.mjs`), `js/avatar-extras.js` (construit par `construire-avatar.py` depuis `_avatar/`), `_css/avatar.css`],
+  [Avatar], [`_procs/avatar.awk`, `avatar.proc`, `avatar-catalogue.txt` (éléments et prix), `avatar-zones.sh`, `avatars-classe.sh`, `avatars-galerie.sh` ; `_widgets/avatar*.phtml`, `avatars-*.phtml` ; `js/src/62-avatar.js`, `js/avatar.js` (DiceBear, voir `js/avatar.LISEZMOI.txt`, construit par `js/avatar-source.mjs`), `js/avatar-extras.js` (construit par `construire-avatar.py` depuis `_avatar/`), `_css/avatar.css`],
   [Mon activité], [`_procs/activite.awk`, `_widgets/activite.phtml`, `activite-entree.phtml`, `_css/activite.css` ; vacances : `_procs/vacances-zones.txt`, mis à jour par `maj-vacances.py`],
 )
 Un nouveau badge ou un nouvel élément d'avatar commence par une *maquette* validée (@choix). Les scripts `awk`
@@ -933,8 +933,7 @@ tournent sous mawk 1.3.4 : pas de `{n}` dans les expressions régulières, pas d
 globales : `avatar.awk` emploie déjà `np`, `pc`, `r`… ; une variable ajoutée porte un préfixe (`alN`, `alC` pour l'album).
 
 Les fichiers de l'élève (`score/<login>.nova_badges`, `.nova_avatar`, `.nova_couleur`) ont changé de nom et de place
-une fois ; le bouton « Préparer le retour » du trombinoscope en découle. Avant de toucher à ces fichiers, lire
-@compatibilite.
+une fois, à la version 1.4. Avant de toucher à ces fichiers, lire @compatibilite.
 
 === Changer les paliers ou les seuils d'un badge
 
@@ -1425,7 +1424,8 @@ des cartes « Réglages de Nova » (`_widgets/version.phtml`, `_procs/version.sh
 == Compatibilité d'une version à l'autre <compatibilite>
 
 Un site doit pouvoir installer une version de Nova, puis revenir à la précédente, sans que les élèves perdent rien.
-Cette règle a été rompue une fois, le 12 novembre 2026 ; le bouton « Préparer le retour » existe pour réparer cela.
+La version de base est la *1.5* : la règle vaut entre la 1.5 et toutes les suivantes. Les versions d'avant ne sont plus
+publiées, et rien n'est prévu pour y revenir (le bouton « Préparer le retour » du trombinoscope a été retiré à la 1.6).
 
 === Ce qui a changé à la version 1.4
 
@@ -1458,28 +1458,6 @@ ne vaut plus que 24 heures, jusqu'à l'heure écrite dans `--nova-desactivation-
 besoin. Rien d'élève n'est touché ; une version précédente réinstallée relit le « oui » resté dans la feuille de la classe
 et l'applique sans limite, comme avant.
 
-=== Ce que fait « Préparer le retour »
-
-Une version d'avant le 12 novembre ne connaît que les anciens noms. Installée telle quelle après une version
-récente, elle montrerait des élèves sans avatar ni couleur, et recalculerait les badges d'après les notes : niveau
-perdu, ou badge annoncé une seconde fois.
-
-Le bouton est en bas du trombinoscope de l'enseignant (page « Avatars des élèves »), quand l'avatar est activé.
-Il appelle la page avec `nova_avatars_retour=1` ; `_widgets/avatars-classe.phtml` lance alors
-`_procs/avatars-retour.sh`, qui, pour tous les élèves de la classe ou de la structure entière :
-- recopie `score/<login>.nova_avatar` et `.nova_couleur` vers `.nova_avatar_<login>` et `.nova_couleur_<login>` ;
-- recopie `score/<login>.nova_badges` en `score/<login>.nova` dans chaque zone ;
-- garde la date des fichiers (`cp -p`) et ne retire rien.
-
-À savoir :
-- *Le faire juste avant de changer de version.* Tant que la version actuelle est en place, elle retire l'ancienne
-  copie à la visite suivante de l'élève.
-- *Le retour à la version actuelle se fait seul.* Un ancien fichier plus récent que celui de `score/` (l'élève a
-  changé d'avatar ou gagné un niveau sous l'ancienne version) l'emporte ; sinon il est effacé.
-- *Limite.* Le bouton n'est pas proposé quand l'avatar est coupé et que seuls les badges sont actifs : lancer alors
-  le script à la main, `avatars-retour.sh <dossier de WIMS> <numéro de la classe ou de la structure>`.
-- Le script n'utilise aucun fichier temporaire : `mktemp` échoue dans un script lancé depuis une page (@pieges).
-
 === La règle pour la suite
 
 Ne plus casser la compatibilité. Sont concernés tous les endroits où Nova garde quelque chose d'une version à
@@ -1491,11 +1469,12 @@ l'autre : les fichiers `score/<login>.nova_…`, les réglages `--nova-…` écr
   solution.
 + *Ne pas changer le sens d'une valeur existante* (un réglage `oui`/`non`, l'ordre des champs d'un fichier) : une
   ancienne version la lirait de travers.
++ *Garder ce qu'on ne connaît pas.* Une valeur écrite par une version plus récente (un élément d'avatar absent du
+  catalogue, par exemple) est ignorée à l'affichage, mais réécrite telle quelle : `avatar.awk` le fait depuis la 1.6.
 + Si un changement est inévitable, le livrer complet :
   - la nouvelle version lit l'ancien format tant qu'il existe, et le convertit à la visite de l'élève ;
   - quand deux copies existent, la plus récente l'emporte ;
-  - le chemin du retour est prévu dès la même livraison : une ligne de plus dans `avatars-retour.sh`, pas un
-    second bouton ;
+  - le chemin du retour est prévu dès la même livraison (recopie vers l'ancien nom, dates gardées) ;
   - une ligne dans la rubrique Installation de `CHANGELOG.md`, et une ligne dans le tableau ci-dessus.
 + *Essayer le retour avant de livrer* : installer la version précédente à côté (`./livrer.sh <commit>`, dossier
   d'un autre nom : deux versions partagent les mêmes données), ouvrir un compte d'élève sous l'une puis sous
@@ -2194,7 +2173,7 @@ découlent de l'ordre dans lequel WIMS assemble une page : relire le @assemblage
   *actuelle* du repère : une page qui bouge après le chargement décale les tuiles déposées de leurs cases.
 ][
   Insérer du contenu au-dessus avant le chargement ; ajuster tailles et positions dans l'enveloppe de `setAnchor`
-  (`40-exercices.js`) ; ne pas préfixer par `.wimsbody` les règles des étiquettes ; lire l'état par la couleur
+  (`50-exercice.js`) ; ne pas préfixer par `.wimsbody` les règles des étiquettes ; lire l'état par la couleur
   (`[style*="rgb(96, 96, 255)"]`) sans l'effacer. Ne jamais changer le nombre de cases par ligne (`f_cut`) : des
   exercices en dépendent. Une page qui bouge après le chargement : `recalerDynapi` (`50-exercice.js`) relance le
   placement (`_updateAnchors`) ; essai : `banc-nova/tuiles-remplacer-test.mjs <dossier> avec 1600 1 decaler`.
@@ -2431,7 +2410,7 @@ nouveau n'y figure pas (@annexe-maintenir).
   [`eleve.proc`, `textes-standard.proc`], [l'utilisateur est-il un élève ; réglage « textes »],
   [`badges.awk`], [badges],
   [`activite.awk`, `vacances-zones.txt`], [« Mon activité », vacances des zones A, B, C],
-  [`avatar.awk`, `avatar.proc`, `avatar-catalogue.txt`, `avatar-zones.sh`, `avatars-classe.sh`, `avatars-retour.sh`], [avatar],
+  [`avatar.awk`, `avatar.proc`, `avatar-catalogue.txt`, `avatar-zones.sh`, `avatars-classe.sh`], [avatar],
   [`forum.sh`], [forum : auteurs des messages (`login|nom`) ; par fil : réponses, date du dernier message, non lus du lecteur (lecture seule)],
   [`reglages-site.sh`], [réglages du site : déclarations de `log/nova.conf` que la page Apparence ne gère pas, à garder quand elle réécrit le fichier (lecture seule)],
   [`cadeau.sh`], [pièces offertes avec le message de la classe : écrit les pièces de chaque élève, historique, cadeau reçu par un élève],
@@ -2816,7 +2795,6 @@ action, pour qu'un rechargement ne la rejoue pas.
   [`nova_avatar_album=<action>`, `nova_avatar_n`, `nova_avatar_v`], [album : `photo` (`v` = choix à photographier), `suppr`, `nom` (`n` = numéro, `v` = nom encodé), `place` (achète une place), `partage` (`v` = `oui` ou `non`)], [`avatar-entree.phtml`],
   [`nova_avatar=galerie`], [ouvre la galerie « Avatars de ma classe »], [`avatar-entree.phtml`],
   [`nova_avatars=1`], [ouvre le trombinoscope de l'enseignant], [`avatars-entree.phtml`],
-  [`nova_avatars_retour=1`], [prépare le retour à une version antérieure (@compatibilite)], [`avatars-entree.phtml`],
   [`nova_couleur=<nom>`], [enregistre la couleur personnelle (`classe` : revenir à celle de la classe)], [`couleur-choix.phtml`],
   [`nova_menu=<…>`], [enregistre le choix de menu de l'enseignant (`simple` ou `complet`, puis ses entrées)], [`menu-serveur.phtml`],
   [`nova_replis=<…>`], [enregistre les classes repliées sur l'accueil d'une structure], [`replis-classes.phtml`],

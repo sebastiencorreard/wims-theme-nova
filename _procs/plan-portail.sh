@@ -9,55 +9,71 @@
 #   le portail lui-meme (acces de gestion de la racine) : <li data-t="root" data-z="" data-g="...">
 # Effectif = lignes « : » de la .userlist de la zone. Autres acces de gestion = enseignants dont user_supervise
 # (.users/<login>) contient la zone, sans son responsable (scripts/adm/gateway/modclass y ajoute aussi le responsable).
-# 300 zones au plus (sortie d'un !sh limitee a 45 000 octets) ; au-dela, data-t="trop" : nova.js laisse la page de WIMS.
-# Usage : plan-portail.sh <wims_home> <portail, chiffres seulement>
+# Ecrit dans sessions/<session>/nova-plan.phtml, lu ensuite par le widget (2026-12-23) : la sortie d'un !sh est limitee a
+# 45 000 octets, atteints avec moins de 300 zones. Un seul awk lit tous les fichiers (plusieurs commandes par zone : 4 s).
+# 300 zones au plus ; au-dela, data-t="trop" : nova.js laisse la page de WIMS.
+# Usage : plan-portail.sh <wims_home> <portail, chiffres seulement> <session, lettres chiffres _>
+case "$2" in ''|*[!0-9]*) exit 0 ;; esac
+case "$3" in ''|*[!A-Za-z0-9_]*) exit 0 ;; esac
 pp_d="$1/log/classes/$2"
+pp_s="$1/sessions/$3"
+test -d "$pp_s" || exit 0
+rm -f "$pp_s/nova-plan.phtml"
 test -r "$pp_d/levels" || exit 0
-pp_net() { tr -d '<>"\\$!' ; }
-
-# Acces de gestion : une ligne « zone login » par zone supervisee (zone relative au portail, racine = « . »).
-pp_acces=$(
-  sed -n 's/^\([^,]*\),\([^,]*\),\([^,]*\).*/\3/p' "$pp_d/.teacherlist" 2>/dev/null | tr -cd 'A-Za-z0-9_.@\n-' |
-  while read -r pp_l; do
-    test -n "$pp_l" && test -r "$pp_d/.users/$pp_l" || continue
-    sed -n 's/^!set user_supervise=//p' "$pp_d/.users/$pp_l" | tr ',' '\n' | while read -r pp_z; do
-      case "$pp_z" in
-        "$2") echo ". $pp_l" ;;
-        "$2"/*) echo "${pp_z#$2/} $pp_l" ;;
-      esac
-    done
-  done
-)
-
-# Enseignants (.teacherlist : « nom,prenom,login »).
-sed -n 's/^\([^,]*\),\([^,]*\),\([^,]*\).*/\3,\2 \1/p' "$pp_d/.teacherlist" 2>/dev/null | while IFS=, read -r pp_l pp_nom; do
-  pp_l=$(printf '%s' "$pp_l" | tr -cd 'A-Za-z0-9_.@-')
-  test -n "$pp_l" || continue
-  printf '<li data-t="teacher" data-l="%s">%s</li>\n' "$pp_l" "$(printf '%s' "$pp_nom" | pp_net)"
-done
-
-pp_g() { printf '%s\n' "$pp_acces" | awk -v z="$1" -v r="$2" '$1 == z && $2 != r { printf "%s%s", s, $2; s = " " }'; }
-pp_g_racine=$(pp_g . supervisor)
-printf '<li data-t="root" data-z="" data-g="%s"></li>\n' "$pp_g_racine"
-
-pp_total=$(cat "$pp_d/levels" "$pp_d/programs" "$pp_d/classes" "$pp_d/courses" 2>/dev/null | grep -c ,)
-if [ "$pp_total" -gt 300 ]; then
-  echo '<li data-t="trop"></li>'
-  exit 0
-fi
-for pp_t in level:levels prog:programs class:classes course:courses; do
-  pp_f="$pp_d/${pp_t#*:}"
-  test -r "$pp_f" || continue
-  while IFS=, read -r pp_z pp_r pp_titre pp_reste; do
-    pp_z=$(printf '%s' "$pp_z" | tr -cd '0-9/')
-    test -n "$pp_z" && test -r "$pp_d/$pp_z/.def" || continue
-    pp_r=$(printf '%s' "$pp_r" | tr -cd 'A-Za-z0-9_.@-')
-    pp_n=$(grep -c '^:' "$pp_d/$pp_z/.userlist" 2>/dev/null)
-    pp_s=$(sed -n 's/^!set class_secure=//p' "$pp_d/$pp_z/.def" | head -n 1 | pp_net)
-    pp_p=$(sed -n 's/^!set class_password=//p' "$pp_d/$pp_z/.def" | head -n 1)
-    case "$pp_p" in ''|'*') pp_p=0 ;; *) pp_p=1 ;; esac
-    printf '<li data-t="%s" data-z="%s" data-r="%s" data-n="%s" data-s="%s" data-p="%s" data-g="%s">%s</li>\n' \
-      "${pp_t%%:*}" "$pp_z" "$pp_r" "${pp_n:-0}" "$pp_s" "$pp_p" "$(pp_g "$pp_z" "$pp_r")" "$(printf '%s' "$pp_titre" | pp_net)"
-  done < "$pp_f"
-done
+LC_ALL=C; export LC_ALL
+awk -v d="$pp_d" -v portail="$2" '
+  # Texte sans danger dans la page (WIMS relit le fichier : ni $, ni \, ni !).
+  function net(t) { gsub(/[<>"\\$!]/, "", t); return t }
+  function login(t) { gsub(/[^A-Za-z0-9_.@-]/, "", t); return t }
+  # Autres acces de gestion de la zone z, sans son responsable r.
+  function gestion(z, r,   i, t, s) {
+    s = ""
+    for (i = 1; i <= na; i++) if (az[i] == z && al[i] != r) s = s (s == "" ? "" : " ") al[i]
+    return s
+  }
+  BEGIN {
+    # Enseignants (.teacherlist : « nom,prenom,login ») et leurs zones (user_supervise, relatives au portail, racine « . »).
+    f = d "/.teacherlist"; na = 0
+    while ((getline x < f) > 0) {
+      if (split(x, c, ",") < 3) continue
+      l = login(c[3]); if (l == "") continue
+      printf "<li data-t=\"teacher\" data-l=\"%s\">%s</li>\n", l, net(c[2] " " c[1])
+      g = d "/.users/" l
+      while ((getline x < g) > 0) if (index(x, "!set user_supervise=") == 1) {
+        m = split(substr(x, 21), zs, ",")
+        for (i = 1; i <= m; i++) {
+          z = zs[i]; gsub(/[ \t\r]/, "", z)
+          if (z == portail) { na++; az[na] = "."; al[na] = l }
+          else if (index(z, portail "/") == 1) { na++; az[na] = substr(z, length(portail) + 2); al[na] = l }
+        }
+      }
+      close(g)
+    }
+    close(f)
+    printf "<li data-t=\"root\" data-z=\"\" data-g=\"%s\"></li>\n", gestion(".", "supervisor")
+    split("level prog class course", types, " "); split("levels programs classes courses", index_f, " ")
+    nz = 0
+    for (k = 1; k <= 4; k++) {
+      f = d "/" index_f[k]
+      while ((getline x < f) > 0) if (index(x, ",")) { nz++; zt[nz] = types[k]; zl[nz] = x }
+      close(f)
+    }
+    if (nz > 300) { print "<li data-t=\"trop\"></li>"; exit }
+    for (k = 1; k <= nz; k++) {
+      split(zl[k], c, ","); z = c[1]; gsub(/[^0-9\/]/, "", z); if (z == "") continue
+      f = d "/" z "/.def"; lisible = 0; postes = passe = ""; vp = vm = 0
+      while ((getline x < f) > 0) {
+        lisible = 1
+        if (!vp && index(x, "!set class_secure=") == 1) { postes = net(substr(x, 19)); vp = 1 }
+        else if (!vm && index(x, "!set class_password=") == 1) { passe = substr(x, 21); vm = 1 }
+      }
+      close(f); if (!lisible) continue
+      f = d "/" z "/.userlist"; n = 0
+      while ((getline x < f) > 0) if (substr(x, 1, 1) == ":") n++
+      close(f)
+      r = login(c[2])
+      printf "<li data-t=\"%s\" data-z=\"%s\" data-r=\"%s\" data-n=\"%d\" data-s=\"%s\" data-p=\"%d\" data-g=\"%s\">%s</li>\n", \
+        zt[k], z, r, n, postes, (passe != "" && passe != "*"), gestion(z, r), net(c[3])
+    }
+  }' < /dev/null > "$pp_s/nova-plan.phtml"
 exit 0

@@ -5,12 +5,17 @@
 !! Reglage std tableaux : nova.js laisse la page de WIMS.
 !! Variables :
 !!   nova_pp_c  portail (chiffres seulement)
+!!   nova_pp_s  session (lettres, chiffres, _) : plan-portail.sh y ecrit nova-plan.phtml (sortie d'un !sh limitee, 2026-12-23)
 !!   nova_pp_a  nom de l'administrateur (class_supervisor du portail), pour reconnaitre son compte d'enseignant
 !set nova_pp_c=!text select 0123456789 in $wims_superclass
+!set nova_pp_s=!text select abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_ in $wims_session
 !set nova_pp_a=!defof class_supervisor in wimshome/log/classes/$nova_pp_c/.def
 !set nova_pp_a=!text select abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 .'-ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏĞÑÒÓÔÕÖØÙÚÛÜİŞßàáâãäåæçèéêëìíîïğñòóôõöøùúûüışÿ in $nova_pp_a
 <ul id="nova-plan-donnees" hidden data-portail="$nova_pp_c" data-admin="$nova_pp_a">
-!sh sh $wims_home/public_html/themes/$wims_theme/_procs/plan-portail.sh "$wims_home" "$nova_pp_c"
+!if $nova_pp_s=$wims_session
+  !sh sh $wims_home/public_html/themes/$wims_theme/_procs/plan-portail.sh "$wims_home" "$nova_pp_c" "$nova_pp_s"
+  !read wimshome/sessions/$nova_pp_s/nova-plan.phtml
+!endif
 </ul>
 !read themes/$wims_theme/lang/enseignant-textes.phtml.$lang plan
-!reset nova_pp_c nova_pp_a
+!reset nova_pp_c nova_pp_s nova_pp_a

@@ -22,7 +22,8 @@
 # Jetons : --nova-avatar-depart (1) offerts au depart (2026-11-07, utilisateur : personnaliser tout de suite), puis
 #   un par palier de --nova-avatar-paliers (« 3 10 20 30 40 »), puis un tous les --nova-avatar-pas (10) exercices.
 # Un element ouvert le reste toujours (meme si son prix change) ; un element de badge s'ouvre au niveau du catalogue,
-# badges actifs seulement.
+# badges actifs seulement. Un element absent du catalogue installe (achete sous une version plus recente de Nova) n'est ni
+# montre ni compte dans les depenses, mais reste dans le fichier de l'eleve (2026-12-23 : perdu a l'ecriture suivante avant).
 #
 # Sortie :
 #   avatar off | avatar on
@@ -140,7 +141,7 @@ section == "conf" {
 }
 section == "fichier" {
   if ($1 == "choix") ancienChoix = $2
-  else if ($1 == "ouverts") { for (i = 2; i <= NF; i++) if ($i in prix) achete[$i] = 1 }
+  else if ($1 == "ouverts") { for (i = 2; i <= NF; i++) if ($i in prix) achete[$i] = 1; else if ($i ~ /^[A-Za-z0-9]+[.][A-Za-z0-9]+$/) inconnus = inconnus " " $i }
   else if ($1 == "bonus" && $2 ~ /^[0-9]+$/) bonus += $2
   next
 }
@@ -228,6 +229,11 @@ END {
       for (i = 1; i <= m; i++) if (brut[i] in prix && horsSaison(brut[i]) && !(cat[brut[i]] in pris)) {
         pris[cat[brut[i]]] = 1; nouveau = nouveau "," brut[i]
       }
+      # Element inconnu de ce catalogue : garde tant que l'eleve n'a rien choisi dans sa categorie.
+      for (i = 1; i <= m; i++) if (brut[i] ~ /^[A-Za-z0-9]+[.][A-Za-z0-9]+$/ && !(brut[i] in prix)) {
+        e = brut[i]; sub(/[.].*/, "", e)
+        if (!(e in pris)) { pris[e] = 1; nouveau = nouveau "," brut[i] }
+      }
     }
     if (nouveau != "") message = (message == "refus") ? "refus" : "choix"
     else { nouveau = ancienChoix; message = "refus" }
@@ -262,6 +268,7 @@ END {
   for (i = 1; i <= ne; i++) { e = ordre[i]; if (horsSaison(e)) continue; ligne = ligne " " cat[e] ":" substr(e, length(cat[e]) + 2) ":" etat(e) }
   print ligne
   liste = ""; for (i = 1; i <= ne; i++) if (ordre[i] in achete) liste = liste " " ordre[i]
+  liste = liste inconnus
   ecrire = (nouveau != ancienChoix || message == "ouvert") ? 1 : 0
   print "ecrire " ecrire
   print "choix " nouveau

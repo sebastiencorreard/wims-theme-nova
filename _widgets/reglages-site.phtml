@@ -10,6 +10,7 @@
 !!   nova_mq_c, nova_mq_l cases Communication et Liens externes, nova_mq leur valeur ecrite ("communication liens",
 !!   aucune) ; nova_act_s, _o, _h, _n seuil, objectif, heures, notes de Mon activite ;
 !!   nova_k reglage standard (boucle), nova_kh son nom avec -, nova_sv sa valeur, nova_sd les declarations ecrites.
+!!   nova_tb formulaire avec le bouton TI ; nova_sg lignes inconnues gardees (_procs/reglages-site.sh).
 !! Sortie : nova_app_fait=yes (lue par apparence.phtml : message "enregistre").
 !set nova_q=!sh printf '%s' "$$QUERY_STRING"
 !set nova_q=!replace internal & by $ $ in $nova_q
@@ -38,8 +39,15 @@
   !set nova_sd=$nova_sd --nova-std-$nova_kh: $nova_sv;
 !next nova_k
 !reset nova_k nova_sv nova_kh
+!! Bouton TI present dans le formulaire (lu avant d'effacer la requete ; 2026-12-23 : lu apres, toujours absent).
+!set nova_tb=non
+!if nova_ti= isin $nova_q
+  !set nova_tb=oui
+!endif
 !reset nova_q
 !if $nova_reglages=enregistrer
+  !! Lignes de nova.conf que cette page ne connait pas (ajoutees a la main) : gardees, reecrites a la fin.
+  !set nova_sg=!sh sh $wims_home/public_html/themes/$wims_theme/_procs/reglages-site.sh "$wims_home"
   !bound nova_animations within oui,non default non
   !bound nova_entree_directe within oui,non default oui
   !bound nova_clavier_maths within oui,non default non
@@ -66,7 +74,7 @@
   !appendfile wimshome/log/nova.conf --nova-decorations: $nova_deco;
   !appendfile wimshome/log/nova.conf --nova-notes-moyenne: $nova_notes_moy;
   !! TI suspendu (2026-11-18) : sans son bouton, rien d'ecrit (le defaut non de jetons.css vaut).
-  !if $nova_ti!=$empty and nova_ti= isin $nova_q
+  !if $nova_tb=oui
     !appendfile wimshome/log/nova.conf --nova-travail-individualise: $nova_ti;
   !endif
   !! Page « Mon activite » (2026-10-08) : objectif au moins egal au seuil d'encouragement.
@@ -84,5 +92,8 @@
   !endif
   !appendfile wimshome/log/nova.conf --nova-activite: $nova_activite; --nova-activite-seuil: $nova_act_s; --nova-activite-objectif: $nova_act_o; --nova-activite-heures: $nova_act_h; --nova-activite-notes: $nova_act_n;
   !appendfile wimshome/log/nova.conf $nova_sd
+  !if $nova_sg!=$empty
+    !appendfile wimshome/log/nova.conf $nova_sg
+  !endif
   !set nova_app_fait=yes
 !endif

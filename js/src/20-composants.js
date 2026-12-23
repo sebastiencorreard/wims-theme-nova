@@ -43,7 +43,7 @@
         var ouverts = elements.filter(function (f) { return f.item.classList.contains('is-active'); });
         if (toutFerme || ouverts.length > 1) poser(e, false);
       }
-      var cible = ancre && location.hash.length > 1 ? decodeURIComponent(location.hash.slice(1)) : '';
+      var cible = ancre && location.hash.length > 1 ? decoder(location.hash.slice(1)) : '';
       var parAncre = null;
       elements.forEach(function (e) {
         if (cible && e.contenu.id === cible) parAncre = e;

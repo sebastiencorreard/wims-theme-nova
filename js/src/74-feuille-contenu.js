@@ -43,7 +43,7 @@
         var exos = 0, href = a ? a.getAttribute('href') : '';
         href.split('&').forEach(function (p) {
           var m = /^\+?exo=(.*)$/.exec(p);
-          if (m) exos += decodeURIComponent(m[1].replace(/\+/g, ' ')).split(',').filter(function (v) { return v.trim(); }).length;
+          if (m) exos += decoder(m[1].replace(/\+/g, ' ')).split(',').filter(function (v) { return v.trim(); }).length;
         });
         res.push({
           n: n, titre: a ? propre(a.textContent) : propre(td[1].textContent), essayer: a ? a.href : '',

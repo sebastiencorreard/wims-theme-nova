@@ -98,7 +98,7 @@
         .then(function () { return pause(1500); })
         .then(function () { return essayer(['zip', 'tgz']); })
         .then(function (href) {
-          var nom = decodeURIComponent((/getfile\/([^?]+)/.exec(href) || [])[1] || 'classe.zip');
+          var nom = decoder((/getfile\/([^?]+)/.exec(href) || [])[1] || 'classe.zip');
           etapes[1].textContent = (f.getAttribute('data-etape2') || '%1').replace('%1', nom);
           etape(1);
           return pause(1500).then(function () { return fetch(href, { credentials: 'same-origin' }); }).then(function (r) {

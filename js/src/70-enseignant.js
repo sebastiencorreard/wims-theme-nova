@@ -66,7 +66,7 @@
     if (standard('listes')) return;
     var code = function (a) {
       var m = a && /[?&+]class=([0-9%F\/]+)/.exec(a.getAttribute('href') || '');
-      return m ? decodeURIComponent(m[1]) : '';
+      return m ? decoder(m[1]) : '';
     };
     Array.prototype.forEach.call(document.querySelectorAll('.wimsbody ul.wims_subclasses'), function (arbre) {
       if (arbre.parentNode.closest('ul.wims_subclasses')) return;

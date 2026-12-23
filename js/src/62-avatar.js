@@ -913,7 +913,7 @@
     [].forEach.call(table.querySelectorAll('tbody tr'), function (tr) {
       var cellule = tr.cells[0], a = cellule && cellule.querySelector('a[href*="getuser="]');
       var m = a && /[?&+]getuser=([^&#]+)/.exec(a.getAttribute('href') || '');
-      var b = m && boutons[decodeURIComponent(m[1])];
+      var b = m && boutons[decoder(m[1])];
       if (!b || cellule.querySelector('.nova-participant-avatar')) return;
       var v = document.createElement('button');
       v.type = 'button';

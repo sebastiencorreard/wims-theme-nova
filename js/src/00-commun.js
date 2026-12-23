@@ -97,6 +97,8 @@
     return 'wims.cgi?session=' + encodeURIComponent(session) + '&lang=' + encodeURIComponent(racineLangue()) + '&module=home' + suite;
   }
   // Lien de la session vers un autre module (cmd=new : valable depuis n'importe quelle page ; 2026-11-09).
+  // Texte d'une adresse décodé ; tel quel s'il est mal codé (« #50% », accents en latin-1) : decodeURIComponent lève une erreur.
+  function decoder(s) { try { return decodeURIComponent(s); } catch (e) { return s; } }
   function lienSession(suite) { return lienAccueil('').replace('&module=home', '') + suite; }
 
   /* Defilement de la page pendant un glisser natif (2026-12-19, utilisateur) : listes reordonnables de l'enseignant (contenu

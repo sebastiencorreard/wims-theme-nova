@@ -523,7 +523,7 @@
     // Type de chaque page (q = question, r = réponse), lu dans le journal sur la page « Détails des
     // examens » (tail.phtml, typesExamen) et gardé dans le navigateur ; à défaut, l'alternance.
     var types = [];
-    var cle = function (nom) { var r = new RegExp('[?&+]' + nom + '=([^&]*)').exec(modele); return r ? decodeURIComponent(r[1]) : ''; };
+    var cle = function (nom) { var r = new RegExp('[?&+]' + nom + '=([^&]*)').exec(modele); return r ? decoder(r[1]) : ''; };
     try {
       var connus = JSON.parse(localStorage.getItem('nova_examtypes_' + cle('checkuser')) || '{}');
       types = (connus[cle('checksession') + ':' + cle('checkexo')] || '').split(',');

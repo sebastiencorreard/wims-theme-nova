@@ -808,7 +808,7 @@
       if (rendre) ouvert.bouton.focus();
       ouvert = null;
     }
-    function items(menu) { return Array.prototype.slice.call(menu.querySelectorAll('[role="menuitem"]:not([aria-disabled="true"])')); }
+    function items(menu) { return Array.prototype.slice.call(menu.querySelectorAll('[role^="menuitem"]:not([aria-disabled="true"])')); }
     // Sous la pastille (au-dessus s'il manque de place) ; suit la pastille au défilement, fermé si elle quitte l'écran.
     function placer() {
       if (!ouvert) return;

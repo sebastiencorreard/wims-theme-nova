@@ -8,12 +8,19 @@
 fA=$1; fD=$2
 case "$fD" in ''|*[!A-Za-z0-9/_.-]*|*..*) exit 0 ;; esac
 [ -d "$fD" ] || exit 0
+# Un seul awk lit tous les fichiers (2026-12-23) : plusieurs commandes par message prenaient 4 s par page a 500 messages.
+# Octets (LC_ALL=C) : messages en latin-1.
+LC_ALL=C; export LC_ALL
 case "$fA" in
   auteurs)
-    for fF in "$fD"/[0-9]*/[0-9]*; do
-      [ -f "$fF" ] || continue
-      sed -n -e 's/^!set m_from=//p' -e 's/^!set m_sender_id=/@/p' "$fF" | awk '/^@/ { l = substr($0, 2); next } { n = $0 } END { if (l != "" && n != "") print l "|" n }'
-    done | tr -d '<>"' | sort -u
+    for fF in "$fD"/[0-9]*/[0-9]*; do printf '%s\n' "$fF"; done | awk '
+      { f = $0; l = ""; n = ""
+        while ((getline x < f) > 0) {
+          if (index(x, "!set m_from=") == 1) n = substr(x, 13)
+          else if (index(x, "!set m_sender_id=") == 1) l = substr(x, 18)
+        }
+        close(f)
+        if (l != "" && n != "") { x = l "|" n; gsub(/[<>"]/, "", x); if (!(x in vu)) { vu[x] = 1; print x } } }' | sort
     ;;
   fils)
     # "<mois>_<n> <reponses> <AAAAMMJJ> <hh:mm:ss> <non lus>" par fil (.threads, lignes "message parent", dans l'ordre d'envoi) :
@@ -21,22 +28,29 @@ case "$fA" in
     # (messages lus, ecrit par WIMS et par _widgets/forum.phtml) et ecrits par un autre ; 0 sans login.
     fU=$3
     case "$fU" in *[!A-Za-z0-9_.@-]*|.*) fU= ;; esac
-    for fF in "$fD"/.threads/[0-9]*; do
-      [ -f "$fF" ] || continue
-      fO=${fF##*/}
-      fN=$(grep -c . "$fF")
-      fH=; fK=0
-      for fI in $(echo "$fO" | tr _ /) $(awk '{ print $1 }' "$fF"); do
-        case "$fI" in ''|*[!0-9/]*) continue ;; esac
-        grep -q '^!set m_exists=yes' "$fD/$fI" 2>/dev/null || continue
-        fH=$(sed -n -e 's/^!set m_date=//p' -e 's/^!set m_time=//p' "$fD/$fI" | tr -cd '0-9:\n' | tr '\n' ' ')
-        [ -n "$fU" ] || continue
-        grep -qx "$fI" "$fD/.users/$fU" 2>/dev/null && continue
-        grep -qx "!set m_sender_id=$fU" "$fD/$fI" && continue
-        fK=$((fK + 1))
-      done
-      [ -n "$fH" ] || fH='- - '
-      echo "$fO $fN $fH$fK"
-    done
+    for fF in "$fD"/.threads/[0-9]*; do printf '%s\n' "${fF##*/}"; done | awk -v d="$fD" -v u="$fU" '
+      # Message m : existe (ex), date et heure (da, he), auteur (qui).
+      function message(m,   f, x) {
+        ex = 0; da = he = qui = ""; f = d "/" m
+        while ((getline x < f) > 0) {
+          if (index(x, "!set m_exists=yes") == 1) ex = 1
+          else if (index(x, "!set m_date=") == 1) da = substr(x, 13)
+          else if (index(x, "!set m_time=") == 1) he = substr(x, 13)
+          else if (index(x, "!set m_sender_id=") == 1) qui = substr(x, 18)
+        }
+        close(f); gsub(/[^0-9:]/, "", da); gsub(/[^0-9:]/, "", he)
+      }
+      BEGIN { if (u != "") { f = d "/.users/" u; while ((getline x < f) > 0) lu[x] = 1; close(f) } }
+      { o = $0; if (o ~ /[^0-9_]/) next
+        f = d "/.threads/" o; n = 0; nb = 1; ids[1] = o; sub(/_/, "/", ids[1])
+        while ((getline x < f) > 0) if (x != "") { n++; split(x, c, " "); ids[++nb] = c[1] }
+        close(f); dd = "-"; dh = "-"; k = 0
+        for (i = 1; i <= nb; i++) {
+          if (ids[i] == "" || ids[i] ~ /[^0-9\/]/) continue
+          message(ids[i]); if (!ex) continue
+          dd = (da == "") ? "-" : da; dh = (he == "") ? "-" : he
+          if (u != "" && !(ids[i] in lu) && qui != u) k++
+        }
+        print o, n, dd, dh, k }'
     ;;
 esac

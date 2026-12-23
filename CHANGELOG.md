@@ -39,6 +39,12 @@ l'enseignant ou le site ne l'active pas (page « Réglages de Nova » de la conf
 - Avatar : nouvel onglet **Marques** avec un premier objet, la **bulle C.P. Company**, posée à droite de la poitrine, et les logos **Carhartt, Le Coq Sportif, Puma, Adidas, Nike, On, Stüssy et Subdued**, au centre sous le col (à droite sur un tee-shirt à motif ou une veste) ; 4 pièces chacun ; logos en blanc, en noir sur un vêtement blanc ou jaune.
 
 ### Corrections
+- Contenu d'un examen : un examen long (beaucoup d'exercices, ou des commentaires) s'enregistre ; avant, une page d'erreur « 414 » au-delà d'environ 65 exercices, ou 25 avec commentaires. Un contenu vraiment trop long est signalé avant l'envoi, sans rien perdre.
+- Contenu d'un examen : un poids écrit « .5 » vaut 0,5 (il était enregistré 1).
+- Forum : pages beaucoup plus rapides quand il y a beaucoup de messages.
+- Gestion de structure, plan du portail : plus rapide, et les grands portails (jusqu'à 300 zones) ne risquent plus une page d'erreur de WIMS.
+- Page Apparence du site (gestionnaire) : enregistrer garde les réglages ajoutés à la main dans `log/nova.conf` (ils étaient effacés).
+- Une erreur dans une partie de Nova n'empêche plus le reste de la page de fonctionner.
 - Exercices GeoGebra : la figure ne déborde plus de son cadre quand les animations sont coupées (réglage par défaut) ; elle passait sous « Valider ».
 - Fenêtre « À propos » d'un exercice : les adresses et le code à copier reviennent à la ligne au lieu d'être coupés au bord du tableau.
 - Page d'une feuille (Informations générales, Contenu) : de nouveau à la largeur des autres pages ; le tableau de WIMS gardé caché sous les cartes l'élargissait.

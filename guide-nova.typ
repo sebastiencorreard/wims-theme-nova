@@ -271,7 +271,7 @@ habitude dans ses gabarits (`i_`, `1_`, `tmp_`).]
 + `css.css` du thème, puis *la feuille de la classe* (réglages `--nova-…` de l'enseignant) : chargée *après* les
   scripts de tête, qui ne peuvent donc pas la lire.
 + `js/nova.js`, chargé en différé : `demarrer()` appelle toutes les fonctions (@annexe-js), chacune vérifie si la page
-  la concerne et s'arrête sinon. Il s'exécute *avant* `DOMContentLoaded` des scripts de WIMS (TinyMCE, Dynapi) :
+  la concerne et s'arrête sinon ; une erreur dans l'une n'arrête pas les autres. Il s'exécute *avant* `DOMContentLoaded` des scripts de WIMS (TinyMCE, Dynapi) :
   ce qu'ils créent n'existe pas encore (@pieges).
 
 #astuce[Tout ce que `nova.js` remplace s'affiche d'abord tel que WIMS l'écrit, puis change : c'est le
@@ -358,7 +358,8 @@ passe sous `html:not(.nova-sans-animation)` (elles sont coupées par défaut).
     ...
   }
   ```
-+ L'appeler dans `demarrage()` de `js/src/99-demarrage.js`.
++ Ajouter son nom (sans parenthèses) à la liste de `demarrage()`, dans `js/src/99-demarrage.js`. Chaque fonction est lancée
+  à part (`isoler`) : si l'une échoue, l'erreur paraît dans la console et les suivantes passent quand même.
 + `./construire-js.sh` puis `./verifier.sh`. Pour déboguer : `NOVA_JS_LISIBLE=1 ./construire-js.sh` (non réduit),
   puis reconstruire normalement avant le commit.
 
@@ -477,7 +478,8 @@ réglage voisin du même type (oui/non : `--nova-decorations` ; nombre : `--nova
 
 + *Défaut* : `_css/jetons.css`, dans `:where(:root) { … }`, avec un commentaire (qui l'a demandé, quand, effet).
 + *Carte du site* (gestionnaire) : `_widgets/apparence.phtml` (affichage) et `_widgets/reglages-site.phtml`
-  (enregistrement dans `log/nova.conf`).
+  (enregistrement dans `log/nova.conf`) ; son nom va aussi dans la liste de `_procs/reglages-site.sh` : les lignes que la
+  page ne connaît pas (ajoutées à la main) sont gardées à chaque enregistrement.
 + *Carte d'une classe, d'un portail, d'un groupement* : `_widgets/apparence-classe.phtml` (le champ, dans l'onglet
   qui convient de « Réglages de Nova ») et `js/src/80-reglages.js`, `reglagesApparence` (liste `cles` ou `nombres`) :
   le JavaScript écrit le bloc `/* Nova : reglages de la page Apparence */ html:root { … }` de la feuille de la classe.
@@ -1674,7 +1676,7 @@ découlent de l'ordre dans lequel WIMS assemble une page : relire le @assemblage
   Page d'un examen : enregistrer Informations générales après avoir modifié le Contenu déclenchait l'alerte de sortie du
   navigateur, et le contenu était perdu (ou l'inverse).
 ][
-  Les deux onglets ont deux envois distincts : le formulaire de WIMS (GET, `job=text`) et l'adresse du contenu lue par
+  Les deux onglets ont deux envois distincts : le formulaire de WIMS (`job=text`) et celui du contenu, lu par
   `_widgets/examen-contenu.phtml`.
 ][
   Un seul envoi pour les deux : le formulaire de WIMS part, le contenu joint en champs cachés (le widget, lu après
@@ -1689,7 +1691,20 @@ découlent de l'ordre dans lequel WIMS assemble une page : relire le @assemblage
   (`MAX_LINELEN`, `src/wimsdef.h`) ; les exercices de toutes les feuilles d'une classe dépassent vite cette taille.
 ][
   Découper : un appel par feuille, écrit directement dans la page (`!sh` sans `!set`, dans une boucle `!for`), comme
-  `_widgets/examen-contenu.phtml`.
+  `_widgets/examen-contenu.phtml`. Ou écrire un fichier dans `sessions/<session>/` et le lire par `!read`, sans limite de
+  taille, comme `_widgets/plan-portail.phtml`.
+]
+
+#piege[Un long envoi refusé (erreur 414), ou un envoi en POST sans effet][
+  Une page d'erreur du serveur web (414) quand Nova enregistre beaucoup de données par l'adresse ; passé en POST, WIMS
+  affiche la page sans rien enregistrer.
+][
+  Apache limite l'adresse à 8 Ko environ. En POST, WIMS ne lit le corps que si l'adresse n'a *aucun* paramètre
+  (`getpost`, `src/wims.c`) ; il le recopie alors dans `QUERY_STRING`. Un paramètre reste limité à 45 000 octets.
+][
+  Formulaire en POST vers `wims.cgi` seul, tous les paramètres (session, module…) en champs cachés ; le script lit la
+  valeur longue lui-même dans `QUERY_STRING` ; vérifier la taille avant l'envoi (`73-examen-contenu.js`, `tropLong`). Les
+  autres gabarits de la page qui lisent `QUERY_STRING` doivent en retirer cette valeur (`menu-serveur.phtml`).
 ]
 
 #piege[Une séquence enregistrée avec d'autres ressources que celles choisies][
@@ -2418,12 +2433,13 @@ nouveau n'y figure pas (@annexe-maintenir).
   [`activite.awk`, `vacances-zones.txt`], [« Mon activité », vacances des zones A, B, C],
   [`avatar.awk`, `avatar.proc`, `avatar-catalogue.txt`, `avatar-zones.sh`, `avatars-classe.sh`, `avatars-retour.sh`], [avatar],
   [`forum.sh`], [forum : auteurs des messages (`login|nom`) ; par fil : réponses, date du dernier message, non lus du lecteur (lecture seule)],
+  [`reglages-site.sh`], [réglages du site : déclarations de `log/nova.conf` que la page Apparence ne gère pas, à garder quand elle réécrit le fichier (lecture seule)],
   [`cadeau.sh`], [pièces offertes avec le message de la classe : écrit les pièces de chaque élève, historique, cadeau reçu par un élève],
   [`avatars-galerie.sh`], [galerie de l'élève : avatars portés des élèves de la zone qui les montrent, fragment écrit dans la session (`nova-galerie.phtml`)],
   [`propager.sh`, `desactiver.sh`, `desactivables.sh`, `sequences.sh`, `examen.sh`, `dupliquer.sh`], [actions de l'enseignant (`desactivables.sh` : lecture seule, refus de WIMS recalculés ; `dupliquer.sh` : titre de la copie, dernier enregistrement en préparation seulement)],
   [`restauration-partage.proc`], [correctif de WIMS lu par `lang/adm_class_config_lang_names.phtml.<l>` : une restauration dans une classe qui reçoit des ressources en partage n'y touche plus (ni à ce qui en dépend) ; définit `sharelist`, attendue par `restore.proc` et `clean.proc`],
   [`eleves-liste.sh`], [participants d'une classe ou d'une zone (`.userlist`), liste des élèves des pages à « Part. suivant »],
-  [`plan-portail.sh`], [niveaux, programmes, classes et cours d'un portail (index `levels`, `programs`, `classes`, `courses`), effectifs, postes sûrs, autres accès de gestion (`user_supervise` des enseignants) ; 300 zones au plus],
+  [`plan-portail.sh`], [niveaux, programmes, classes et cours d'un portail (index `levels`, `programs`, `classes`, `courses`), effectifs, postes sûrs, autres accès de gestion (`user_supervise` des enseignants) ; écrit dans la session (`nova-plan.phtml`), 300 zones au plus],
   [`serie-exos.sh`], [titres des exercices d'un module OEF (fichier `Extitles`), éditeur des paramètres d'une série],
   [`jeu-icones.sh`], [lien du jeu Lucide dans `gifs/themes`],
   [`acces.awk`], [restriction d'accès de la classe et du site : les exercices sont-ils fermés maintenant, et jusqu'à quand (copie du calcul de `access_check`, `src/auth.c`)],
@@ -2809,7 +2825,7 @@ action, pour qu'un rechargement ne la rejoue pas.
   [`nova_desactiver=<type>…`], [désactive une ressource malgré un refus de WIMS], [`desactiver.phtml`],
   [`nova_seq_de`, `nova_seq_vers`, `nova_seq_numero`], [déplace une séquence (chiffres) ; choisit la numérotation : `non` mot et numéro, `oui` numéro seul, `aucun` titre seul pour les élèves], [`sequences.phtml`],
   [`nova_seq_plage`, `nova_seq_mode`, `nova_seq_debut`, `nova_seq_fin`], [plage d'affichage d'une séquence : numéro, `tous`, `cachee` ou `plage`, dates `AAAAMMJJHHMM` (chiffres)], [`sequences.phtml`],
-  [`nova_ex_n`, `nova_ex_contenu`], [contenu d'un examen en préparation : numéro (chiffres), contenu entier en octets latin-1 écrits en hexadécimal (enregistrements séparés par 1e, champs par 1f ; `_procs/examen.sh ecrire`) ; dans l'adresse, ou en champs cachés du formulaire Informations générales quand les deux onglets s'enregistrent ensemble], [`examen-contenu.phtml`],
+  [`nova_ex_n`, `nova_ex_contenu`], [contenu d'un examen en préparation : numéro (chiffres), contenu entier en octets latin-1 écrits en hexadécimal (enregistrements séparés par 1e, champs par 1f ; `_procs/examen.sh ecrire`, 44 000 octets au plus) ; en POST, dans un formulaire à part ou en champs cachés du formulaire Informations générales quand les deux onglets s'enregistrent ensemble], [`examen-contenu.phtml`],
   [`nova_seq_partage=1`], [la même plage aussi dans les classes qui partagent les séquences (adresse de la liste, ou champ du formulaire de la page Modifier)], [`sequences.phtml`],
   [`nova_cadeau=<0 à 20>`, `nova_cadeau_id=<chiffres>`], [pièces offertes avec le message de la classe (`adm/class/motd`, formulaire « Modifier le message de la classe ») ; 0 : message sans cadeau ; un identifiant ne sert qu'une fois], [`cadeau.phtml`],
   [`nova_reglages=1` et un paramètre par réglage], [enregistre les réglages du site (formulaire de la page Apparence du gestionnaire)], [`reglages-site.phtml`],

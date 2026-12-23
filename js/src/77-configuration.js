@@ -1037,16 +1037,10 @@
       var choisies = nova.filter(function (c) { return c.checked; }).map(function (c) { return c.value; });
       if (!choisies.length) return;
       // Propagation faite par header.phtml dans la requête même du formulaire (2026-11-09 ; avant : par l'accueil, où
-      // l'enseignant restait) : paramètre dans l'adresse (lue par QUERY_STRING), le formulaire part normalement.
-      var p = 'nova_propager=' + (choisies.length > 1 ? 'tout' : choisies[0]);
-      if ((form.getAttribute('method') || 'get').toLowerCase() === 'post') {
-        var cible = (form.getAttribute('action') || 'wims.cgi').replace(/[?&]nova_propager=[a-z]+/, '');
-        form.setAttribute('action', cible + (cible.indexOf('?') < 0 ? '?' : '&') + p);
-      } else {
-        var cache = form.querySelector('input[name="nova_propager"]') || document.createElement('input');
-        cache.type = 'hidden'; cache.name = 'nova_propager'; cache.value = p.split('=')[1];
-        form.appendChild(cache);
-      }
+      // l'enseignant restait) : champ caché (lu dans QUERY_STRING, où WIMS recopie aussi un envoi en POST), le formulaire part normalement.
+      var cache = form.querySelector('input[name="nova_propager"]') || document.createElement('input');
+      cache.type = 'hidden'; cache.name = 'nova_propager'; cache.value = choisies.length > 1 ? 'tout' : choisies[0];
+      form.appendChild(cache);
     });
   }
 

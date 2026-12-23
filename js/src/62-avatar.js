@@ -1313,15 +1313,12 @@
     if (avant && avant.parentNode && form.contains(avant)) avant.parentNode.insertBefore(bloc, avant);
     else form.appendChild(bloc);
 
-    // Formulaire en GET (WIMS) : champs cachés ; en POST, seule l'adresse du formulaire arrive dans QUERY_STRING.
+    // Champs cachés, lus dans QUERY_STRING (WIMS y recopie aussi un envoi en POST ; jamais dans l'adresse du formulaire).
     function adresse() {
       [['nova_cadeau', n], ['nova_cadeau_id', id]].forEach(function (c) {
         var h = form.querySelector('input[name="' + c[0] + '"]') || form.appendChild(el('input'));
         h.type = 'hidden'; h.name = c[0]; h.value = String(c[1]);
       });
-      if ((form.getAttribute('method') || 'get').toLowerCase() !== 'post') return;
-      var a = (form.getAttribute('action') || 'wims.cgi').replace(/[?&]nova_cadeau(_id)?=\d*/g, '');
-      form.setAttribute('action', a + (a.indexOf('?') < 0 ? '?' : '&') + 'nova_cadeau=' + n + '&nova_cadeau_id=' + id);
     }
     form.addEventListener('submit', function (ev) {
       if (ev.defaultPrevented) return;

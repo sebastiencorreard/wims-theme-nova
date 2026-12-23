@@ -1348,19 +1348,15 @@
     champ.parentNode.insertBefore(num.bloc, champ);
     num.bloc.appendChild(champ);
     num.bloc.parentNode.insertBefore(aide, num.bloc.nextSibling);
-    // Paramètre inconnu du module : passé dans l'adresse du formulaire (lu par le widget dans QUERY_STRING).
+    // Paramètre inconnu du module : champ caché, lu par le widget dans QUERY_STRING (WIMS y recopie aussi un envoi en POST).
+    // Jamais dans l'adresse du formulaire : en POST, WIMS n'en lirait plus le contenu.
     form.addEventListener('submit', function (ev) {
       var b = ev.submitter;
       if (b && b.name !== 'seq_set') return;
       var v = num.valeur();
-      if ((form.getAttribute('method') || 'get').toLowerCase() === 'get') {
-        var h = form.querySelector('input[name="nova_seq_numero"]') || document.createElement('input');
-        h.type = 'hidden'; h.name = 'nova_seq_numero'; h.value = v;
-        form.appendChild(h);
-      } else {
-        var act = (form.getAttribute('action') || 'wims.cgi').replace(/[?&]nova_seq_numero=[a-z]*/, '');
-        form.setAttribute('action', act + (act.indexOf('?') >= 0 ? '&' : '?') + 'nova_seq_numero=' + v);
-      }
+      var h = form.querySelector('input[name="nova_seq_numero"]') || document.createElement('input');
+      h.type = 'hidden'; h.name = 'nova_seq_numero'; h.value = v;
+      form.appendChild(h);
     });
   }
 

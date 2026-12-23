@@ -32,7 +32,7 @@ case "$cA" in
     [ -d "$cS" ] || { echo erreur; exit; }
     cK=0
     for cL in $(sed -n 's/^:.*,\([^,]*\)$/\1/p' "$cB/.userlist" 2>/dev/null); do
-      case "$cL" in ''|*[!A-Za-z0-9._-]*|.*) continue ;; esac
+      case "$cL" in ''|*[!A-Za-z0-9_.@-]*|.*) continue ;; esac
       echo "bonus $cN $cD cadeau:$cI" >> "$cS/$cL.nova_pieces" && cK=$((cK + 1))
     done
     echo "cadeau $cI $cD $cN $cK" >> "$cJ"
@@ -53,7 +53,7 @@ case "$cA" in
     ;;
   recu)
     cL=$5
-    case "$cL" in ''|*[!A-Za-z0-9._-]*|.*) exit ;; esac
+    case "$cL" in ''|*[!A-Za-z0-9_.@-]*|.*) exit ;; esac
     cT=$(tail -n 1 "$cJ" 2>/dev/null)
     set -- $cT
     [ "$1" = cadeau ] || exit

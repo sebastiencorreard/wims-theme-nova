@@ -747,8 +747,9 @@
         non.addEventListener('click', function () { renomme = false; dessinerAlbum(); });
         f.addEventListener('submit', function (e) {
           e.preventDefault();
-          var v = champ.value.trim().slice(0, 20), enc = nomPhotoEcrit(v);
-          while (enc.length > 60) { v = v.slice(0, -1); enc = nomPhotoEcrit(v); }
+          // Coupe par caracteres entiers : un emoji compte deux unites, une moitie seule ferait echouer encodeURIComponent.
+          var v = Array.from(champ.value.trim()).filter(function (c) { return !/^[\ud800-\udfff]$/.test(c); }).slice(0, 20), enc = nomPhotoEcrit(v.join(''));
+          while (enc.length > 60) { v.pop(); enc = nomPhotoEcrit(v.join('')); }
           renomme = false;
           albumAction('&nova_avatar_album=nom&nova_avatar_n=' + (sel + 1) + '&nova_avatar_v=' + enc);
         });
